@@ -71,6 +71,12 @@ section.pg{display:none;animation:fade .25s ease}
 section.pg.on{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.grid2.g50{grid-template-columns:1fr 1fr}
+.nhomtl{margin:12px 0 4px;font-weight:600;color:var(--gold);font-size:13px;text-transform:uppercase;letter-spacing:.4px}
+.tlrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.tlrow .ttl{flex:1;min-width:0;font-weight:500;font-size:14px}
+.tlrow .meta{margin:0}
+details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:6px 0}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:16px}
 .box h2{font-size:20px;display:flex;align-items:center;gap:8px;justify-content:space-between}
 .box h2 small{font-family:"Be Vietnam Pro",sans-serif;font-weight:500;font-size:12px;color:var(--mute)}
@@ -163,7 +169,8 @@ section.pg.on{display:block}
   .pill{font-size:12px;padding:4px 10px}
   .brand span.bt{display:none}
   .iconbtn{padding:6px 8px;font-size:12px}
-  .grid2{grid-template-columns:1fr}
+  .grid2,.grid2.g50{grid-template-columns:1fr}
+  .tlrow{flex-wrap:wrap}.tlrow .ttl{flex-basis:100%}
   .make{grid-template-columns:1fr}
   .tabs{display:none}
   main{padding-top:16px}
@@ -229,6 +236,7 @@ section.pg.on{display:block}
       <button class="tab" data-pg="tao">Tạo kế hoạch</button>
       <button class="tab" data-pg="viec">Việc cần làm</button>
       <button class="tab" data-pg="kho">Kho văn bản</button>
+      <button class="tab" data-pg="bb">Biên bản &amp; KH</button>
       <button class="tab" data-pg="he">Hồ sơ &amp; máy Mac</button>
     </nav>
 
@@ -306,6 +314,15 @@ section.pg.on{display:block}
         </div>
       </section>
 
+      <!-- BIÊN BẢN & KẾ HOẠCH -->
+      <section class="pg" id="pg-bb">
+        <div class="grid2 g50">
+          <div class="box"><h2>📐 Biên bản tổ Toán</h2><div class="sub">Bấm <b>📖 Xem</b> để đọc ngay; <b>📎 Lấy file</b> để nhận file Word qua Telegram.</div><div id="bbTo"></div></div>
+          <div class="box"><h2>🏫 Kế hoạch chủ nhiệm 10C9</h2><div class="sub">File theo mẫu trường, đã soạn theo tuần / tháng.</div><div id="bbCn"></div></div>
+        </div>
+        <div class="box"><h2>📂 Thư mục trên OneDrive</h2><div class="sub" id="bbThuMuc"></div></div>
+      </section>
+
       <!-- HỆ THỐNG -->
       <section class="pg" id="pg-he">
         <div class="grid2">
@@ -336,6 +353,7 @@ section.pg.on{display:block}
     <button data-pg="tao"><span>✎</span>Tạo</button>
     <button data-pg="viec"><span>☑</span>Việc</button>
     <button data-pg="kho"><span>▤</span>Kho</button>
+    <button data-pg="bb"><span>📒</span>Biên bản</button>
     <button data-pg="he"><span>⚙</span>Hồ sơ</button>
   </nav>
 </div>
@@ -475,7 +493,7 @@ function ve() {
       <div class="meta">${a} việc còn lại · ${b} văn bản mới</div></div></div>`;
   }).join('');
 
-  veViec(); veKho(); veHe();
+  veViec(); veKho(); veHe(); veBb();
 }
 
 // văn bản thật sự mới về (bỏ văn bản nhập bù / lưu trữ đầu năm dù vừa nhập vào kho)
@@ -533,6 +551,21 @@ function veKho() {
   $('#kList').innerHTML = ds.length ? ds.slice(0, soKho).map(k => dongVb(k)).join('') : '<div class="empty">Không tìm thấy văn bản.</div>';
   $('#kThem').hidden = ds.length <= soKho;
 }
+function veBb() {
+  const tl = D.tl || [];
+  const dong = x => `<div class="tlrow"><div class="ttl">${esc(x.ten)}<div class="meta">sửa ${x.sua ? ngayVN(x.sua) + ' ' + x.sua.slice(11, 16) : ''} · ${x.kb} KB</div></div>
+    ${x.chu ? `<button class="btn" data-xemtl="${x.id}">📖 Xem</button>` : ''}<button class="btn" data-laytl="${x.id}">📎 Lấy file</button></div>`;
+  const nhom = (loai, tieu, hien) => {
+    const ds = tl.filter(x => x.loai === loai).sort((a, b) => (b.so - a.so) || (a.sua < b.sua ? 1 : -1));
+    if (!ds.length) return '';
+    return `<div class="nhomtl">${tieu}</div>` + ds.slice(0, hien).map(dong).join('') +
+      (ds.length > hien ? `<details class="more"><summary>Xem thêm ${ds.length - hien} bản cũ hơn</summary>${ds.slice(hien).map(dong).join('')}</details>` : '');
+  };
+  const trong = '<div class="empty">Chưa có danh sách (máy Mac gửi lên trong vài phút; Mac phải bật).</div>';
+  $('#bbTo').innerHTML = (nhom('so_bb', 'Sổ kế hoạch & biên bản cả năm', 2) + nhom('bb_thang', 'Theo tháng', 3) + nhom('bb_tuan', 'Theo tuần', 4)) || trong;
+  $('#bbCn').innerHTML = (nhom('cn_tap', 'Tập kế hoạch tháng – tuần cả năm', 2) + nhom('cn_thang', 'Theo tháng', 3) + nhom('cn_tuan', 'Theo tuần', 4)) || trong;
+  $('#bbThuMuc').innerHTML = 'Trên máy Mac: Finder → OneDrive → <b>CongViec_Lan / NamHoc_2026-2027</b> → <b>02_ToToan / BienBan</b> (biên bản tổ) hoặc <b>04_GVCN_10C9 / KeHoach</b> (kế hoạch chủ nhiệm). Trên điện thoại: mở app OneDrive, vào cùng đường dẫn đó.';
+}
 function veHe() {
   const v = D.viec || [];
   $('#hList').innerHTML = v.length ? v.map(dongHs).join('') : '<div class="empty">Chưa có hồ sơ.</div>';
@@ -586,9 +619,22 @@ async function chayLenh(text, nutEl, raEl) {
 
 // ---------- sự kiện chung
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tao],[data-pg],[data-go],[data-mk],[data-nut],[data-tep],[data-hs],[data-locv],[data-lock],[data-xoa],[data-mang]');
+  const t = e.target.closest('[data-xemtl],[data-laytl],[data-tao],[data-pg],[data-go],[data-mk],[data-nut],[data-tep],[data-hs],[data-locv],[data-lock],[data-xoa],[data-mang]');
   if (!t) return;
   const d = t.dataset;
+  if (d.xemtl) {
+    const x = (D.tl || []).find(y => y.id === d.xemtl); if (!x) return;
+    $('#mTit').textContent = x.ten;
+    $('#mBody').innerHTML = `<div class="md" style="white-space:pre-wrap">${esc(x.chu)}</div>${x.chu.length >= 6000 ? '<div class="sub">… (bản xem rút gọn — bấm Lấy file để có đủ)</div>' : ''}
+      <div class="acts"><button class="btn gold" data-laytl="${x.id}">📎 Lấy file Word về Telegram</button></div>`;
+    $('#modal').classList.add('on'); return;
+  }
+  if (d.laytl) {
+    t.disabled = true;
+    try { const j = await goi({ viec: 'gui_tl', id: d.laytl }); toast(j.ok ? tgHtml(j.text) : '⚠️ ' + esc(j.loi), 4500); if (j.ok) t.innerHTML = '✓ Đã yêu cầu – xem Telegram'; }
+    catch (err) { toast('⚠️ ' + esc(err.message)); t.disabled = false; }
+    return;
+  }
   if (d.tao) {                                            // mở đúng thẻ trong mục Tạo kế hoạch, đặt con trỏ vào ô ghi chú
     moTrang('tao');
     const the = $('#rp' + d.tao).closest('.mk');
