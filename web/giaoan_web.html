@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Giáo án Toán">
+<meta name="apple-mobile-web-app-title" content="Giáo án CHV">
 <meta name="theme-color" content="#2563eb">
-<title>Trợ lý giáo án</title>
+<title>Trợ lý giáo án – Tổ Toán THPT chuyên Hùng Vương</title>
+<link rel="icon" href="logo_chv.jpg">
+<link rel="apple-touch-icon" href="logo_chv_180.png">
 <style>
 :root{--nen:#f3f5f9;--the:#ffffff;--chu:#1f2937;--phu:#6b7280;--chinh:#2563eb;--toi:#dbeafe;--vien:#e5e7eb}
 @media (prefers-color-scheme:dark){:root{--nen:#0f172a;--the:#1e293b;--chu:#e5e7eb;--phu:#94a3b8;--chinh:#3b82f6;--toi:#1e3a8a;--vien:#334155}}
@@ -16,7 +18,8 @@ html,body{height:100%;margin:0}
 body{background:var(--nen);color:var(--chu);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column}
 header{background:var(--chinh);color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
 header b{font-size:17px}
-header small{display:block;opacity:.85;font-size:12px}
+header small{display:block;opacity:.9;font-size:12px}
+.logo{width:40px;height:40px;border-radius:50%;background:#fff;flex:none;object-fit:contain}
 #doi{margin-left:auto;background:transparent;border:1px solid #fff8;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px}
 #khung{flex:1;overflow-y:auto;padding:14px 12px 8px}
 .tin{max-width:86%;margin:6px 0;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
@@ -36,7 +39,7 @@ button.kep{background:transparent;color:var(--chu);border:1px solid var(--vien)}
 .hn{background:transparent;border:1px solid #fff8;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px}
 #doi{margin-left:6px}
 header .hn,#doi{white-space:nowrap;flex:none}
-@media (max-width:480px){header small{display:none}header b{font-size:16px}}
+@media (max-width:480px){header small{font-size:11px}header b{font-size:15px}.logo{width:34px;height:34px}}
 #hd{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center;z-index:5}
 #hd .ban{background:var(--the);color:var(--chu);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 @media (min-width:700px){#hd{align-items:center}#hd .ban{border-radius:18px}}
@@ -52,10 +55,10 @@ header .hn,#doi{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
-<header><div><b>Trợ lý giáo án – Tổ Toán</b><small>Nhắn tên bài hoặc gửi file giáo án</small></div><button id="mohd" class="hn" type="button" style="margin-left:auto">❓ Hướng dẫn</button><button id="doi" type="button">Đổi mã</button></header>
+<header><img src="logo_chv.jpg" alt="Logo trường THPT chuyên Hùng Vương" class="logo"><div><b>Trợ lý giáo án – Tổ Toán</b><small>Trường THPT chuyên Hùng Vương – Gia Lai</small></div><button id="mohd" class="hn" type="button" style="margin-left:auto">❓ Hướng dẫn</button><button id="doi" type="button">Đổi mã</button></header>
 <div id="hd" role="dialog" aria-label="Hướng dẫn sử dụng"><div class="ban">
   <button class="dong" type="button" data-dong aria-label="Đóng">×</button>
-  <h2>Hướng dẫn sử dụng</h2>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:6px"><img src="logo_chv.jpg" alt="" style="width:52px;height:52px;border-radius:50%;flex:none"><div><h2>Hướng dẫn sử dụng</h2><div style="font-size:13px;color:var(--phu)">Dành cho giáo viên Tổ Toán – Trường THPT chuyên Hùng Vương – Gia Lai</div></div></div>
   <p style="color:var(--phu);margin:0">Trợ lý soạn / chỉnh kế hoạch bài dạy theo CV 5512 – trả về file Word (công thức Equation) và .tex.</p>
 
   <h3>1️⃣ Lấy giáo án có sẵn của tổ</h3>
@@ -149,7 +152,7 @@ header .hn,#doi{white-space:nowrap;flex:none}
     if(ghiLai){var y={toi:x.toi,text:noi,luc:x.luc||Date.now()};if(x.b64)y.text=noi+"\n(File "+x.ten+" – tải ngay khi nhận; mở lại trang sẽ không còn nút tải.)";luu.push(y);luu=luu.slice(-60);dat("ga_lichsu",JSON.stringify(luu))}
   }
   luu.forEach(function(x){ve(x,false)});
-  if(!luu.length)ve({text:"Xin chào thầy/cô! Nhắn tên bài + lớp (ví dụ: Bài 12 lớp 10) để lấy giáo án có sẵn của tổ, hoặc bấm 📎 gửi file giáo án (Word, .tex, .zip) để bot chỉnh theo CV 5512.\nXem cách dùng: nút ❓ Hướng dẫn ở góc trên."},true);
+  if(!luu.length)ve({text:"Xin chào thầy/cô Tổ Toán – Trường THPT chuyên Hùng Vương! Nhắn tên bài + lớp (ví dụ: Bài 12 lớp 10) để lấy giáo án có sẵn của tổ, hoặc bấm 📎 gửi file giáo án (Word, .tex, .zip) để bot chỉnh theo CV 5512.\nXem cách dùng: nút ❓ Hướng dẫn ở góc trên."},true);
   function cua(hien){document.getElementById("cua").style.display=hien?"flex":"none"}
   var hd=document.getElementById("hd");
   function moHd(hien){hd.style.display=hien?"flex":"none"}
