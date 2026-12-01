@@ -663,7 +663,20 @@ $('#fUp').addEventListener('submit', async e => {
     rp.innerHTML = `<span class="spin"></span> Đang gửi ${i + 1}/${ds.length}: ${esc(f.name)}…`;
     if (f.size > 10 * 1024 * 1024) { ketQua.push(`⚠️ ${esc(f.name)}: quá 10 MB — cô gửi qua Telegram hoặc thả vào thư mục _DEN.`); continue; }
     try {
-      const j = await goi({ viec: 'gui_tep', ten: f.name, mime: f.type, b64: await docB64(f), dt: $('#upDt').value, ghi_chu: $('#upGhi').value.trim() });
+      const PHAN = 560 * 1024, soPhan = Math.max(1, Math.ceil(f.size / PHAN));   // máy chủ chặn mỗi lần gửi > ~1 MB → cắt nhỏ
+      const chung = { viec: 'gui_tep', ten: f.name, mime: f.type, dt: $('#upDt').value, ghi_chu: $('#upGhi').value.trim(), so_phan: soPhan };
+      let j;
+      if (soPhan === 1) j = await goi({ ...chung, phan: 1, b64: await docB64(f) });
+      else {
+        const ds = [];
+        for (let p = 0; p < soPhan; p++) {
+          rp.innerHTML = `<span class="spin"></span> Tệp ${i + 1}/${tepChon().length || 1}: ${esc(f.name)} — phần ${p + 1}/${soPhan}…`;
+          const r = await goi({ ...chung, phan: p + 1, b64: await docB64(f.slice(p * PHAN, (p + 1) * PHAN)) });
+          if (!r.ok || !r.file_id) throw new Error(r.loi || `phần ${p + 1} không gửi được`);
+          ds.push({ file_id: r.file_id, message_id: r.message_id });
+        }
+        j = await goi({ viec: 'xep_tep', ten: f.name, dt: chung.dt, ghi_chu: chung.ghi_chu, phan: ds });
+      }
       ketQua.push(j.ok ? tgHtml(j.text) : `⚠️ ${esc(f.name)}: ${esc(j.loi || 'không gửi được')}`);
     } catch (err) { if (err.ma) return tai(); ketQua.push(`⚠️ ${esc(f.name)}: ${esc(err.message)}`); }
   }
