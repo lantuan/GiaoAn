@@ -33,10 +33,71 @@ button.kep{background:transparent;color:var(--chu);border:1px solid var(--vien)}
 #cua div{background:var(--the);border:1px solid var(--vien);border-radius:16px;padding:20px;max-width:360px;width:100%}
 #cua input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--vien);background:var(--nen);color:var(--chu);margin:10px 0}
 #cua p{margin:0 0 4px;color:var(--phu);font-size:14px}
+.hn{background:transparent;border:1px solid #fff8;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px}
+#doi{margin-left:6px}
+#hd{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center;z-index:5}
+#hd .ban{background:var(--the);color:var(--chu);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:700px){#hd{align-items:center}#hd .ban{border-radius:18px}}
+#hd h2{margin:0 0 4px;font-size:19px}
+#hd h3{margin:16px 0 6px;font-size:15px;color:var(--chinh)}
+#hd p,#hd li{font-size:14.5px}
+#hd ul,#hd ol{margin:4px 0;padding-left:20px}
+#hd li{margin:3px 0}
+#hd .vd{display:inline-block;background:var(--toi);border-radius:8px;padding:1px 7px;margin:2px 0;cursor:pointer;border:0;color:var(--chu);font:inherit;font-size:14px}
+#hd .luuy{background:var(--nen);border:1px solid var(--vien);border-radius:12px;padding:8px 12px;margin-top:10px}
+#hd .dong{position:sticky;top:0;float:right;background:var(--nen);border:1px solid var(--vien);color:var(--chu);border-radius:50%;width:34px;height:34px;font-size:18px}
+#hd .xong{width:100%;margin-top:14px}
 </style>
 </head>
 <body>
-<header><div><b>Trợ lý giáo án – Tổ Toán</b><small>Nhắn tên bài hoặc gửi file giáo án</small></div><button id="doi" type="button">Đổi mã</button></header>
+<header><div><b>Trợ lý giáo án – Tổ Toán</b><small>Nhắn tên bài hoặc gửi file giáo án</small></div><button id="mohd" class="hn" type="button" style="margin-left:auto">❓ Hướng dẫn</button><button id="doi" type="button">Đổi mã</button></header>
+<div id="hd" role="dialog" aria-label="Hướng dẫn sử dụng"><div class="ban">
+  <button class="dong" type="button" data-dong aria-label="Đóng">×</button>
+  <h2>Hướng dẫn sử dụng</h2>
+  <p style="color:var(--phu);margin:0">Trợ lý soạn / chỉnh kế hoạch bài dạy theo CV 5512 – trả về file Word (công thức Equation) và .tex.</p>
+
+  <h3>1️⃣ Lấy giáo án có sẵn của tổ</h3>
+  <p>Gõ <b>tên bài + lớp</b> vào ô chữ rồi bấm <b>Gửi</b>. Bấm thử ví dụ:</p>
+  <button class="vd" type="button">Bài 12 lớp 10</button>
+  <button class="vd" type="button">Chuyên đề 2 bài 4 lớp 10</button>
+  <button class="vd" type="button">Bài 5 lớp 11</button>
+  <p>Nếu có nhiều bài gần giống, trợ lý liệt kê danh sách – chỉ cần <b>gõ số</b> (ví dụ <b>2</b>) để chọn.</p>
+
+  <h3>2️⃣ Cần ghi chú thêm? Ghi luôn trong cùng tin nhắn</h3>
+  <ul>
+    <li><b>Học sinh khuyết tật:</b> ghi tên + tình trạng → có thêm mục hỗ trợ học hoà nhập.<br><span class="vd" style="cursor:default">Bài 8 lớp 10, lớp có em Nam khuyết tật nhẹ ở chân</span></li>
+    <li><b>In chữ đen:</b> thêm "in chữ đen" → bỏ hết chữ màu.</li>
+  </ul>
+
+  <h3>3️⃣ Muốn chỉnh giáo án của mình</h3>
+  <ol>
+    <li>Bấm <b>📎</b> chọn file <b>Word (.docx)</b>, <b>.tex</b> hoặc <b>.zip</b> (giáo án .tex có hình).</li>
+    <li>Ghi <b>lớp + bài</b> (và ghi chú nếu có) vào ô chữ.</li>
+    <li>Bấm <b>Gửi</b>.</li>
+  </ol>
+  <p>File Word: trợ lý <b>giữ nguyên Word của thầy/cô</b>, chỉ chèn phần còn thiếu (mã năng lực số, năng lực AI, thiết bị theo PPCT, khối ký duyệt…).</p>
+
+  <h3>📦 Nhận kết quả</h3>
+  <ul>
+    <li>Khoảng <b>2–4 phút</b> sau có tin ✅ kèm nút <b>⬇️ Tải …_CV5512.zip</b> – giải nén ra file Word (.docx) và .tex.</li>
+    <li><b>Bấm tải ngay khi nhận</b>: tải lại trang hoặc gửi yêu cầu mới thì nút tải cũ sẽ hết hạn.</li>
+    <li>Chữ màu đỏ/xanh/tím là phần trợ lý viết thêm – thầy/cô rà soát trước khi dùng.</li>
+    <li>Mỗi lần xuất có ghi kèm chi phí của lần đó.</li>
+  </ul>
+
+  <h3>📱 Dùng như app trên điện thoại</h3>
+  <ul>
+    <li><b>iPhone (Safari):</b> nút Chia sẻ ⬆️ → <b>Thêm vào MH chính</b>.</li>
+    <li><b>Android (Chrome):</b> nút ⋮ → <b>Thêm vào màn hình chính</b>.</li>
+  </ul>
+
+  <div class="luuy">
+    ⚠️ File tối đa 15 MB. Không ghi họ tên thật của học sinh, trừ mục học sinh khuyết tật.<br>
+    🔑 Mã tổ chỉ nhập một lần (máy tự nhớ). Đổi máy / đổi mã: bấm <b>Đổi mã</b>.<br>
+    💬 Cũng có thể dùng y hệt qua bot Telegram <b>GiaoAn_Toan</b>.
+  </div>
+  <button class="nut xong" type="button" data-dong>Đã hiểu, bắt đầu</button>
+</div></div>
 <div id="khung"></div>
 <div id="tep"></div>
 <form id="f">
@@ -86,9 +147,15 @@ button.kep{background:transparent;color:var(--chu);border:1px solid var(--vien)}
     if(ghiLai){var y={toi:x.toi,text:noi,luc:x.luc||Date.now()};if(x.b64)y.text=noi+"\n(File "+x.ten+" – tải ngay khi nhận; mở lại trang sẽ không còn nút tải.)";luu.push(y);luu=luu.slice(-60);dat("ga_lichsu",JSON.stringify(luu))}
   }
   luu.forEach(function(x){ve(x,false)});
-  if(!luu.length)ve({text:"Xin chào thầy/cô! Nhắn tên bài + lớp (ví dụ: Bài 12 lớp 10) để lấy giáo án có sẵn của tổ, hoặc bấm 📎 gửi file giáo án (Word, .tex, .zip) để bot chỉnh theo CV 5512."},true);
+  if(!luu.length)ve({text:"Xin chào thầy/cô! Nhắn tên bài + lớp (ví dụ: Bài 12 lớp 10) để lấy giáo án có sẵn của tổ, hoặc bấm 📎 gửi file giáo án (Word, .tex, .zip) để bot chỉnh theo CV 5512.\nXem cách dùng: nút ❓ Hướng dẫn ở góc trên."},true);
   function cua(hien){document.getElementById("cua").style.display=hien?"flex":"none"}
-  if(!ma)cua(true);
+  var hd=document.getElementById("hd");
+  function moHd(hien){hd.style.display=hien?"flex":"none"}
+  document.getElementById("mohd").onclick=function(){moHd(true)};
+  hd.addEventListener("click",function(e){if(e.target===hd||e.target.hasAttribute("data-dong")){moHd(false);dat("ga_da_xem_hd","1");if(!ma)cua(true)}});
+  [].forEach.call(hd.querySelectorAll("button.vd"),function(b){b.onclick=function(){o.value=b.textContent;moHd(false);dat("ga_da_xem_hd","1");if(!ma)cua(true);else o.focus()}});
+  if(!lay("ga_da_xem_hd"))moHd(true);          // lần đầu mở trang: hiện hướng dẫn
+  else if(!ma)cua(true);
   document.getElementById("vao").onclick=function(){ma=document.getElementById("ma").value.trim();if(ma){dat("ga_ma",ma);cua(false);saiMa=false;hoi()}};
   document.getElementById("doi").onclick=function(){cua(true)};
   document.getElementById("kepnut").onclick=function(){fi.click()};
