@@ -470,7 +470,7 @@ function ve() {
   const bs = (D.viec || []).filter(v => v.co_ban_soan || ['bien_ban', 'kh_cn', 'ke_hoach'].includes(v.mang)).slice(0, 6);
   $('#tqBs').innerHTML = bs.length ? bs.map(dongHs).join('') : '<div class="empty">Chưa có bản soạn. Vào mục <b>Tạo kế hoạch</b> để bắt đầu.</div>';
   $('#tqMang').innerHTML = Object.keys(MANG).filter(k => k !== 'chua_ro').map(dt => {
-    const a = con.filter(n => (n.dt || 'ca_nhan') === dt).length, b = moi.filter(k => k.dt === dt).length;
+    const a = con.filter(n => (n.dt || 'ca_nhan') === dt).length, b = moi.filter(k => tagsOf(k).includes(dt)).length;
     return `<div class="item" style="cursor:pointer" data-mang="${dt}"><div class="bar b-${dt}"></div><div class="main"><div class="ttl">${MANG[dt].ic} ${MANG[dt].ten}</div>
       <div class="meta">${a} việc còn lại · ${b} văn bản mới</div></div></div>`;
   }).join('');
@@ -479,6 +479,7 @@ function ve() {
 }
 
 // văn bản thật sự mới về (bỏ văn bản nhập bù / lưu trữ đầu năm dù vừa nhập vào kho)
+const tagsOf = k => (k.tags && k.tags.length ? k.tags : [k.dt || 'chua_ro']);
 function laMoi(k) {
   if (/lấy bù|nhập bù|lưu trữ|đầu năm/i.test(k.nguon || '')) return false;
   const m = String(k.ngay_vb || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
@@ -498,7 +499,7 @@ function dongVb(k, gon) {
   const t = (D.tt || {})[k.sha];
   return `<div class="item"><div class="bar b-${MANG[k.dt] ? k.dt : 'chua_ro'}"></div><div class="main">
     <div class="ttl">${k.so ? `<span style="color:var(--gold)">${esc(k.so)}</span> · ` : ''}${esc(k.ten || '(không tên)')}</div>
-    <div class="meta">${mangTag(k.dt)} ${k.ngay_vb ? `<span>📅 ${esc(k.ngay_vb)}</span>` : ''} ${k.nhan ? `<span>nhận ${ngayVN(k.nhan)}</span>` : ''} ${k.nhom && !/^(CongVan|\d{4}-\d{2})$/.test(k.nhom) ? `<span>📁 ${esc(k.nhom)}</span>` : ''} ${t && t.h ? hanTag(t.h) : ''}</div>
+    <div class="meta">${tagsOf(k).map(mangTag).join(' ')} ${k.ngay_vb ? `<span>📅 ${esc(k.ngay_vb)}</span>` : ''} ${k.nhan ? `<span>nhận ${ngayVN(k.nhan)}</span>` : ''} ${k.nhom && !/^(CongVan|\d{4}-\d{2})$/.test(k.nhom) ? `<span>📁 ${esc(k.nhom)}</span>` : ''} ${t && t.h ? hanTag(t.h) : ''}</div>
     ${t ? `<div class="sum">${esc(gon ? '' : t.t)}${t.v ? `<div class="viec"><b>Cô cần làm:</b> ${esc(t.v)}</div>` : ''}</div>` : (gon ? '' : '<div class="meta"><i>Đang chờ trợ lý tóm tắt…</i></div>')}
     <div class="acts"><button class="btn" data-tep="${k.sha}">📎 Mở bản gốc (gửi về Telegram)</button></div></div></div>`;
 }
@@ -524,10 +525,10 @@ function veViec() {
 function veKho() {
   const tim = $('#kTim').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
   const kho = (D.kho || []);
-  const dts = ['', ...Object.keys(MANG).filter(k => kho.some(x => x.dt === k))];
+  const dts = ['', ...Object.keys(MANG).filter(k => kho.some(x => tagsOf(x).includes(k)))];
   $('#kChips').innerHTML = dts.map(k => `<button class="chip ${locKho === k ? 'on' : ''}" data-lock="${k}">${k ? MANG[k].ic + ' ' + MANG[k].ten : 'Tất cả'}</button>`).join('');
   const bo = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-  const ds = kho.filter(k => (!locKho || k.dt === locKho) && (!tim || bo(`${k.so} ${k.ten} ${k.nhom} ${((D.tt || {})[k.sha] || {}).t || ''}`).includes(tim)));
+  const ds = kho.filter(k => (!locKho || tagsOf(k).includes(locKho)) && (!tim || bo(`${k.so} ${k.ten} ${k.nhom} ${((D.tt || {})[k.sha] || {}).t || ''}`).includes(tim)));
   $('#kDem').textContent = `${ds.length} văn bản`;
   $('#kList').innerHTML = ds.length ? ds.slice(0, soKho).map(k => dongVb(k)).join('') : '<div class="empty">Không tìm thấy văn bản.</div>';
   $('#kThem').hidden = ds.length <= soKho;
@@ -663,7 +664,7 @@ $('#fUp').addEventListener('submit', async e => {
     rp.innerHTML = `<span class="spin"></span> Đang gửi ${i + 1}/${ds.length}: ${esc(f.name)}…`;
     if (f.size > 10 * 1024 * 1024) { ketQua.push(`⚠️ ${esc(f.name)}: quá 10 MB — cô gửi qua Telegram hoặc thả vào thư mục _DEN.`); continue; }
     try {
-      const PHAN = 560 * 1024, soPhan = Math.max(1, Math.ceil(f.size / PHAN));   // máy chủ chặn mỗi lần gửi > ~1 MB → cắt nhỏ
+      const PHAN = 700 * 1024, soPhan = Math.max(1, Math.ceil(f.size / PHAN));   // máy chủ chặn mỗi lần gửi > ~1 MB → cắt nhỏ
       const chung = { viec: 'gui_tep', ten: f.name, mime: f.type, dt: $('#upDt').value, ghi_chu: $('#upGhi').value.trim(), so_phan: soPhan };
       let j;
       if (soPhan === 1) j = await goi({ ...chung, phan: 1, b64: await docB64(f) });
