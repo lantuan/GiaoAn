@@ -114,6 +114,8 @@ section.pg.on{display:block}
 .mk:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--acc,var(--gold))}
 .mk .ic{font-size:22px;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--bg2)}
 .mk h3{font-size:17px}
+.mk.nhay{box-shadow:0 0 0 3px var(--gold2),var(--shadow);transition:box-shadow .3s}
+.nhanh .btn{font-size:13px}
 .mk p{margin:0;color:var(--mute);font-size:13px;flex:1}
 .mk textarea{width:100%;min-height:58px;resize:vertical;border-radius:10px;border:1px solid var(--line);background:var(--bg2);padding:8px 10px;outline:none;font-size:14px}
 .mk .when{font-size:12px;color:var(--gold);font-weight:600}
@@ -233,6 +235,7 @@ section.pg.on{display:block}
     <main>
       <!-- TỔNG QUAN -->
       <section class="pg on" id="pg-tq">
+        <div class="box"><h2>✎ Tạo nhanh <small>bấm để soạn biên bản, kế hoạch</small></h2><div class="nhanhO"></div></div>
         <div class="grid2">
           <div>
             <div class="box">
@@ -308,7 +311,9 @@ section.pg.on{display:block}
         <div class="grid2">
           <div class="box">
             <h2>Hồ sơ gần đây</h2>
-            <div id="hList"></div>
+            <div class="sub">Mỗi lần cô bấm soạn là một hồ sơ. Muốn soạn biên bản / kế hoạch mới:</div>
+            <div class="nhanhO"></div>
+            <div id="hList" style="margin-top:6px"></div>
           </div>
           <div>
             <div class="box">
@@ -450,7 +455,7 @@ function ve() {
   const nv = (D.nv || []), con = nv.filter(n => !n.xong);
   const gap = con.filter(n => n.han && n.han <= sau3).sort((a, b) => a.han < b.han ? -1 : 1);
   const kho = D.kho || [], tt = D.tt || {};
-  const moi = kho.filter(k => (k.nhan || '').slice(0, 10) >= truoc7);
+  const moi = kho.filter(laMoi);
   const dangLam = (D.viec || []).filter(v => ['dang_lam', 'cho_mac', 'mac_dang_lam', 'cho_chon'].includes(v.trang_thai));
   $('#sGap').textContent = gap.length; $('#sCon').textContent = con.length; $('#sMoi').textContent = moi.length; $('#sHs').textContent = dangLam.length;
   $('#tqNgay').textContent = ngayVN(h);
@@ -473,6 +478,17 @@ function ve() {
   veViec(); veKho(); veHe();
 }
 
+// văn bản thật sự mới về (bỏ văn bản nhập bù / lưu trữ đầu năm dù vừa nhập vào kho)
+function laMoi(k) {
+  if (/lấy bù|nhập bù|lưu trữ|đầu năm/i.test(k.nguon || '')) return false;
+  const m = String(k.ngay_vb || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m && `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` < cong(homNay(), -30)) return false;
+  return (k.nhan || '').slice(0, 10) >= cong(homNay(), -7);
+}
+const NHANH = `<div class="acts nhanh">
+  <button class="btn gold" data-tao="0">📐 Biên bản tổ – tuần</button><button class="btn" data-tao="1">📐 Biên bản tổ – tháng</button>
+  <button class="btn" data-tao="2">🏫 KH chủ nhiệm – tuần</button><button class="btn" data-tao="3">🏫 KH chủ nhiệm – tháng</button>
+  <button class="btn" data-tao="8">🖊 Biên bản theo ghi chú họp</button><button class="btn ghost" data-go="tao">Tất cả mẫu →</button></div>`;
 function dongViec(n) {
   return `<div class="item ${n.xong ? 'done' : ''}"><input type="checkbox" class="chk" data-xong="${n.so}" ${n.xong ? 'checked disabled' : ''} title="Đánh dấu xong">
     <div class="main"><div class="ttl">${esc(n.viec)}</div><div class="meta">${mangTag(n.dt || 'ca_nhan')} ${hanTag(n.han)} <span>#${n.so}</span></div></div>
@@ -493,7 +509,7 @@ function dongHs(v) {
     <div class="meta"><span>${esc((v.yeu_cau || '').replace(/^Soạn\s+/, '').slice(0, 110))}</span></div>
     <div class="meta"><span class="tag" style="color:${xong ? 'var(--jade)' : 'var(--gold)'}">${esc(TT[v.trang_thai] || v.trang_thai)}</span>
       <span>${v.tao_luc ? new Date(v.tao_luc).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</span>
-      ${v.co_ban_soan ? '<span style="color:var(--gold)">📖 Đọc bản soạn</span>' : ''}</div>
+      ${v.co_ban_soan ? '<span style="color:var(--gold)">📖 Đọc bản soạn</span>' : (xong ? '<span>📎 file đã gửi về Telegram</span>' : '')}</div>
     ${v.trang_thai === 'cho_chon' ? `<div class="acts"><button class="btn gold" data-nut="gm:${esc(v.id)}">🆓 Gemini miễn phí</button><button class="btn" data-nut="mac:${esc(v.id)}">💻 Claude trên Mac</button><button class="btn ghost" data-nut="huy:${esc(v.id)}">✕ Hủy</button></div>` : ''}
   </div></div>`;
 }
@@ -538,6 +554,7 @@ const MK = [
   { lenh: '/kh', ic: '🗂', acc: 'var(--amber)', ten: 'Soạn kế hoạch khác', khi: 'Tuỳ ý', mo: 'Yêu cầu tự do (ví dụ: kế hoạch ngoại khoá). Sau đó cô chọn Gemini miễn phí hoặc Claude trên Mac.', goi_y: 'Cô cần soạn gì?', bat_buoc: true },
   { lenh: '/bienban', ic: '🖊', acc: 'var(--jade)', ten: 'Biên bản theo ghi chú họp', khi: 'Sau cuộc họp', mo: 'Từ ghi chú cuộc họp, soạn tuần tiếp theo và nối vào cuối sổ tổ.', goi_y: 'Ngày, thành phần, nội dung, kết luận, phân công…', bat_buoc: true },
 ];
+$$('.nhanhO').forEach(x => { x.innerHTML = NHANH; });
 $('#mkList').innerHTML = MK.map((k, i) => `<div class="mk" style="--acc:${k.acc}"><div style="display:flex;gap:10px;align-items:center"><div class="ic">${k.ic}</div>
   <div><h3>${k.ten}</h3><div class="when">${k.khi}</div></div></div><p>${k.mo}</p>
   ${k.khong_ghi ? '' : `<textarea id="mk${i}" placeholder="${esc(k.goi_y)}"></textarea>`}
@@ -568,9 +585,16 @@ async function chayLenh(text, nutEl, raEl) {
 
 // ---------- sự kiện chung
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-pg],[data-go],[data-mk],[data-nut],[data-tep],[data-hs],[data-locv],[data-lock],[data-xoa],[data-mang]');
+  const t = e.target.closest('[data-tao],[data-pg],[data-go],[data-mk],[data-nut],[data-tep],[data-hs],[data-locv],[data-lock],[data-xoa],[data-mang]');
   if (!t) return;
   const d = t.dataset;
+  if (d.tao) {                                            // mở đúng thẻ trong mục Tạo kế hoạch, đặt con trỏ vào ô ghi chú
+    moTrang('tao');
+    const the = $('#rp' + d.tao).closest('.mk');
+    setTimeout(() => { the.scrollIntoView({ behavior: 'smooth', block: 'center' }); the.classList.add('nhay'); setTimeout(() => the.classList.remove('nhay'), 1600);
+      const ta = $('#mk' + d.tao); if (ta) ta.focus({ preventScroll: true }); }, 80);
+    return;
+  }
   if (d.pg || d.go) { moTrang(d.pg || d.go); if (d.up) setTimeout(() => $('#upBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return; }
   if (d.mang) { locViec = d.mang; locKho = d.mang; veViec(); veKho(); return moTrang('kho'); }
   if (d.mk) {
