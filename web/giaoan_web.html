@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Giáo án Toán">
+<meta name="theme-color" content="#2563eb">
+<title>Trợ lý giáo án</title>
+<style>
+:root{--nen:#f3f5f9;--the:#ffffff;--chu:#1f2937;--phu:#6b7280;--chinh:#2563eb;--toi:#dbeafe;--vien:#e5e7eb}
+@media (prefers-color-scheme:dark){:root{--nen:#0f172a;--the:#1e293b;--chu:#e5e7eb;--phu:#94a3b8;--chinh:#3b82f6;--toi:#1e3a8a;--vien:#334155}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--nen);color:var(--chu);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column}
+header{background:var(--chinh);color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+header b{font-size:17px}
+header small{display:block;opacity:.85;font-size:12px}
+#doi{margin-left:auto;background:transparent;border:1px solid #fff8;color:#fff;border-radius:8px;padding:4px 8px;font-size:12px}
+#khung{flex:1;overflow-y:auto;padding:14px 12px 8px}
+.tin{max-width:86%;margin:6px 0;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.bot{background:var(--the);border:1px solid var(--vien);border-top-left-radius:4px}
+.toi{background:var(--toi);margin-left:auto;border-top-right-radius:4px}
+.gio{display:block;font-size:11px;color:var(--phu);margin-top:3px}
+.tai{display:inline-block;margin-top:8px;background:var(--chinh);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:15px;text-decoration:none}
+form{display:flex;gap:8px;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--the);border-top:1px solid var(--vien);align-items:flex-end}
+textarea{flex:1;resize:none;border:1px solid var(--vien);border-radius:12px;padding:9px 11px;font:inherit;background:var(--nen);color:var(--chu);max-height:120px}
+button.nut{border:0;border-radius:12px;padding:9px 13px;font-size:16px;background:var(--chinh);color:#fff}
+button.kep{background:transparent;color:var(--chu);border:1px solid var(--vien)}
+#tep{font-size:12px;color:var(--phu);padding:0 12px 4px;display:none}
+#cua{position:fixed;inset:0;background:var(--nen);display:none;align-items:center;justify-content:center;padding:16px}
+#cua div{background:var(--the);border:1px solid var(--vien);border-radius:16px;padding:20px;max-width:360px;width:100%}
+#cua input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--vien);background:var(--nen);color:var(--chu);margin:10px 0}
+#cua p{margin:0 0 4px;color:var(--phu);font-size:14px}
+</style>
+</head>
+<body>
+<header><div><b>Trợ lý giáo án – Tổ Toán</b><small>Nhắn tên bài hoặc gửi file giáo án</small></div><button id="doi" type="button">Đổi mã</button></header>
+<div id="khung"></div>
+<div id="tep"></div>
+<form id="f">
+  <button class="nut kep" type="button" id="kepnut" title="Gửi file">📎</button>
+  <input type="file" id="file" accept=".docx,.tex,.zip" hidden>
+  <textarea id="o" rows="1" placeholder="Ví dụ: Bài 12 lớp 10"></textarea>
+  <button class="nut" type="submit">Gửi</button>
+</form>
+<div id="cua"><div>
+  <b>Nhập mã tổ</b>
+  <p>Mã do tổ trưởng/cô phụ trách cung cấp.</p>
+  <input id="ma" type="password" autocomplete="off" placeholder="Mã tổ">
+  <button class="nut" id="vao" type="button" style="width:100%">Vào</button>
+</div></div>
+<script>
+(function(){
+  var GOC = "https://fqrpl.n8npanel.com/webhook";          // máy chủ n8n của tổ
+  function lay(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function dat(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var ma = lay("ga_ma") || "";
+  var sid = lay("ga_sid");
+  if(!sid){sid="web_"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);dat("ga_sid",sid)}
+  var sau = parseInt(lay("ga_sau_"+sid)||"0",10)||0;
+  var khung=document.getElementById("khung"), o=document.getElementById("o"), fi=document.getElementById("file"), tep=document.getElementById("tep");
+  var luu=[]; try{luu=JSON.parse(lay("ga_lichsu")||"[]")}catch(e){luu=[]}
+  function gio(t){var d=new Date(t||Date.now());return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+  function sach(h){ // chỉ giữ <b>, <i>, <code>
+    var d=document.createElement("div");d.textContent=h;var s=d.innerHTML;
+    return s.replace(/&lt;(\/?)(b|i|code)&gt;/g,"<$1$2>");
+  }
+  function ve(x,ghiLai){
+    var e=document.createElement("div");e.className="tin "+(x.toi?"toi":"bot");
+    var noi=x.caption||x.text||"";
+    e.innerHTML=sach(noi);
+    if(x.b64){
+      var a=document.createElement("button");a.className="tai";a.type="button";a.textContent="⬇️ Tải "+x.ten;
+      a.onclick=function(){
+        var bin=atob(x.b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+        var url=URL.createObjectURL(new Blob([u],{type:"application/zip"}));
+        var l=document.createElement("a");l.href=url;l.download=x.ten;document.body.appendChild(l);l.click();l.remove();
+        setTimeout(function(){URL.revokeObjectURL(url)},4000);
+      };
+      e.appendChild(document.createElement("br"));e.appendChild(a);
+    }
+    var g=document.createElement("span");g.className="gio";g.textContent=gio(x.luc);e.appendChild(g);
+    khung.appendChild(e);khung.scrollTop=khung.scrollHeight;
+    if(ghiLai){var y={toi:x.toi,text:noi,luc:x.luc||Date.now()};if(x.b64)y.text=noi+"\n(File "+x.ten+" – tải ngay khi nhận; mở lại trang sẽ không còn nút tải.)";luu.push(y);luu=luu.slice(-60);dat("ga_lichsu",JSON.stringify(luu))}
+  }
+  luu.forEach(function(x){ve(x,false)});
+  if(!luu.length)ve({text:"Xin chào thầy/cô! Nhắn tên bài + lớp (ví dụ: Bài 12 lớp 10) để lấy giáo án có sẵn của tổ, hoặc bấm 📎 gửi file giáo án (Word, .tex, .zip) để bot chỉnh theo CV 5512."},true);
+  function cua(hien){document.getElementById("cua").style.display=hien?"flex":"none"}
+  if(!ma)cua(true);
+  document.getElementById("vao").onclick=function(){ma=document.getElementById("ma").value.trim();if(ma){dat("ga_ma",ma);cua(false);hoi()}};
+  document.getElementById("doi").onclick=function(){cua(true)};
+  document.getElementById("kepnut").onclick=function(){fi.click()};
+  fi.onchange=function(){tep.style.display=fi.files[0]?"block":"none";tep.textContent=fi.files[0]?"📎 "+fi.files[0].name+" (bấm Gửi; ghi lớp + bài vào ô chữ)":""};
+  o.addEventListener("input",function(){o.style.height="auto";o.style.height=Math.min(o.scrollHeight,120)+"px"});
+  o.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();document.getElementById("f").requestSubmit()}});
+  function doc(file){return new Promise(function(ok,loi){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1])};r.onerror=loi;r.readAsDataURL(file)})}
+  var cho=0;
+  document.getElementById("f").onsubmit=async function(e){
+    e.preventDefault();
+    if(!ma){cua(true);return}
+    var text=o.value.trim(), file=fi.files[0];
+    if(!text&&!file)return;
+    var body={sid:sid,text:text};
+    if(file){
+      if(file.size>15*1024*1024){ve({text:"File quá lớn (tối đa 15 MB)."},true);return}
+      body.ten=file.name;body.b64=await doc(file);
+    }
+    ve({toi:true,text:(file?"📎 "+file.name+(text?"\n":""):"")+text},true);
+    o.value="";o.style.height="auto";fi.value="";tep.style.display="none";
+    try{
+      var r=await fetch(GOC+"/giaoan-web-gui",{method:"POST",headers:{"Content-Type":"application/json","X-Ma-To":ma},body:JSON.stringify(body)});
+      if(r.status===403||r.status===401){ve({text:"Mã tổ chưa đúng. Bấm “Đổi mã” để nhập lại."},true);return}
+      if(!r.ok){ve({text:"Máy chủ chưa nhận được (lỗi "+r.status+"). Thử lại sau ít phút."},true);return}
+    }catch(err){ve({text:"Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."},true);return}
+    cho=Date.now();hoi();
+  };
+  var dang=false;
+  async function hoi(){
+    if(dang||!ma)return;dang=true;
+    try{
+      var r=await fetch(GOC+"/giaoan-web-tin?sid="+encodeURIComponent(sid)+"&sau="+sau,{headers:{"X-Ma-To":ma}});
+      if(r.ok){var j=await r.json();(j.tin||[]).forEach(function(x){ve(x,true)});if(typeof j.n==="number"){sau=j.n;dat("ga_sau_"+sid,String(sau))}}
+    }catch(e){}
+    dang=false;
+  }
+  setInterval(function(){ if(Date.now()-cho<15*60*1000) hoi(); else if(Math.random()<0.2) hoi(); },4000);
+  hoi();
+})();
+</script>
+</body>
+</html>
