@@ -89,7 +89,7 @@ button.kep{background:transparent;color:var(--chu);border:1px solid var(--vien)}
   if(!luu.length)ve({text:"Xin chào thầy/cô! Nhắn tên bài + lớp (ví dụ: Bài 12 lớp 10) để lấy giáo án có sẵn của tổ, hoặc bấm 📎 gửi file giáo án (Word, .tex, .zip) để bot chỉnh theo CV 5512."},true);
   function cua(hien){document.getElementById("cua").style.display=hien?"flex":"none"}
   if(!ma)cua(true);
-  document.getElementById("vao").onclick=function(){ma=document.getElementById("ma").value.trim();if(ma){dat("ga_ma",ma);cua(false);hoi()}};
+  document.getElementById("vao").onclick=function(){ma=document.getElementById("ma").value.trim();if(ma){dat("ga_ma",ma);cua(false);saiMa=false;hoi()}};
   document.getElementById("doi").onclick=function(){cua(true)};
   document.getElementById("kepnut").onclick=function(){fi.click()};
   fi.onchange=function(){tep.style.display=fi.files[0]?"block":"none";tep.textContent=fi.files[0]?"📎 "+fi.files[0].name+" (bấm Gửi; ghi lớp + bài vào ô chữ)":""};
@@ -116,12 +116,12 @@ button.kep{background:transparent;color:var(--chu);border:1px solid var(--vien)}
     }catch(err){ve({text:"Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."},true);return}
     cho=Date.now();hoi();
   };
-  var dang=false;
+  var dang=false, saiMa=false;
   async function hoi(){
     if(dang||!ma)return;dang=true;
     try{
       var r=await fetch(GOC+"/giaoan-web-tin?sid="+encodeURIComponent(sid)+"&sau="+sau,{headers:{"X-Ma-To":ma}});
-      if(r.ok){var j=await r.json();(j.tin||[]).forEach(function(x){ve(x,true)});if(typeof j.n==="number"){sau=j.n;dat("ga_sau_"+sid,String(sau))}}
+      if(r.ok){var j=await r.json();if(j.loi==="ma"){dang=false;if(!saiMa){saiMa=true;ve({text:"Mã tổ chưa đúng. Nhập lại mã tổ nhé."},true)}cua(true);return}saiMa=false;(j.tin||[]).forEach(function(x){ve(x,true)});if(typeof j.n==="number"){sau=j.n;dat("ga_sau_"+sid,String(sau))}}
     }catch(e){}
     dang=false;
   }
