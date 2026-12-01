@@ -122,6 +122,10 @@ section.pg.on{display:block}
 .reply code{background:rgba(0,0,0,.06);padding:0 4px;border-radius:4px}
 /* ---------- form thêm việc */
 .add{display:grid;grid-template-columns:1fr 160px auto;gap:8px;margin-bottom:6px}
+.sel{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);outline:none;min-width:0}
+.drop{display:flex;align-items:center;justify-content:center;text-align:center;min-height:70px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;color:var(--mute);padding:12px;transition:.15s}
+.drop:hover,.drop.on{border-color:var(--gold);color:var(--ink);background:var(--bg2)}
+.drop input{display:none}
 .add input{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);outline:none;min-width:0}
 /* ---------- đăng nhập */
 .login{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(900px 400px at 80% -10%,rgba(217,183,126,.3),transparent 60%),linear-gradient(160deg,#0b1322,#1b2b49)}
@@ -155,6 +159,8 @@ section.pg.on{display:block}
   .stat b{font-size:24px}
   .hero{padding-bottom:58px}
   .pill{font-size:12px;padding:4px 10px}
+  .brand span.bt{display:none}
+  .iconbtn{padding:6px 8px;font-size:12px}
   .grid2{grid-template-columns:1fr}
   .make{grid-template-columns:1fr}
   .tabs{display:none}
@@ -189,8 +195,9 @@ section.pg.on{display:block}
   <div class="hero">
     <div class="wrap">
       <div class="top">
-        <div class="brand"><i>L</i> Trợ lý công việc</div>
+        <div class="brand"><i>L</i> <span class="bt">Trợ lý công việc</span></div>
         <div style="display:flex;gap:6px">
+          <button class="iconbtn" data-go="kho" data-up="1" title="Gửi văn bản vào kho">📤 Gửi văn bản</button>
           <button class="iconbtn" id="bRefresh" title="Làm mới">↻ Làm mới</button>
           <button class="iconbtn" id="bTheme" title="Đổi nền sáng/tối">◐</button>
         </div>
@@ -273,6 +280,20 @@ section.pg.on{display:block}
 
       <!-- KHO -->
       <section class="pg" id="pg-kho">
+        <div class="box up" id="upBox">
+          <h2>📤 Gửi văn bản vào kho <small>PDF, Word, Excel, ảnh · tối đa 10 MB/tệp</small></h2>
+          <div class="sub">Văn bản không có trong mail: chọn tệp, trợ lý tự đọc, xếp đúng mảng và tóm tắt (vài phút sau hiện ở danh sách dưới).</div>
+          <form id="fUp">
+            <label class="drop" id="upDrop"><input type="file" id="upTep" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.rtf,.txt,.jpg,.jpeg,.png,.zip,.rar">
+              <span id="upChu">Bấm để chọn tệp (hoặc kéo thả vào đây)</span></label>
+            <div class="add" style="margin-top:8px">
+              <select id="upDt" class="sel"><option value="">Mảng: để trợ lý tự nhận diện</option></select>
+              <input id="upGhi" placeholder="Ghi chú (không bắt buộc)">
+              <button class="btn gold" type="submit">📤 Gửi</button>
+            </div>
+          </form>
+          <div class="reply" id="upRp"></div>
+        </div>
         <div class="box">
           <h2>Kho văn bản <small id="kDem"></small></h2>
           <input class="search" id="kTim" placeholder="Tìm theo số hiệu, trích yếu…">
@@ -550,7 +571,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('[data-pg],[data-go],[data-mk],[data-nut],[data-tep],[data-hs],[data-locv],[data-lock],[data-xoa],[data-mang]');
   if (!t) return;
   const d = t.dataset;
-  if (d.pg || d.go) return moTrang(d.pg || d.go);
+  if (d.pg || d.go) { moTrang(d.pg || d.go); if (d.up) setTimeout(() => $('#upBox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return; }
   if (d.mang) { locViec = d.mang; locKho = d.mang; veViec(); veKho(); return moTrang('kho'); }
   if (d.mk) {
     const k = MK[+d.mk], ta = $('#mk' + d.mk), ghi = ta ? ta.value.trim() : '';
@@ -599,6 +620,32 @@ $('#fAdd').addEventListener('submit', async e => {
   if (!v) return;
   const j = await chayLenh(`/nv thêm ${v}${h ? ' hạn ' + ngayVN(h) : ''}`, e.submitter);
   if (j && j.ok) { $('#aViec').value = ''; $('#aHan').value = ''; }
+});
+// ---------- gửi văn bản
+$('#upDt').innerHTML += Object.keys(MANG).filter(k => k !== 'chua_ro').map(k => `<option value="${k}">${MANG[k].ic} ${MANG[k].ten}</option>`).join('');
+const tepChon = () => [...$('#upTep').files];
+function ghiTep() { const f = tepChon(); $('#upChu').textContent = f.length ? f.map(x => x.name).join(', ') : 'Bấm để chọn tệp (hoặc kéo thả vào đây)'; $('#upDrop').classList.toggle('on', !!f.length); }
+$('#upTep').addEventListener('change', ghiTep);
+['dragover', 'dragenter'].forEach(ev => $('#upDrop').addEventListener(ev, e => { e.preventDefault(); $('#upDrop').classList.add('on'); }));
+$('#upDrop').addEventListener('dragleave', () => $('#upDrop').classList.remove('on'));
+$('#upDrop').addEventListener('drop', e => { e.preventDefault(); $('#upTep').files = e.dataTransfer.files; ghiTep(); });
+const docB64 = f => new Promise((ok, loi) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => loi(new Error('Không đọc được tệp')); r.readAsDataURL(f); });
+$('#fUp').addEventListener('submit', async e => {
+  e.preventDefault();
+  const ds = tepChon(), rp = $('#upRp'), nut = e.submitter;
+  if (!ds.length) return toast('Cô chọn tệp trước nhé.');
+  nut.disabled = true; rp.classList.add('show'); let ketQua = [];
+  for (const [i, f] of ds.entries()) {
+    rp.innerHTML = `<span class="spin"></span> Đang gửi ${i + 1}/${ds.length}: ${esc(f.name)}…`;
+    if (f.size > 10 * 1024 * 1024) { ketQua.push(`⚠️ ${esc(f.name)}: quá 10 MB — cô gửi qua Telegram hoặc thả vào thư mục _DEN.`); continue; }
+    try {
+      const j = await goi({ viec: 'gui_tep', ten: f.name, mime: f.type, b64: await docB64(f), dt: $('#upDt').value, ghi_chu: $('#upGhi').value.trim() });
+      ketQua.push(j.ok ? tgHtml(j.text) : `⚠️ ${esc(f.name)}: ${esc(j.loi || 'không gửi được')}`);
+    } catch (err) { if (err.ma) return tai(); ketQua.push(`⚠️ ${esc(f.name)}: ${esc(err.message)}`); }
+  }
+  rp.innerHTML = ketQua.join('<br>');
+  nut.disabled = false; $('#upTep').value = ''; $('#upGhi').value = ''; ghiTep();
+  setTimeout(() => tai(true), 90000); setTimeout(() => tai(true), 240000);
 });
 $('#kTim').addEventListener('input', () => { soKho = 40; veKho(); });
 $('#kThem').onclick = () => { soKho += 40; veKho(); };
