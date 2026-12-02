@@ -522,7 +522,7 @@ function dongVb(k, gon) {
   const t = (D.tt || {})[k.sha];
   return `<div class="item"><div class="bar b-${MANG[k.dt] ? k.dt : 'chua_ro'}"></div><div class="main">
     <div class="ttl">${k.so ? `<span style="color:var(--gold)">${esc(k.so)}</span> · ` : ''}${esc(k.ten || '(không tên)')}</div>
-    <div class="meta">${tagsOf(k).map(mangTag).join(' ')} ${k.ngay_vb ? `<span>📅 ${esc(k.ngay_vb)}</span>` : ''} ${k.nhan ? `<span>nhận ${ngayVN(k.nhan)}</span>` : ''} ${k.nhom && !/^(CongVan|\d{4}-\d{2})$/.test(k.nhom) ? `<span>📁 ${esc(k.nhom)}</span>` : ''} ${t && t.h ? hanTag(t.h) : ''}</div>
+    <div class="meta">${k.gui ? `<span class="tag" style="color:var(--gold)">↻ cô gửi lại ${ngayVN(k.gui)} — đã có trong kho từ ${ngayVN(k.nhan)}</span>` : ''} ${tagsOf(k).map(mangTag).join(' ')} ${k.ngay_vb ? `<span>📅 ${esc(k.ngay_vb)}</span>` : ''} ${k.nhan ? `<span>nhận ${ngayVN(k.nhan)}</span>` : ''} ${k.nhom && !/^(CongVan|\d{4}-\d{2})$/.test(k.nhom) ? `<span>📁 ${esc(k.nhom)}</span>` : ''} ${t && t.h ? hanTag(t.h) : ''}</div>
     ${t ? `<div class="sum">${esc(gon ? '' : t.t)}${t.v ? `<div class="viec"><b>Cô cần làm:</b> ${esc(t.v)}</div>` : ''}</div>` : (gon ? '' : '<div class="meta"><i>Đang chờ trợ lý tóm tắt…</i></div>')}
     <div class="acts"><button class="btn" data-tep="${k.sha}">📎 Mở bản gốc (gửi về Telegram)</button></div></div></div>`;
 }
@@ -549,11 +549,15 @@ function veViec() {
 function veVuaGui() {
   const kho = D.kho || [], truoc = cong(homNay(), -14);
   let cho = []; try { cho = JSON.parse(lay('tlcv_cho') || '[]'); } catch (e) {}
-  cho = cho.filter(x => x.luc > Date.now() - 86400000 && !kho.some(k => k.ten && (k.ten === x.ten.replace(/\.[a-z0-9]+$/i, '') || x.ten.startsWith(k.ten))));
+  const goc = s => String(s || '').replace(/\.[a-z0-9]+$/i, '').trim().toLowerCase();
+  const daVe = x => kho.some(k => (goc(k.ten) === goc(x.ten) || goc(x.ten).startsWith(goc(k.ten))) && ((k.gui || k.nhan || '') >= new Date(x.luc + 7 * 3600000 - 120000).toISOString().slice(0, 16)));
+  cho = cho.filter(x => x.luc > Date.now() - 86400000 && !daVe(x));
   dat('tlcv_cho', JSON.stringify(cho));
-  const ds = kho.filter(k => /^(Web|Telegram)$/.test(k.nguon || '') && (k.nhan || '').slice(0, 10) >= truoc);
-  $('#vgList').innerHTML = cho.map(x => `<div class="item"><div class="bar" style="background:var(--gold)"></div><div class="main"><div class="ttl">${esc(x.ten)}</div>
-      <div class="meta"><span class="spin"></span> <span>đang chờ máy Mac đọc và xếp vào kho…</span></div></div></div>`).join('') +
+  const moc = k => (k.gui && k.gui > (k.nhan || '') ? k.gui : k.nhan) || '';
+  const ds = kho.filter(k => (/^(Web|Telegram)$/.test(k.nguon || '') || k.gui) && moc(k).slice(0, 10) >= truoc).sort((a, b) => moc(a) < moc(b) ? 1 : -1);
+  $('#vgList').innerHTML = cho.map(x => { const lau = Date.now() - x.luc > 10 * 60000;
+      return `<div class="item"><div class="bar" style="background:${lau ? 'var(--bad)' : 'var(--gold)'}"></div><div class="main"><div class="ttl">${esc(x.ten)}</div>
+      <div class="meta">${lau ? '<span style="color:var(--bad)">⚠️ Sau 10 phút vẫn chưa về kho — máy Mac có bật không? Nếu Mac đang bật, cô gửi lại tệp này.</span>' : '<span class="spin"></span> <span>đang chờ máy Mac đọc và xếp vào kho…</span>'}</div></div></div>`; }).join('') +
     (ds.length ? ds.slice(0, 8).map(k => dongVb(k)).join('') : (cho.length ? '' : '<div class="empty">Chưa có văn bản cô tự gửi trong 14 ngày.</div>'));
 }
 function veKho() {
