@@ -529,6 +529,7 @@ function dongHs(v) {
     <div class="meta"><span class="tag" style="color:${xong ? 'var(--jade)' : 'var(--gold)'}">${esc(TT[v.trang_thai] || v.trang_thai)}</span>
       <span>${v.tao_luc ? new Date(v.tao_luc).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</span>
       ${v.co_ban_soan ? '<span style="color:var(--gold)">📖 Đọc bản soạn</span>' : (xong ? '<span>📎 file đã gửi về Telegram</span>' : '')}</div>
+    ${v.loi && v.trang_thai !== 'xong' ? `<div class="meta" style="color:var(--bad)">⚠️ ${esc(v.loi)}</div>` : ''}
     ${v.trang_thai === 'cho_chon' ? `<div class="acts"><button class="btn gold" data-nut="gm:${esc(v.id)}">🆓 Gemini miễn phí</button><button class="btn" data-nut="mac:${esc(v.id)}">💻 Claude trên Mac</button><button class="btn ghost" data-nut="huy:${esc(v.id)}">✕ Hủy</button></div>` : ''}
   </div></div>`;
 }
