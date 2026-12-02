@@ -305,6 +305,11 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:6px
           </form>
           <div class="reply" id="upRp"></div>
         </div>
+        <div class="box" id="vgBox">
+          <h2>📥 Văn bản cô gửi gần đây <small>gửi qua web / Telegram, 14 ngày</small></h2>
+          <div class="sub">Gửi xong, khoảng 1–3 phút văn bản hiện ở đây kèm tóm tắt và việc cô cần làm. Bot Telegram cũng báo lại.</div>
+          <div id="vgList"></div>
+        </div>
         <div class="box">
           <h2>Kho văn bản <small id="kDem"></small></h2>
           <input class="search" id="kTim" placeholder="Tìm theo số hiệu, trích yếu…">
@@ -541,7 +546,18 @@ function veViec() {
   const ds = nv.filter(n => !locViec || (n.dt || 'ca_nhan') === locViec);
   $('#vList').innerHTML = ds.length ? ds.map(dongViec).join('') : '<div class="empty">Không có việc nào. 🎉</div>';
 }
+function veVuaGui() {
+  const kho = D.kho || [], truoc = cong(homNay(), -14);
+  let cho = []; try { cho = JSON.parse(lay('tlcv_cho') || '[]'); } catch (e) {}
+  cho = cho.filter(x => x.luc > Date.now() - 86400000 && !kho.some(k => k.ten && (k.ten === x.ten.replace(/\.[a-z0-9]+$/i, '') || x.ten.startsWith(k.ten))));
+  dat('tlcv_cho', JSON.stringify(cho));
+  const ds = kho.filter(k => /^(Web|Telegram)$/.test(k.nguon || '') && (k.nhan || '').slice(0, 10) >= truoc);
+  $('#vgList').innerHTML = cho.map(x => `<div class="item"><div class="bar" style="background:var(--gold)"></div><div class="main"><div class="ttl">${esc(x.ten)}</div>
+      <div class="meta"><span class="spin"></span> <span>đang chờ máy Mac đọc và xếp vào kho…</span></div></div></div>`).join('') +
+    (ds.length ? ds.slice(0, 8).map(k => dongVb(k)).join('') : (cho.length ? '' : '<div class="empty">Chưa có văn bản cô tự gửi trong 14 ngày.</div>'));
+}
 function veKho() {
+  veVuaGui();
   const tim = $('#kTim').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
   const kho = (D.kho || []);
   const dts = ['', ...Object.keys(MANG).filter(k => kho.some(x => tagsOf(x).includes(k)))];
@@ -726,9 +742,10 @@ $('#fUp').addEventListener('submit', async e => {
         j = await goi({ viec: 'xep_tep', ten: f.name, dt: chung.dt, ghi_chu: chung.ghi_chu, phan: ds });
       }
       ketQua.push(j.ok ? tgHtml(j.text) : `⚠️ ${esc(f.name)}: ${esc(j.loi || 'không gửi được')}`);
+      if (j.ok) { let cho = []; try { cho = JSON.parse(lay('tlcv_cho') || '[]'); } catch (e) {} cho.push({ ten: f.name, luc: Date.now() }); dat('tlcv_cho', JSON.stringify(cho.slice(-20))); veVuaGui(); }
     } catch (err) { if (err.ma) return tai(); ketQua.push(`⚠️ ${esc(f.name)}: ${esc(err.message)}`); }
   }
-  rp.innerHTML = ketQua.join('<br>');
+  rp.innerHTML = ketQua.join('<br>') + '<br><b>Văn bản sẽ hiện ở hộp “📥 Văn bản cô gửi gần đây” ngay bên dưới.</b>';
   nut.disabled = false; $('#upTep').value = ''; $('#upGhi').value = ''; ghiTep();
   setTimeout(() => tai(true), 90000); setTimeout(() => tai(true), 240000);
 });
