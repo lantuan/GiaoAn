@@ -292,7 +292,7 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:6px
       <!-- KHO -->
       <section class="pg" id="pg-kho">
         <div class="box up" id="upBox">
-          <h2>📤 Gửi văn bản vào kho <small>PDF, Word, Excel, ảnh · tối đa 10 MB/tệp</small></h2>
+          <h2>📤 Gửi văn bản vào kho <small>PDF, Word, Excel, ảnh · tối đa 45 MB/tệp</small></h2>
           <div class="sub">Văn bản không có trong mail: chọn tệp, trợ lý tự đọc, xếp đúng mảng và tóm tắt (vài phút sau hiện ở danh sách dưới).</div>
           <form id="fUp">
             <label class="drop" id="upDrop"><input type="file" id="upTep" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.rtf,.txt,.jpg,.jpeg,.png,.zip,.rar">
@@ -709,7 +709,7 @@ $('#fUp').addEventListener('submit', async e => {
   nut.disabled = true; rp.classList.add('show'); let ketQua = [];
   for (const [i, f] of ds.entries()) {
     rp.innerHTML = `<span class="spin"></span> Đang gửi ${i + 1}/${ds.length}: ${esc(f.name)}…`;
-    if (f.size > 10 * 1024 * 1024) { ketQua.push(`⚠️ ${esc(f.name)}: quá 10 MB — cô gửi qua Telegram hoặc thả vào thư mục _DEN.`); continue; }
+    if (f.size > 45 * 1024 * 1024) { ketQua.push(`⚠️ ${esc(f.name)}: quá 45 MB — cô thả vào thư mục OneDrive/CongViec_Lan/_DEN trên máy Mac.`); continue; }
     try {
       const PHAN = 700 * 1024, soPhan = Math.max(1, Math.ceil(f.size / PHAN));   // máy chủ chặn mỗi lần gửi > ~1 MB → cắt nhỏ
       const chung = { viec: 'gui_tep', ten: f.name, mime: f.type, dt: $('#upDt').value, ghi_chu: $('#upGhi').value.trim(), so_phan: soPhan };
