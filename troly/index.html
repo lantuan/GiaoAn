@@ -128,6 +128,10 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:6px
 .reply{margin-top:4px;font-size:14px;padding:10px 12px;border-radius:12px;background:var(--goldbg);display:none;overflow-wrap:anywhere}
 .reply.show{display:block}
 .reply code{background:rgba(0,0,0,.06);padding:0 4px;border-radius:4px}
+/* ---------- giáo án */
+.galine{padding:10px 12px;border-radius:12px;margin:8px 0;font-size:14px;overflow-wrap:anywhere;background:var(--bg2)}
+.galine.toi{background:var(--goldbg);margin-left:12%}
+.galine .gio{display:block;font-size:11px;color:var(--mute);margin-top:4px}
 /* ---------- form thêm việc */
 .add{display:grid;grid-template-columns:1fr 160px auto;gap:8px;margin-bottom:6px}
 .sel{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);outline:none;min-width:0}
@@ -177,7 +181,7 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:6px
   .add{grid-template-columns:1fr 1fr}
   .add .btn{grid-column:1/-1;justify-content:center}
   .nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -6px 20px rgba(0,0,0,.08)}
-  .nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);padding:4px 0;cursor:pointer}
+  .nav button{flex:1;min-width:0;white-space:nowrap;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--mute);padding:4px 0;cursor:pointer}
   .nav button span{font-size:20px;line-height:1}
   .nav button.on{color:var(--gold);font-weight:600}
   .box{padding:14px}
@@ -236,6 +240,7 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:6px
       <button class="tab" data-pg="tao">Tạo kế hoạch</button>
       <button class="tab" data-pg="viec">Việc cần làm</button>
       <button class="tab" data-pg="kho">Kho văn bản</button>
+      <button class="tab" data-pg="ga">📝 Giáo án</button>
       <button class="tab" data-pg="bb">Biên bản &amp; KH</button>
       <button class="tab" data-pg="he">Hồ sơ &amp; máy Mac</button>
     </nav>
@@ -320,6 +325,27 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:6px
       </section>
 
       <!-- BIÊN BẢN & KẾ HOẠCH -->
+      <!-- GIÁO ÁN -->
+      <section class="pg" id="pg-ga">
+        <div class="box">
+          <h2>📝 Làm giáo án <small>như nhắn bot GiaoAn_Toan</small></h2>
+          <div class="sub">Gõ yêu cầu (tên bài, lớp, ghi chú như HS khuyết tật, in chữ đen…) hoặc chọn file Word của cô rồi bấm <b>Làm giáo án</b>. Kết quả hiện ngay dưới đây và gửi về Telegram như cũ. Có cả giáo án lớp chuyên trong kho của cô.</div>
+          <form id="fGa">
+            <textarea id="gaChu" class="search" rows="2" placeholder="Ví dụ: Bài 8 lớp 10, in chữ đen" style="resize:vertical;min-height:58px"></textarea>
+            <div class="chips" id="gaMau">
+              <button type="button" class="chip" data-gamau="Bài 8 lớp 10, in chữ đen">Bài 8 lớp 10, in chữ đen</button>
+              <button type="button" class="chip" data-gamau="soạn mới: , lớp 10">soạn mới: &lt;bài&gt;, lớp &lt;lớp&gt;</button>
+              <button type="button" class="chip" data-gamau="Bài 1 lớp 10C3">Bài 1 lớp 10C3 (chuyên)</button>
+            </div>
+            <label class="drop" id="gaDrop"><input type="file" id="gaTep" accept=".docx,.tex,.zip">
+              <span id="gaTepChu">📎 Chọn file Word (.docx), .tex hoặc .zip, nếu cô muốn chỉnh giáo án của mình (không bắt buộc)</span></label>
+            <div class="acts"><button class="btn gold" id="gaGui" type="submit">📝 Làm giáo án</button>
+              <button class="btn ghost" type="button" id="gaXoa" title="Bắt đầu phiên mới">↺ Phiên mới</button></div>
+          </form>
+        </div>
+        <div class="box"><h2>Kết quả <small id="gaTT"></small></h2><div id="gaLog"><div class="empty">Chưa có yêu cầu nào.</div></div></div>
+      </section>
+
       <section class="pg" id="pg-bb">
         <div class="grid2 g50">
           <div class="box"><h2>📐 Biên bản tổ Toán</h2><div class="sub">Bấm <b>📖 Xem</b> để đọc ngay; <b>📎 Lấy file</b> để nhận file Word qua Telegram.</div><div id="bbTo"></div></div>
@@ -358,6 +384,7 @@ details.more summary{cursor:pointer;color:var(--mute);font-size:13px;padding:6px
     <button data-pg="tao"><span>✎</span>Tạo</button>
     <button data-pg="viec"><span>☑</span>Việc</button>
     <button data-pg="kho"><span>▤</span>Kho</button>
+    <button data-pg="ga"><span>📝</span>Giáo án</button>
     <button data-pg="bb"><span>📒</span>Biên bản</button>
     <button data-pg="he"><span>⚙</span>Hồ sơ</button>
   </nav>
@@ -759,10 +786,76 @@ $('#bRefresh').onclick = () => tai();
 $('#mX').onclick = () => $('#modal').classList.remove('on');
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.remove('on'); });
 
+// ---------- GIÁO ÁN (luồng bot GiaoAn_Toan, phiên chủ kho "web_chukho…", mã gửi = mã băm của app)
+const GA = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && qs.get('ga')) || 'https://fqrpl.n8npanel.com/webhook';
+let gaSid = lay('tlcv_ga_sid');
+const gaMoiSid = () => { gaSid = 'web_chukho' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); dat('tlcv_ga_sid', gaSid); };
+if (!gaSid || !/^web_chukho[a-z0-9]{6,30}$/.test(gaSid)) gaMoiSid();
+let gaTin = [], gaCho = 0, gaDang = false, gaTho = [];
+try { gaTho = JSON.parse(lay('tlcv_ga_toi_' + gaSid) || '[]'); } catch (e) {}
+const gaGio = t => t ? new Date(t + 7 * 3600000).toISOString().slice(11, 16) : '';
+function gaVe() {
+  const ds = gaTho.concat(gaTin).sort((a, b) => (b.luc || 0) - (a.luc || 0));   // mới nhất lên đầu
+  $('#gaLog').innerHTML = ds.length ? ds.map((x, i) => x.toi ? `<div class="galine toi">${esc(x.text)}<span class="gio">${gaGio(x.luc)}</span></div>`
+    : `<div class="galine">${x.caption || x.text ? tgHtml(x.caption || x.text) : ''}${x.b64 ? `<div class="acts"><button class="btn gold" data-gatai="${gaTin.indexOf(x)}">⬇ Tải ${esc(x.ten)}</button></div>` : ''}<span class="gio">${gaGio(x.luc)}</span></div>`).join('')
+    : '<div class="empty">Chưa có yêu cầu nào.</div>';
+  $('#gaTT').textContent = Date.now() - gaCho < 15 * 60000 ? '⏳ đang chờ kết quả…' : '';
+}
+async function gaHoi() {
+  if (gaDang || !ma) return; gaDang = true;
+  try {
+    const r = await fetch(GA + '/giaoan-web-tin?sid=' + encodeURIComponent(gaSid) + '&sau=' + gaTin.length, { headers: { 'X-Ma-To': ma } });
+    if (r.ok) { const j = await r.json(); if (j.loi === 'ma') $('#gaTT').textContent = '⚠️ Luồng giáo án chưa nhận mã app';
+      else if ((j.tin || []).length) { gaTin = gaTin.concat(j.tin); if (j.tin.some(x => x.b64)) gaCho = 0; gaVe(); } }
+  } catch (e) {}
+  gaDang = false;
+}
+const gaDoc = f => new Promise((ok, loi) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = loi; r.readAsDataURL(f); });
+const nghi = ms => new Promise(r => setTimeout(r, ms));
+async function gaPost(body) {
+  const r = await fetch(GA + '/giaoan-web-gui', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Ma-To': ma }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('máy chủ trả lỗi ' + r.status);
+}
+$('#gaTep').onchange = () => { const f = $('#gaTep').files[0]; $('#gaTepChu').textContent = f ? '📎 ' + f.name + ' (ghi lớp + bài vào ô chữ)' : '📎 Chọn file Word (.docx), .tex hoặc .zip, nếu cô muốn chỉnh giáo án của mình (không bắt buộc)'; $('#gaDrop').classList.toggle('on', !!f); };
+$('#gaXoa').onclick = () => { if (confirm('Bắt đầu phiên mới? Kết quả cũ trong khung này sẽ ẩn (file vẫn ở Telegram).')) { dat('tlcv_ga_toi_' + gaSid, null); gaMoiSid(); gaTin = []; gaTho = []; gaVe(); } };
+$('#fGa').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = $('#gaChu').value.trim(), f = $('#gaTep').files[0];
+  if (!text && !f) { toast('Cô gõ yêu cầu hoặc chọn file nhé.'); return; }
+  if (f && f.size > 15 * 1024 * 1024) { toast('⚠️ File quá lớn (tối đa 15 MB).'); return; }
+  const t0 = Date.now(), nut = $('#gaGui'); nut.disabled = true; nut.innerHTML = '<span class="spin"></span> Đang gửi…';
+  try {
+    if (f) {
+      const b64 = await gaDoc(f), PH = 800000, n = Math.ceil(b64.length / PH) || 1, mt = Date.now().toString(36);
+      for (let i = 0; i < n; i++) {                       // máy chủ chặn mỗi lần gửi > ~1 MB → chia phần, gửi lần lượt
+        if (n > 1) nut.innerHTML = `<span class="spin"></span> Đang gửi ${i + 1}/${n}…`;
+        await gaPost(n > 1 ? { sid: gaSid, text, ten: f.name, b64: b64.slice(i * PH, (i + 1) * PH), phan: i, so_phan: n, ma_tep: mt } : { sid: gaSid, text, ten: f.name, b64 });
+        if (i < n - 1) await nghi(2500);
+      }
+    } else await gaPost({ sid: gaSid, text });
+    gaTho.push({ toi: true, luc: t0, text: (f ? '📎 ' + f.name + (text ? '\n' : '') : '') + text });
+    gaTho = gaTho.slice(-30); dat('tlcv_ga_toi_' + gaSid, JSON.stringify(gaTho));
+    $('#gaChu').value = ''; $('#gaTep').value = ''; $('#gaTep').onchange();
+    gaCho = Date.now(); gaVe(); setTimeout(gaHoi, 2000);
+  } catch (err) { toast('⚠️ Chưa gửi được: ' + esc(err.message)); }
+  nut.disabled = false; nut.innerHTML = '📝 Làm giáo án';
+});
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-gamau]'); if (m) { $('#gaChu').value = m.dataset.gamau; $('#gaChu').focus(); return; }
+  const t = e.target.closest('[data-gatai]'); if (!t) return;
+  const x = gaTin[+t.dataset.gatai]; if (!x || !x.b64) return;
+  const bin = atob(x.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u8])); a.download = x.ten; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+});
+setInterval(() => { if (!ma || document.hidden) return; const mo = $('#pg-ga').classList.contains('on');
+  if (Date.now() - gaCho < 15 * 60000 || (mo && Math.random() < 0.25)) gaHoi(); }, 4000);
+
 function moTrang(pg) {
   $$('.tab,.nav button').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
   $$('section.pg').forEach(s => s.classList.toggle('on', s.id === 'pg-' + pg));
   dat('tlcv_tab', pg);
+  if (pg === 'ga') gaHoi();
   window.scrollTo({ top: pg === 'tq' ? 0 : Math.min(window.scrollY, 140), behavior: 'smooth' });
 }
 async function moHoSo(id) {
