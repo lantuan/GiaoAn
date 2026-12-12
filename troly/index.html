@@ -414,7 +414,7 @@ const lay = k => { try { return localStorage.getItem(k); } catch (e) { return nu
 const dat = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
 
 const MANG = {
-  to_toan: { ten: 'Tổ Toán', ic: '📐' }, gvcn: { ten: 'Chủ nhiệm 10C9', ic: '🏫' }, doan: { ten: 'Đoàn', ic: '🎌' },
+  to_toan: { ten: 'Tổ Toán', ic: '📐' }, gvcn: { ten: 'Chủ nhiệm 10C9', ic: '🏫' }, doan: { ten: 'Đoàn', ic: '🇻🇳' },
   ca_nhan: { ten: 'Cá nhân', ic: '👤' }, toan_truong: { ten: 'Toàn trường', ic: '🏛' }, chua_ro: { ten: 'Chưa phân loại', ic: '📥' },
 };
 const TT = { cho_chon: 'chờ cô chọn cách làm', dang_lam: 'đang soạn', cho_mac: 'chờ máy Mac', mac_dang_lam: 'Mac đang làm', xong: 'xong', da_huy: 'đã hủy', loi_mac: 'Mac báo lỗi' };
@@ -679,7 +679,7 @@ function veViec(P) {
     (xong.length ? `<details class="more"><summary>✓ Đã xong gần đây (${xong.length})</summary>${xong.map(dongViec).join('')}</details>` : '');
 }
 
-const THU_MUC = [['m:den', '📥 _DEN – thả công văn mới vào đây'], ['m:to_toan', '📐 Tổ Toán'], ['m:gvcn', '🏫 Chủ nhiệm 10C9'], ['m:doan', '🎌 Đoàn'],
+const THU_MUC = [['m:den', '📥 _DEN – thả công văn mới vào đây'], ['m:to_toan', '📐 Tổ Toán'], ['m:gvcn', '🏫 Chủ nhiệm 10C9'], ['m:doan', '🇻🇳 Đoàn'],
   ['m:ca_nhan', '👤 Cá nhân'], ['m:toan_truong', '🏛 Toàn trường'], ['m:bienban', '📒 Biên bản tổ'], ['m:kh_cn', '📒 Kế hoạch CN'], ['m:nam', '🗂 Cả năm học']];
 function veVuaGui() {
   const kho = D.kho || [];
