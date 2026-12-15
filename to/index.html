@@ -467,10 +467,12 @@ async function veWord(blob, hop) {
     const kh = D.kh || [];
     GV = {};
     kh.forEach(k => tachGv(k.chu, tenKh(k), GV));
-    for (const ngan of Object.keys(GV).filter(t => t.split(' ').length === 2)) {      // "Cô Hằng" → gộp vào "Cô Nguyễn Thị Hằng" nếu chỉ có một người như thế
-      const day = Object.keys(GV).filter(t => t !== ngan && t.split(' ').length > 2 && t.startsWith(ngan.split(' ')[0] + ' ') && t.endsWith(' ' + ngan.split(' ')[1]));
-      if (day.length === 1) { GV[ngan].forEach(v => { if (!GV[day[0]].some(x => x.viec === v.viec)) GV[day[0]].push(v); }); delete GV[ngan]; }
+    const gon = {};                                                                  // trong tổ không trùng tên → chỉ "Thầy/Cô + tên" (Cô Nguyễn Thị Hằng = Cô Hằng)
+    for (const [t, ds] of Object.entries(GV)) {
+      const k = t.split(' ')[0] + ' ' + t.split(' ').pop(), a = gon[k] = gon[k] || [];
+      ds.forEach(v => { if (!a.some(x => x.viec === v.viec)) a.push(v); });
     }
+    GV = gon;
     const ten = Object.keys(GV).sort((a, b) => a.split(' ').pop().localeCompare(b.split(' ').pop(), 'vi'));
     if (chonGv && !GV[chonGv]) chonGv = '';
     $('#gvNguon').textContent = kh.length ? '· theo ' + kh.map(tenKh).join(' + ') : '';
