@@ -80,7 +80,8 @@ main{max-width:1180px;margin:0 auto;padding:16px}
 details.kh summary{cursor:pointer;font-weight:600}
 details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60vh;overflow:auto}
 .ten{background:var(--vangbg);border-radius:4px;padding:0 2px}
-#khungGa{width:100%;height:calc(100vh - 54px);border:0;display:block}
+#khungGa{width:100%;height:calc(100vh - 150px);min-height:480px;border:1px solid var(--vien);border-radius:14px;display:block;background:var(--the)}
+.ga .t{font-weight:600}.ga .m{color:var(--phu);font-size:12.5px;margin-top:2px}
 .chan{color:var(--phu);font-size:12px;text-align:center;margin-top:16px}
 @media (max-width:600px){header{padding:8px}header>div,header>img{display:none}nav{margin-left:0;width:100%;gap:4px}nav button{flex:1;white-space:nowrap;font-size:12.5px;padding:7px 4px}}
 @media (max-width:760px){.cot{grid-template-columns:1fr}.dem{grid-template-columns:repeat(2,1fr)}header small{display:none}nav button{padding:6px 9px}}
@@ -137,7 +138,18 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   </section>
 </main>
 
-<iframe id="khungGa" class="an" title="Trợ lý giáo án"></iframe>
+<main id="pGa" class="an">
+  <div class="loc" id="gaChe"><button data-che="kho" class="on">📚 Kho giáo án của tổ</button><button data-che="bot">🤖 Trợ lý soạn / chỉnh giáo án</button></div>
+  <section class="hop" id="gaKho">
+    <h2>📚 Kho giáo án <small style="color:var(--phu);font-weight:400;font-size:13px" id="gaDem"></small></h2>
+    <div class="loc" id="gaLoc">
+      <button data-lop="" class="on">Tất cả</button><button data-lop="10">Lớp 10</button><button data-lop="11">Lớp 11</button><button data-lop="12">Lớp 12</button><button data-lop="cd">Chuyên đề</button>
+      <input id="gaTim" type="search" placeholder="Tìm tên bài, chương…">
+    </div>
+    <div class="chia" id="chiaGa"><div class="ds" id="dsGa"></div><div class="xem" id="xemGa"></div></div>
+  </section>
+  <iframe id="khungGa" class="an" title="Trợ lý giáo án"></iframe>
+</main>
 
 <script>
 (() => {
@@ -153,7 +165,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   let ma = lay('ga_ma');                                  // dùng chung với web giáo án (cùng trang lantuan.github.io)
   let D = null, loc = '', tim = '';
 
-  function moCua(loi) { $('#cua').classList.remove('an'); $('#pViec').classList.add('an'); $('#pGv').classList.add('an'); $('#khungGa').classList.add('an'); $('#tab').classList.add('an'); $('#loiMa').textContent = loi || ''; $('#ma').focus(); }
+  function moCua(loi) { $('#cua').classList.remove('an'); $('#pViec').classList.add('an'); $('#pGv').classList.add('an'); $('#pGa').classList.add('an'); $('#tab').classList.add('an'); $('#loiMa').textContent = loi || ''; $('#ma').focus(); }
 
   async function tai() {
     if (!ma) return moCua();
@@ -224,11 +236,18 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
       ${v.tom ? `<div class="tom" style="white-space:pre-line;margin-top:8px;font-size:14px">${esc(v.tom)}</div>` : ''}
       <div class="cong" id="cong"></div><div id="noiDung">${D.cua ? '<div class="rong">⏳ Đang lấy văn bản gốc từ máy cô Lan…</div>' : '<div class="rong">📎 Văn bản gốc xem được khi máy của cô Lan đang bật.</div>'}</div>`;
     if (!D.cua) return;
-    const sha = v.sha, f = await layTep(sha);
-    if (chon !== sha) return;                                            // đã chọn văn bản khác trong lúc chờ
-    const nd = $('#noiDung');
-    if (f.loi) { nd.innerHTML = `<div class="rong">⚠️ ${esc(f.loi)}</div>`; $('#cong').innerHTML = '<button type="button" data-thu>↻ Thử lại</button>'; return; }
-    $('#cong').innerHTML = `<a href="${f.url}" download="${esc(f.ten)}">⬇️ Tải về</a><a href="${f.url}" target="_blank" rel="noopener">↗ Mở toàn màn hình</a>`;
+    await hienTep(v.sha, $('#cong'), $('#noiDung'), () => chon === v.sha);
+  }
+  // hiện một tệp (đọc từ OneDrive qua máy cô Lan) vào khung xem; conChon() = người dùng vẫn đang chọn tệp này
+  async function hienTep(sha, cong, nd, conChon, them = '') {
+    const f = await layTep(sha);
+    if (!conChon()) return;                                              // đã chọn mục khác trong lúc chờ
+    if (f.loi) {
+      nd.innerHTML = `<div class="rong">⚠️ ${esc(f.loi)}</div>`; cong.innerHTML = '<button type="button">↻ Thử lại</button>';
+      cong.firstChild.onclick = () => { delete TEP[sha]; nd.innerHTML = '<div class="rong">⏳ Đang thử lại…</div>'; hienTep(sha, cong, nd, conChon, them); };
+      return;
+    }
+    cong.innerHTML = `<a href="${f.url}" download="${esc(f.ten)}">⬇️ Tải về</a><a href="${f.url}" target="_blank" rel="noopener">↗ Mở toàn màn hình</a>${them}`;
     if (/\.pdf$/i.test(f.ten)) nd.innerHTML = `<iframe src="${f.url}#view=FitH" title="${esc(f.ten)}"></iframe>`;
     else if (/\.(jpe?g|png|gif|webp)$/i.test(f.ten)) nd.innerHTML = `<img src="${f.url}" alt="${esc(f.ten)}">`;
     else if (/\.docx$/i.test(f.ten)) {
@@ -236,15 +255,56 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
       try {
         await napMammoth();
         const kq = await mammoth.convertToHtml({ arrayBuffer: await f.blob.arrayBuffer() });
-        if (chon === sha) nd.innerHTML = `<div class="word">${kq.value}</div>`;
+        if (conChon()) nd.innerHTML = `<div class="word">${kq.value}</div>`;
       } catch (e) { nd.innerHTML = '<div class="rong">Không hiển thị được tệp Word này — bấm ⬇️ Tải về để mở.</div>'; }
     } else nd.innerHTML = `<div class="rong">Tệp <b>${esc(f.ten)}</b> không xem trực tiếp được — bấm ⬇️ Tải về để mở.</div>`;
+  }
+
+  // ---- kho giáo án (trái) + xem giáo án (phải)
+  let chonGa = '', locLop = '', timGa = '';
+  const laCd = g => /^ChuyenDe/i.test(g.nhom);
+  const nhomGon = g => g.nhom.split('/').slice(1).join(' › ') || g.nhom.split('/')[0];
+  function veGa() {
+    const ga = D.ga || [], t = boDau(timGa);
+    const ds = ga.map((g, i) => Object.assign({ id: 'g' + i }, g)).filter(g => (!locLop || (locLop === 'cd' ? laCd(g) : g.lop === locLop && !laCd(g))) && (!t || boDau(g.ten + ' ' + g.nhom).includes(t)));
+    $('#gaDem').textContent = ga.length ? `· ${ga.length} bài` : '';
+    if (!ds.some(g => g.id === chonGa) && innerWidth > 900) chonGa = ds[0] ? ds[0].id : '';
+    $('#dsGa').innerHTML = ds.length ? ds.map(g => `<div class="cv ga${g.id === chonGa ? ' on' : ''}" data-ga="${g.id}">
+      <div class="t">${esc(g.ten)}</div>
+      <div class="m">${g.lop ? `<span class="the">Lớp ${g.lop}</span> ` : ''}${laCd(g) ? '<span class="the">Chuyên đề</span> ' : ''}${esc(nhomGon(g))}${g.pdf ? ' · PDF' : ''}${g.word ? ' · Word' : ''}</div>
+    </div>`).join('') : `<div class="rong">${ga.length ? 'Không có giáo án phù hợp.' : 'Chưa có danh sách giáo án (máy của cô Lan cần bật để cập nhật).'}</div>`;
+    veXemGa(ds);
+  }
+  async function veXemGa(ds) {
+    const g = (ds || []).find(x => x.id === chonGa) || (D.ga || []).map((g, i) => Object.assign({ id: 'g' + i }, g)).find(x => x.id === chonGa), x = $('#xemGa');
+    $('#chiaGa').classList.toggle('dangXem', !!g);
+    if (!g) { x.innerHTML = '<div class="rong">Chọn một giáo án bên trái để xem.</div>'; return; }
+    x.innerHTML = `<button class="nut nho quay" type="button" data-quayga>← Danh sách</button> <h3>${esc(g.ten)}</h3>
+      <div class="m" style="color:var(--phu);font-size:13px">${esc(g.nhom.replace(/\//g, ' › '))}</div>
+      <div class="cong" id="congGa"></div><div id="ndGa">${D.cua ? '<div class="rong">⏳ Đang lấy giáo án từ máy cô Lan…</div>' : '<div class="rong">📎 Giáo án xem được khi máy của cô Lan đang bật.</div>'}</div>`;
+    if (!D.cua) return;
+    const id = g.pdf || g.word, chonLuc = chonGa;
+    await hienTep(id, $('#congGa'), $('#ndGa'), () => chonGa === chonLuc,
+      g.pdf && g.word ? `<button type="button" data-word="${g.word}">📝 Bản Word</button>` : '');
+  }
+  document.addEventListener('click', async e => {
+    const c = e.target.closest('[data-ga]');
+    if (c) { chonGa = c.dataset.ga; document.querySelectorAll('#dsGa .cv').forEach(x => x.classList.toggle('on', x === c)); veXemGa(); if (innerWidth <= 900) scrollTo(0, $('#chiaGa').offsetTop - 60); return; }
+    if (e.target.closest('[data-quayga]')) { chonGa = ''; veGa(); return; }
+    const w = e.target.closest('[data-word]');
+    if (w) { const chonLuc = chonGa; $('#ndGa').innerHTML = '<div class="rong">⏳ Đang lấy bản Word…</div>'; await hienTep(w.dataset.word, $('#congGa'), $('#ndGa'), () => chonGa === chonLuc); }
+  });
+  function cheGa(che) {
+    document.querySelectorAll('#gaChe button').forEach(b => b.classList.toggle('on', b.dataset.che === che));
+    $('#gaKho').classList.toggle('an', che !== 'kho');
+    const k = $('#khungGa');
+    if (che === 'bot' && !k.src) k.src = '../web/giaoan_web.html';
+    k.classList.toggle('an', che !== 'bot');
   }
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-chon]');
     if (c) { chon = c.dataset.chon; document.querySelectorAll('#dsCv .cv').forEach(x => x.classList.toggle('on', x === c)); veXem(); if (innerWidth <= 900) scrollTo(0, $('#chia').offsetTop - 60); return; }
     if (e.target.closest('[data-quay]')) { chon = ''; veCv(); return; }
-    if (e.target.closest('[data-thu]')) { delete TEP[chon]; veXem(); }
   });
 
   // ---- kế hoạch tổ → việc theo tên giáo viên (không AI: tìm "Thầy/Cô + Họ Tên" trong từng ý)
@@ -292,7 +352,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     const a = dsViec('toan_truong'), b = dsViec('to_toan');
     $('#vTruong').innerHTML = a.html; $('#vTo').innerHTML = b.html;
     $('#nNay').textContent = a.nay + b.nay; $('#nTuan').textContent = a.tuan + b.tuan; $('#nKhong').textContent = a.khong + b.khong; $('#nCv').textContent = D.cv.length;
-    veKh(); veCv();
+    veKh(); veCv(); veGa();
     $('#capNhat').textContent = `Cập nhật ${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}${D.tuan ? ' · tuần ' + D.tuan : ''}`;
   }
 
@@ -301,15 +361,16 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     document.querySelectorAll('#tab button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
     $('#pViec').classList.toggle('an', t !== 'viec');
     $('#pGv').classList.toggle('an', t !== 'gv');
-    const k = $('#khungGa');
-    if (t === 'giaoan' && !k.src) k.src = '../web/giaoan_web.html';
-    k.classList.toggle('an', t !== 'giaoan');
+    $('#pGa').classList.toggle('an', t !== 'giaoan');
     if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
   }
 
   document.querySelectorAll('#tab button').forEach(b => b.onclick = () => chuyen(b.dataset.tab));
   window.addEventListener('hashchange', () => D && chuyen(location.hash.slice(1)));
-  document.querySelectorAll('.loc button').forEach(b => b.onclick = () => { loc = b.dataset.loc; document.querySelectorAll('.loc button').forEach(x => x.classList.toggle('on', x === b)); veCv(); });
+  document.querySelectorAll('#pViec .loc button').forEach(b => b.onclick = () => { loc = b.dataset.loc; document.querySelectorAll('#pViec .loc button').forEach(x => x.classList.toggle('on', x === b)); veCv(); });
+  document.querySelectorAll('#gaLoc button').forEach(b => b.onclick = () => { locLop = b.dataset.lop; document.querySelectorAll('#gaLoc button').forEach(x => x.classList.toggle('on', x === b)); veGa(); });
+  document.querySelectorAll('#gaChe button').forEach(b => b.onclick = () => cheGa(b.dataset.che));
+  $('#gaTim').oninput = e => { timGa = e.target.value; veGa(); };
   $('#tim').oninput = e => { tim = e.target.value; veCv(); };
   $('#vao').onclick = () => { const m = $('#ma').value.trim(); if (!m) return; ma = m; dat('ga_ma', m); $('#ma').value = ''; tai(); };
   $('#ma').onkeydown = e => { if (e.key === 'Enter') $('#vao').click(); };
