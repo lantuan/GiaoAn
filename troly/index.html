@@ -165,6 +165,32 @@ textarea.search{resize:vertical;min-height:70px}
 .drop{display:flex;align-items:center;justify-content:center;text-align:center;min-height:64px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;color:var(--mute);padding:12px;transition:.15s}
 .drop:hover,.drop.on{border-color:var(--gold);color:var(--ink);background:var(--bg2)}
 .drop input{display:none}
+.upds{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.upds:empty{display:none}
+.upt{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:5px 8px 5px 5px;font-size:13px;max-width:280px}
+.upt img,.upt .ic{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--card);font-size:20px}
+.upt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upt button{border:0;background:none;cursor:pointer;color:var(--mute);font-size:15px;padding:0 2px}
+/* kho chia đôi: danh sách trái – xem phải */
+.chia{display:grid;grid-template-columns:minmax(320px,5fr) 7fr;gap:14px;align-items:start}
+.chia .trai{max-height:calc(100vh - 140px);overflow:auto;padding-right:4px}
+.chia .item[data-chonvb]{cursor:pointer;border-radius:10px;padding-left:6px;padding-right:6px}
+.chia .item[data-chonvb]:hover{background:var(--bg2)}
+.chia .item.on{background:var(--goldbg);box-shadow:inset 3px 0 0 var(--gold)}
+.chia .item .sum,.chia .item details.tt,.chia .item .acts{display:none}
+.xemvb{position:sticky;top:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;max-height:calc(100vh - 40px);overflow:auto}
+.xemvb h3{margin:0 0 6px;font-size:17px}
+.xemvb .acts{margin:10px 0}
+.xemvb .sum{white-space:pre-line;font-size:14px}
+.xemvb iframe{width:100%;height:calc(100vh - 220px);min-height:440px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.xemvb img{max-width:100%;border-radius:10px}
+.xemvb pre{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--bg2);padding:12px;border-radius:10px}
+.xemvb .rong{color:var(--mute);text-align:center;padding:30px 10px}
+.quay{display:none}
+.wordhop{border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.wordkhung .docx-wrapper{background:#d9d6cf!important;padding:14px 0!important;display:flex;flex-direction:column;align-items:center}
+.wordkhung .docx-wrapper>section.docx{margin:0 auto 14px!important;box-shadow:0 2px 10px rgba(0,0,0,.22)!important;color:#000}
+@media (max-width:900px){.chia{grid-template-columns:1fr}.chia .trai{max-height:none}.xemvb{position:static;max-height:none}.chia.dangXem .trai{display:none}.chia:not(.dangXem) .xemvb{display:none}.quay{display:inline-flex}}
 details.box > summary{cursor:pointer;list-style:none}
 details.box > summary::-webkit-details-marker{display:none}
 details.box > summary h2:after{content:"▾";font-size:14px;color:var(--mute)}
@@ -310,14 +336,15 @@ details.box:not([open]) > summary h2:after{content:"▸"}
           <div class="folders" id="foList"></div>
         </div>
         <details class="box" id="upBox">
-          <summary><h2>📤 Gửi văn bản vào kho <small>PDF, Word, Excel, ảnh · tối đa 45 MB/tệp</small></h2></summary>
-          <div class="sub" style="margin-top:8px">Văn bản không có trong mail: chọn tệp, trợ lý tự đọc, xếp đúng mảng và tóm tắt (vài phút sau hiện ở danh sách dưới).</div>
+          <summary><h2>📤 Gửi văn bản vào kho <small>mọi loại tệp · ảnh · ảnh chụp màn hình · chữ · tối đa 45 MB/tệp</small></h2></summary>
+          <div class="sub" style="margin-top:8px">Như gửi cho bot Telegram: kéo thả / chọn tệp bất kỳ, <b>dán ảnh bằng ⌘V</b>, hoặc chỉ gõ chữ (thông báo, tin nhắn Zalo…). Trợ lý tự đọc, xếp đúng mảng và tóm tắt.</div>
           <form id="fUp">
-            <label class="drop" id="upDrop"><input type="file" id="upTep" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.rtf,.txt,.jpg,.jpeg,.png,.zip,.rar">
-              <span id="upChu">Bấm để chọn tệp (hoặc kéo thả vào đây)</span></label>
-            <div class="add" style="margin-top:8px;grid-template-columns:1fr 1fr auto">
+            <label class="drop" id="upDrop"><input type="file" id="upTep" multiple>
+              <span id="upChu">Bấm để chọn tệp · kéo thả vào đây · hoặc dán ảnh (⌘V)</span></label>
+            <div class="upds" id="upDs"></div>
+            <textarea id="upGhi" class="search" style="margin-top:8px;min-height:54px" placeholder="Gõ nội dung hoặc ghi chú (gửi chữ không cần tệp: dán thông báo, tin nhắn…)"></textarea>
+            <div class="add" style="margin-top:8px;grid-template-columns:1fr auto">
               <select id="upDt" class="sel"><option value="">Mảng: để trợ lý tự nhận diện</option></select>
-              <input id="upGhi" placeholder="Ghi chú (không bắt buộc)">
               <button class="btn gold" type="submit">📤 Gửi</button>
             </div>
           </form>
@@ -329,8 +356,9 @@ details.box:not([open]) > summary h2:after{content:"▸"}
           <input class="search" id="kTim" placeholder="Tìm theo số hiệu, trích yếu, nội dung tóm tắt…">
           <div class="chips" id="kLoc"></div>
           <div class="chips" id="kChips"></div>
-          <div id="kList"></div>
-          <div style="text-align:center;margin-top:8px"><button class="btn ghost" id="kThem" hidden>Xem thêm</button></div>
+          <div class="chia" id="kChia"><div class="trai"><div id="kList"></div>
+            <div style="text-align:center;margin-top:8px"><button class="btn ghost" id="kThem" hidden>Xem thêm</button></div></div>
+            <div class="xemvb" id="kXem"></div></div>
         </div>
       </section>
 
@@ -612,9 +640,9 @@ function nutMo(id, file) {
   if (coMo) return `<button class="btn sm" data-mo="${id}" title="Mở Finder tại thư mục chứa văn bản">📂 Thư mục</button><button class="btn sm" data-mo="${id}" data-file="1" title="Mở bằng Word / Xem trước">📄 Mở file</button>`;
   return loai === 'k' ? `<button class="btn sm" data-tep="${ma}">📎 Gửi về Telegram</button>` : loai === 't' ? `<button class="btn sm" data-laytl="${ma}">📎 Gửi về Telegram</button>` : '';
 }
-function dongVb(k, gon) {
+function dongVb(k, gon, chon) {
   const t = (D.tt || {})[k.sha], tr = VB[k.sha];
-  return `<div class="item"><div class="bar b-${MANG[k.dt] ? k.dt : 'chua_ro'}"></div><div class="main">
+  return `<div class="item${chon ? (chon === k.sha ? ' on' : '') : ''}"${chon ? ` data-chonvb="${k.sha}"` : ''}><div class="bar b-${MANG[k.dt] ? k.dt : 'chua_ro'}"></div><div class="main">
     <div class="ttl">${k.so ? `<span style="color:var(--gold)">${esc(k.so)}</span> · ` : ''}${esc(k.ten || '(không tên)')}</div>
     <div class="meta">${tagsOf(k).map(mangTag).join(' ')} ${t && t.h ? hanTag(t.h) : ''} ${k.ngay_vb ? `<span>📅 ${esc(k.ngay_vb)}</span>` : ''} ${k.nhan ? `<span>nhận ${ngayNgan(k.nhan)}</span>` : ''}
       ${k.gui ? `<span>↻ gửi lại ${ngayNgan(k.gui)}</span>` : ''} ${tr === 'xong' ? '<span class="trang ok">✓ đã xử lý</span>' : tr === 'xem' ? '<span class="trang ok">✓ đã xem</span>' : ''}</div>
@@ -713,8 +741,67 @@ function veKho(P) {
     (!locKho2 || (locKho2 === 'chua' ? chua.has(k.sha) : locKho2 === 'moi' ? moi.has(k.sha) : ((P.tt[k.sha] || {}).h || '') >= P.h)) &&
     (!tim || bo(`${k.so} ${k.ten} ${k.nhom} ${(P.tt[k.sha] || {}).t || ''}`).includes(tim)));
   $('#kDem').textContent = `${ds.length} văn bản`;
-  $('#kList').innerHTML = ds.length ? ds.slice(0, soKho).map(k => dongVb(k, true)).join('') : '<div class="empty">Không tìm thấy văn bản.</div>';
+  if (!ds.some(k => k.sha === chonVb) && innerWidth > 900) chonVb = ds[0] ? ds[0].sha : '';
+  $('#kList').innerHTML = ds.length ? ds.slice(0, soKho).map(k => dongVb(k, true, chonVb || '-')).join('') : '<div class="empty">Không tìm thấy văn bản.</div>';
   $('#kThem').hidden = ds.length <= soKho;
+  veXemVb();
+}
+// ---------- khung xem bên phải
+let chonVb = '', dangVe = '';
+const XEM_MAY = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.pathname.startsWith('/tlcv/');   // mở qua Trạm Toán → đọc tệp ngay trên máy
+const TEP_XEM = {};
+// ---- Word hiện như Word thật: dựng từng trang giấy (lề, bảng, phông, đầu/chân trang) bằng docx-preview, ngay trong trình duyệt
+const NAP_JS = {};
+const napJs = u => NAP_JS[u] = NAP_JS[u] || new Promise((ok, loi) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { delete NAP_JS[u]; loi(new Error('Không tải được bộ xem Word')); }; document.head.appendChild(s); });
+async function veWord(blob, hop) {
+  await napJs('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+  await napJs('https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js');
+  const k = document.createElement('div'); k.className = 'wordkhung';
+  await docx.renderAsync(blob, k, null, { className: 'docx', inWrapper: true, breakPages: true, renderHeaders: true, renderFooters: true, renderFootnotes: true, renderEndnotes: true, experimental: true, useBase64URL: true });
+  hop.innerHTML = ''; hop.appendChild(k);
+  let rongCu = 0;
+  const vua = () => { const r = hop.clientWidth; if (!r || r === rongCu) return; rongCu = r; k.style.zoom = 1; const tr = k.querySelector('section.docx'); if (tr) k.style.zoom = Math.min(1, (r - 8) / (tr.offsetWidth + 24)).toFixed(3); };
+  vua(); if (window.ResizeObserver) new ResizeObserver(vua).observe(hop);
+}
+
+async function layTepXem(sha) {
+  if (TEP_XEM[sha] && !TEP_XEM[sha].loi) return TEP_XEM[sha];
+  try {
+    const r = await fetch('/api/xem?k=' + sha, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status === 404 ? 'Chưa thấy tệp trên máy (máy Mac đang đồng bộ, thử lại sau ít phút).' : 'lỗi ' + r.status);
+    const blob = await r.blob();
+    TEP_XEM[sha] = { blob, url: URL.createObjectURL(blob), ten: decodeURIComponent(r.headers.get('X-Ten') || 'van_ban'), loai: r.headers.get('Content-Type') || '' };
+  } catch (e) { TEP_XEM[sha] = { loi: e.message === 'Failed to fetch' ? 'Trạm Toán không trả lời.' : e.message }; }
+  return TEP_XEM[sha];
+}
+async function veXemVb() {
+  const x = $('#kXem'), k = (D.kho || []).find(y => y.sha === chonVb);
+  $('#kChia').classList.toggle('dangXem', !!k);
+  if (!k) { x.innerHTML = '<div class="rong">Chọn một văn bản bên trái để xem.</div>'; dangVe = ''; return; }
+  if (dangVe === k.sha + '|' + (VB[k.sha] || '') + '|' + !!(D.tt || {})[k.sha]) return;   // đang hiện đúng văn bản này
+  dangVe = k.sha + '|' + (VB[k.sha] || '') + '|' + !!(D.tt || {})[k.sha];
+  const t = (D.tt || {})[k.sha], tr = VB[k.sha];
+  x.innerHTML = `<button class="btn sm ghost quay" type="button" data-quayvb>← Danh sách</button>
+    <h3>${k.so ? `<span style="color:var(--gold)">${esc(k.so)}</span> · ` : ''}${esc(k.ten || '(không tên)')}</h3>
+    <div class="meta">${tagsOf(k).map(mangTag).join(' ')} ${t && t.h ? hanTag(t.h) : ''} ${k.ngay_vb ? `<span>📅 ${esc(k.ngay_vb)}</span>` : ''} ${k.nhan ? `<span>nhận ${ngayNgan(k.nhan)}</span>` : ''}</div>
+    ${t && t.v ? `<div class="lam"><b>Cô cần làm:</b> ${esc(t.v)}</div>` : ''}
+    ${t ? `<details class="tt" ${XEM_MAY ? '' : 'open'}><summary>Tóm tắt</summary><div class="sum">${esc(t.t)}</div></details>` : '<div class="meta"><i>Đang chờ trợ lý tóm tắt…</i></div>'}
+    <div class="acts">${nutMo('k:' + k.sha)}${!tr ? `<button class="btn sm gold" data-davb="${k.sha}">✓ Đã xem</button>` : `<button class="btn sm ghost" data-bovb="${k.sha}">↺ Chưa xem</button>`}${t && t.v ? `<button class="btn sm" data-themviec="${k.sha}">＋ Thêm thành việc</button>` : ''}${coMo ? `<button class="btn sm ghost" data-tep="${k.sha}" title="Gửi file về Telegram">📎</button>` : ''}<span id="kCong"></span></div>
+    <div id="kNd">${XEM_MAY ? '<div class="rong">⏳ Đang mở văn bản…</div>' : '<div class="rong">📎 Nội dung gốc xem được khi mở trong Trạm Toán trên máy Mac.</div>'}</div>`;
+  if (!XEM_MAY) return;
+  const sha = k.sha, nd = $('#kNd'), f = await layTepXem(sha);
+  if (chonVb !== sha || !nd.isConnected) return;
+  if (f.loi) { nd.innerHTML = `<div class="rong">⚠️ ${esc(f.loi)}</div>`; delete TEP_XEM[sha]; return; }
+  $('#kCong').innerHTML = `<a class="btn sm ghost" href="${f.url}" target="_blank" rel="noopener">↗ Toàn màn hình</a>`;
+  const ten = f.ten;
+  if (/\.pdf$/i.test(ten)) nd.innerHTML = `<iframe src="${f.url}#view=FitH" title="${esc(ten)}"></iframe>`;
+  else if (/^image\//.test(f.loai) || /\.(jpe?g|png|gif|webp)$/i.test(ten)) nd.innerHTML = `<img src="${f.url}" alt="${esc(ten)}">`;
+  else if (/\.(txt|md|csv)$/i.test(ten)) nd.innerHTML = `<pre>${esc(await f.blob.text())}</pre>`;
+  else if (/\.docx$/i.test(ten)) {
+    nd.innerHTML = '<div class="rong">⏳ Đang dựng trang Word…</div>';
+    try { const tam = document.createElement('div'); tam.className = 'wordhop'; await veWord(f.blob, tam); if (chonVb === sha && nd.isConnected) { nd.innerHTML = ''; nd.appendChild(tam); } }
+    catch (e) { nd.innerHTML = '<div class="rong">Không dựng được tệp Word này — bấm 📄 Mở file để mở bằng Word.</div>'; }
+  } else nd.innerHTML = `<div class="rong">Tệp <b>${esc(ten)}</b> (${esc(ten.split('.').pop().toUpperCase())}) không xem trực tiếp được — bấm 📄 Mở file để mở trên máy.</div>`;
 }
 
 function veKh() {
@@ -841,7 +928,12 @@ function themViec(sha) {
 // ---------- sự kiện chung
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-mo],[data-xemvb],[data-davb],[data-bovb],[data-xongvb],[data-themviec],[data-xemhet],[data-soan],[data-cuon],[data-ngay7],[data-lock2],[data-xemtl],[data-laytl],[data-pg],[data-go],[data-nut],[data-tep],[data-hs],[data-locv],[data-lock],[data-xoa]');
-  if (!t) return;
+  if (!t) {
+    const q = e.target.closest('[data-quayvb]'); if (q) { chonVb = ''; dangVe = ''; return veKho(chuanBi()); }
+    const c = e.target.closest('[data-chonvb]');
+    if (c && !e.target.closest('button,a,summary,input')) { chonVb = c.dataset.chonvb; document.querySelectorAll('#kList .item.on').forEach(x => x.classList.remove('on')); c.classList.add('on'); veXemVb(); if (innerWidth <= 900) scrollTo({ top: $('#kChia').offsetTop - 10 }); }
+    return;
+  }
   const d = t.dataset;
   if (t.tagName === 'A') e.preventDefault();
   if (d.mo) return moMac(d.mo, d.file);
@@ -921,30 +1013,56 @@ $('#fAdd').addEventListener('submit', async e => {
 });
 // ---------- gửi văn bản
 $('#upDt').innerHTML += Object.keys(MANG).filter(k => k !== 'chua_ro').map(k => `<option value="${k}">${MANG[k].ic} ${MANG[k].ten}</option>`).join('');
-const tepChon = () => [...$('#upTep').files];
-function ghiTep() { const f = tepChon(); $('#upChu').textContent = f.length ? f.map(x => x.name).join(', ') : 'Bấm để chọn tệp (hoặc kéo thả vào đây)'; $('#upDrop').classList.toggle('on', !!f.length); }
-$('#upTep').addEventListener('change', ghiTep);
+let TEP_CHON = [];                                   // tệp đã chọn / kéo thả / dán — như khung chat Telegram
+const tepChon = () => TEP_CHON;
+const IC_TEP = n => /\.pdf$/i.test(n) ? '📕' : /\.docx?$/i.test(n) ? '📘' : /\.(xlsx?|csv)$/i.test(n) ? '📗' : /\.pptx?$/i.test(n) ? '📙' : /\.(zip|rar|7z)$/i.test(n) ? '🗜' : /\.(mp4|mov|m4v)$/i.test(n) ? '🎬' : /\.(mp3|m4a|wav)$/i.test(n) ? '🎵' : '📄';
+function ghiTep() {
+  const f = TEP_CHON;
+  $('#upChu').textContent = f.length ? `Đã chọn ${f.length} tệp — bấm để thêm, hoặc dán tiếp (⌘V)` : 'Bấm để chọn tệp · kéo thả vào đây · hoặc dán ảnh (⌘V)';
+  $('#upDrop').classList.toggle('on', !!f.length);
+  $('#upDs').innerHTML = f.map((x, i) => `<div class="upt">${/^image\//.test(x.type) ? `<img src="${URL.createObjectURL(x)}" alt="">` : `<div class="ic">${IC_TEP(x.name)}</div>`}<span title="${esc(x.name)}">${esc(x.name)}<br><small style="color:var(--mute)">${x.size > 1048576 ? (x.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(x.size / 1024)) + ' KB'}</small></span><button type="button" data-boup="${i}" title="Bỏ tệp này">✕</button></div>`).join('');
+}
+function themTep(ds) {
+  const gio = new Date().toTimeString().slice(0, 8).replace(/:/g, '');
+  for (const [i, f] of [...ds].entries()) {
+    if (!f || !f.size) continue;
+    const ten = !f.name || /^image\.(png|jpe?g|gif|webp|heic)$/i.test(f.name) ? `Anh_${new Date().toISOString().slice(0, 10)}_${gio}${i ? '_' + i : ''}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}` : f.name;
+    TEP_CHON.push(ten === f.name ? f : new File([f], ten, { type: f.type }));
+  }
+  ghiTep(); $('#upBox').open = true;
+}
+$('#upTep').addEventListener('change', () => { themTep($('#upTep').files); $('#upTep').value = ''; });
 ['dragover', 'dragenter'].forEach(ev => $('#upDrop').addEventListener(ev, e => { e.preventDefault(); $('#upDrop').classList.add('on'); }));
-$('#upDrop').addEventListener('dragleave', () => $('#upDrop').classList.remove('on'));
-$('#upDrop').addEventListener('drop', e => { e.preventDefault(); $('#upTep').files = e.dataTransfer.files; ghiTep(); });
+$('#upDrop').addEventListener('dragleave', () => $('#upDrop').classList.toggle('on', !!TEP_CHON.length));
+$('#upDrop').addEventListener('drop', e => { e.preventDefault(); themTep(e.dataTransfer.files); });
+$('#upDs').addEventListener('click', e => { const b = e.target.closest('[data-boup]'); if (b) { TEP_CHON.splice(+b.dataset.boup, 1); ghiTep(); } });
+document.addEventListener('paste', e => {                 // dán ảnh chụp màn hình / tệp đã copy ở bất kỳ đâu trên trang Công văn
+  const ds = [...(e.clipboardData && e.clipboardData.files || [])];
+  if (!ds.length || !$('#pg-kho').classList.contains('on')) return;
+  e.preventDefault(); themTep(ds); toast(`📎 Đã thêm ${ds.length} tệp từ bộ nhớ tạm`);
+});
 const docB64 = f => new Promise((ok, loi) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => loi(new Error('Không đọc được tệp')); r.readAsDataURL(f); });
 $('#fUp').addEventListener('submit', async e => {
   e.preventDefault();
-  const ds = tepChon(), rp = $('#upRp'), nut = e.submitter;
-  if (!ds.length) return toast('Cô chọn tệp trước nhé.');
+  const ds = [...tepChon()], rp = $('#upRp'), nut = e.submitter, chu = $('#upGhi').value.trim();
+  if (!ds.length && !chu) return toast('Cô chọn tệp, dán ảnh hoặc gõ nội dung trước nhé.');
+  if (!ds.length) {                                   // chỉ có chữ → gửi thành một tệp .txt (trợ lý đọc, xếp mảng, tóm tắt như tệp khác)
+    const dau = chu.split('\n')[0].replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 50) || 'Ghi_chu';
+    ds.push(new File([chu], `${dau}_${new Date().toISOString().slice(0, 10)}.txt`, { type: 'text/plain' }));
+  }
   nut.disabled = true; rp.classList.add('show'); let ketQua = [];
   for (const [i, f] of ds.entries()) {
     rp.innerHTML = `<span class="spin"></span> Đang gửi ${i + 1}/${ds.length}: ${esc(f.name)}…`;
     if (f.size > 45 * 1024 * 1024) { ketQua.push(`⚠️ ${esc(f.name)}: quá 45 MB — cô thả vào thư mục OneDrive/CongViec_Lan/_DEN trên máy Mac.`); continue; }
     try {
       const PHAN = 700 * 1024, soPhan = Math.max(1, Math.ceil(f.size / PHAN));   // máy chủ chặn mỗi lần gửi > ~1 MB → cắt nhỏ
-      const chung = { viec: 'gui_tep', ten: f.name, mime: f.type, dt: $('#upDt').value, ghi_chu: $('#upGhi').value.trim(), so_phan: soPhan };
+      const chung = { viec: 'gui_tep', ten: f.name, mime: f.type, dt: $('#upDt').value, ghi_chu: tepChon().length ? chu.slice(0, 300) : '', so_phan: soPhan };
       let j;
       if (soPhan === 1) j = await goi({ ...chung, phan: 1, b64: await docB64(f) });
       else {
         const ds = [];
         for (let p = 0; p < soPhan; p++) {
-          rp.innerHTML = `<span class="spin"></span> Tệp ${i + 1}/${tepChon().length || 1}: ${esc(f.name)} — phần ${p + 1}/${soPhan}…`;
+          rp.innerHTML = `<span class="spin"></span> Tệp ${i + 1}/${ds.length}: ${esc(f.name)} — phần ${p + 1}/${soPhan}…`;
           const r = await goi({ ...chung, phan: p + 1, b64: await docB64(f.slice(p * PHAN, (p + 1) * PHAN)) });
           if (!r.ok || !r.file_id) throw new Error(r.loi || `phần ${p + 1} không gửi được`);
           ds.push({ file_id: r.file_id, message_id: r.message_id });
@@ -956,7 +1074,7 @@ $('#fUp').addEventListener('submit', async e => {
     } catch (err) { if (err.ma) return tai(); ketQua.push(`⚠️ ${esc(f.name)}: ${esc(err.message)}`); }
   }
   rp.innerHTML = ketQua.join('<br>') + '<br><b>Vài phút sau văn bản hiện trong Kho công văn (lọc “Chưa xem”).</b>';
-  nut.disabled = false; $('#upTep').value = ''; $('#upGhi').value = ''; ghiTep();
+  nut.disabled = false; TEP_CHON = []; $('#upGhi').value = ''; ghiTep();
   setTimeout(() => tai(true), 90000); setTimeout(() => tai(true), 240000);
 });
 $('#kTim').addEventListener('input', () => { soKho = 40; veKho(chuanBi()); });

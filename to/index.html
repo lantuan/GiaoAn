@@ -52,8 +52,9 @@ main{max-width:1180px;margin:0 auto;padding:16px}
 .xem .cong a,.xem .cong button{border:1px solid var(--vien);background:var(--the);color:var(--chu);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
 .xem iframe{width:100%;height:calc(100vh - 260px);min-height:420px;border:1px solid var(--vien);border-radius:10px;background:#fff}
 .xem img{max-width:100%;border-radius:10px}
-.xem .word{background:#fff;color:#111;padding:20px 24px;border-radius:10px;border:1px solid var(--vien);font-size:14px;line-height:1.55}
-.xem .word table{border-collapse:collapse}.xem .word td,.xem .word th{border:1px solid #bbb;padding:3px 6px}
+.wordhop{border-radius:10px;overflow:hidden;border:1px solid var(--vien)}
+.wordkhung .docx-wrapper{background:#d9d6cf!important;padding:14px 0!important;display:flex;flex-direction:column;align-items:center}
+.wordkhung .docx-wrapper>section.docx{margin:0 auto 14px!important;box-shadow:0 2px 10px rgba(0,0,0,.22)!important;color:#000}
 .xem .chu{white-space:pre-line;font-size:14px}
 .quay{display:none}
 @media (max-width:900px){.chia{grid-template-columns:1fr}.ds{max-height:none}.xem{position:static;max-height:none}.chia.dangXem .ds{display:none}.chia:not(.dangXem) .xem{display:none}.quay{display:inline-block}}
@@ -231,8 +232,19 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     }
     return TEP[sha];
   }
-  let mammothTai = null;
-  const napMammoth = () => mammothTai = mammothTai || new Promise((ok, loi) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js'; s.onload = ok; s.onerror = loi; document.head.appendChild(s); });
+// ---- Word hiện như Word thật: dựng từng trang giấy (lề, bảng, phông, đầu/chân trang) bằng docx-preview, ngay trong trình duyệt
+const NAP_JS = {};
+const napJs = u => NAP_JS[u] = NAP_JS[u] || new Promise((ok, loi) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { delete NAP_JS[u]; loi(new Error('Không tải được bộ xem Word')); }; document.head.appendChild(s); });
+async function veWord(blob, hop) {
+  await napJs('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+  await napJs('https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js');
+  const k = document.createElement('div'); k.className = 'wordkhung';
+  await docx.renderAsync(blob, k, null, { className: 'docx', inWrapper: true, breakPages: true, renderHeaders: true, renderFooters: true, renderFootnotes: true, renderEndnotes: true, experimental: true, useBase64URL: true });
+  hop.innerHTML = ''; hop.appendChild(k);
+  let rongCu = 0;
+  const vua = () => { const r = hop.clientWidth; if (!r || r === rongCu) return; rongCu = r; k.style.zoom = 1; const tr = k.querySelector('section.docx'); if (tr) k.style.zoom = Math.min(1, (r - 8) / (tr.offsetWidth + 24)).toFixed(3); };
+  vua(); if (window.ResizeObserver) new ResizeObserver(vua).observe(hop);
+}
   async function veXem() {
     const m = muc().find(m => m.id === chon), x = $('#xem');
     $('#chia').classList.toggle('dangXem', !!m);
@@ -262,9 +274,8 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     else if (/\.docx$/i.test(f.ten)) {
       nd.innerHTML = '<div class="rong">⏳ Đang dựng trang Word…</div>';
       try {
-        await napMammoth();
-        const kq = await mammoth.convertToHtml({ arrayBuffer: await f.blob.arrayBuffer() });
-        if (conChon()) nd.innerHTML = `<div class="word">${kq.value}</div>`;
+        const tam = document.createElement('div'); await veWord(f.blob, tam);
+        if (conChon()) { nd.innerHTML = ''; nd.appendChild(tam); nd.classList.add('cotrang'); tam.className = 'wordhop'; window.dispatchEvent(new Event('resize')); }
       } catch (e) { nd.innerHTML = '<div class="rong">Không hiển thị được tệp Word này — bấm ⬇️ Tải về để mở.</div>'; }
     } else nd.innerHTML = `<div class="rong">Tệp <b>${esc(f.ten)}</b> không xem trực tiếp được — bấm ⬇️ Tải về để mở.</div>`;
   }
