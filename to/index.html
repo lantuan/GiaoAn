@@ -72,10 +72,19 @@ main{max-width:1180px;margin:0 auto;padding:16px}
 .gv button{border:1px solid var(--vien);background:var(--the);color:var(--chu);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
 .gv button.on{background:var(--chinh);border-color:var(--chinh);color:#fff}
 .gv button small{opacity:.7}
-.gvthe{margin-bottom:12px}
-.gvthe h3{margin:0 0 6px;font-size:16px}
-.gvviec{padding:6px 0;border-top:1px dashed var(--vien);font-size:14px}
-.gvviec:first-of-type{border-top:0}
+.gvthe{--h:210;--l:97%;margin-bottom:14px;background:hsl(var(--h) 70% var(--l));border:1px solid hsl(var(--h) 45% 84%);border-left:6px solid hsl(var(--h) 60% 48%);border-radius:14px;padding:10px 12px}
+.gvthe.toi{--l:93%}
+.gvthe h3{margin:0 0 8px;font-size:16px;color:hsl(var(--h) 60% 30%)}
+.gvviec{padding:7px 10px;border-radius:9px;font-size:14px;background:hsl(var(--h) 80% 99%)}
+.gvviec:nth-of-type(even){background:hsl(var(--h) 55% 89%)}
+.gvviec+.gvviec{margin-top:3px}
+.gv button{--h:210}
+.gv button .cham{display:inline-block;width:9px;height:9px;border-radius:50%;background:hsl(var(--h) 60% 48%);margin-right:6px;vertical-align:1px}
+@media (prefers-color-scheme:dark){
+  .gvthe{--l:15%;border-color:hsl(var(--h) 30% 28%)} .gvthe.toi{--l:19%}
+  .gvthe h3{color:hsl(var(--h) 75% 78%)}
+  .gvviec{background:hsl(var(--h) 25% 21%)} .gvviec:nth-of-type(even){background:hsl(var(--h) 30% 27%)}
+}
 .gvviec .the{margin-right:6px}
 details.kh summary{cursor:pointer;font-weight:600}
 details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60vh;overflow:auto}
@@ -319,6 +328,15 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
       if (/^(THƯ KÝ|TỔ TRƯỞNG|\(Ký)/.test(d)) continue;
       const ds = [...d.matchAll(RE_TEN)];
       if (!ds.length) continue;
+      if (/:\s*$/.test(d) && d.replace(RE_TEN, '').replace(/[\s,.;:()]/g, '').length <= 40) {   // "Thư ký Tổ Toán (Cô X):" → các ý ngay dưới là việc của người đó
+        let j = i + 1;
+        for (; j < dong.length && j <= i + 10; j++) {
+          const dj = dong[j];
+          if (/:\s*$/.test(dj) || /^(\d+\.|[a-zđ]\)|THƯ KÝ|TỔ TRƯỞNG)/.test(dj) || new RegExp(RE_TEN.source, 'u').test(dj)) break;
+          them(ds[0][0], dj);
+        }
+        if (j > i + 1) { i = j - 1; continue; }
+      }
       if (!d.replace(RE_TEN, '').replace(/[\s,.;:()]/g, '')) {               // ô bảng chỉ có tên → lấy ô bên cạnh
         const ke = dong[i + 1] || '', truoc = dong[i - 1] || '';
         ds.forEach(m => them(m[0], ke + (/\d{1,2}\/\d{1,2}/.test(truoc) ? ` (${truoc})` : '')));
@@ -342,9 +360,11 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     const ten = Object.keys(GV).sort((a, b) => a.split(' ').pop().localeCompare(b.split(' ').pop(), 'vi'));
     if (chonGv && !GV[chonGv]) chonGv = '';
     $('#gvNguon').textContent = kh.length ? '· theo ' + kh.map(tenKh).join(' + ') : '';
-    $('#gvChon').innerHTML = `<button data-gv="" class="${chonGv ? '' : 'on'}">Tất cả</button>` + ten.map(t => `<button data-gv="${esc(t)}" class="${t === chonGv ? 'on' : ''}">${esc(t)} <small>${GV[t].length}</small></button>`).join('');
+    const TONG = [212, 150, 28, 275, 350, 185, 95, 320, 48, 245, 5, 165];          // mỗi giáo viên một tông màu
+    const mau = t => TONG[ten.indexOf(t) % TONG.length];
+    $('#gvChon').innerHTML = `<button data-gv="" class="${chonGv ? '' : 'on'}">Tất cả</button>` + ten.map(t => `<button data-gv="${esc(t)}" class="${t === chonGv ? 'on' : ''}" style="--h:${mau(t)}"><span class="cham"></span>${esc(t)} <small>${GV[t].length}</small></button>`).join('');
     const hien = chonGv ? [chonGv] : ten;
-    $('#gvDs').innerHTML = hien.length ? hien.map(t => `<div class="gvthe"><h3>${esc(t)}</h3>${GV[t].map(v => `<div class="gvviec"><span class="the">${esc(v.nguon)}</span>${danhDau(v.viec)}</div>`).join('')}</div>`).join('')
+    $('#gvDs').innerHTML = hien.length ? hien.map((t, i) => `<div class="gvthe${i % 2 ? ' toi' : ''}" style="--h:${mau(t)}"><h3>${esc(t)}</h3>${GV[t].map(v => `<div class="gvviec"><span class="the">${esc(v.nguon)}</span>${danhDau(v.viec)}</div>`).join('')}</div>`).join('')
       : '<div class="rong">Kế hoạch chưa ghi tên thầy cô nào.</div>';
     document.querySelectorAll('#gvChon button').forEach(b => b.onclick = () => { chonGv = b.dataset.gv; dat('to_gv', chonGv); veKh(); });
   }
