@@ -22,6 +22,13 @@ nav button.on{background:var(--chinh);border-color:var(--chinh);color:#fff}
 .nut.nho{padding:4px 10px;font-size:13px}
 main{max-width:1180px;margin:0 auto;padding:16px}
 .an{display:none!important}
+.hd{margin-left:8px;white-space:nowrap} nav.an + .hd{margin-left:auto}
+#hd{max-width:760px;width:calc(100% - 24px);border:1px solid var(--vien);border-radius:14px;padding:0;background:var(--the);color:var(--chu)}
+#hd::backdrop{background:rgba(0,0,0,.35)}
+.hdDau{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--vien);position:sticky;top:0;background:var(--the)}
+.hdNd{padding:4px 18px 16px;font-size:14px;line-height:1.55;max-height:75vh;overflow:auto}
+.hdNd h4{margin:14px 0 4px;font-size:15px} .hdNd p{margin:4px 0} .hdNd ul{margin:4px 0;padding-left:20px} .hdNd li{margin:3px 0}
+@media (max-width:600px){.hd span{display:none}.hd{padding:7px 9px;margin-left:4px;flex:none} nav{width:auto!important;flex:1;min-width:0} nav button{min-width:0;overflow:hidden;text-overflow:ellipsis}}
 .dem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
 .dem div{background:var(--the);border:1px solid var(--vien);border-radius:14px;padding:10px 12px}
 .dem b{font-size:24px;display:block;line-height:1.1}
@@ -122,7 +129,43 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     <button data-tab="gv">👤 Theo giáo viên</button>
     <button data-tab="giaoan">📝 Giáo án</button>
   </nav>
+  <button id="hdMo" class="nut hd" type="button" title="Hướng dẫn sử dụng">❓<span> Hướng dẫn</span></button>
 </header>
+
+<dialog id="hd">
+  <div class="hdDau"><b>❓ Hướng dẫn sử dụng – Trợ lý Tổ Toán</b><button class="nut nho" id="hdDong" type="button">✕ Đóng</button></div>
+  <div class="hdNd">
+    <h4>🔑 Vào trang</h4>
+    <p>Nhập <b>mã tổ</b> (cùng mã với web giáo án) rồi bấm <b>Vào</b>. Trang nhớ mã trên máy này; muốn đổi bấm <b>Đổi mã</b> ở cuối trang. Mã tổ chỉ dùng trong tổ, xin thầy cô không gửi ra ngoài.</p>
+    <h4>📋 Việc &amp; công văn</h4>
+    <ul>
+      <li>Bốn ô đầu trang đếm: việc <b>hạn hôm nay</b>, việc <b>trong 7 ngày tới</b>, việc <b>không có hạn</b>, và số <b>công văn</b>.</li>
+      <li><b>Nhiệm vụ của trường</b> và <b>Nhiệm vụ của tổ</b>: việc đến hạn xếp lên trước, màu đỏ là hạn hôm nay.</li>
+      <li><b>Văn bản của tổ</b>: bấm một văn bản ở cột trái, nội dung hiện ở bên phải (Word hiện như Word thật, PDF và ảnh xem ngay). Bấm <b>⬇️ Tải về</b> để lưu về máy, <b>↗ Mở toàn màn hình</b> để đọc rộng hơn.</li>
+      <li>Các nút <b>Kế hoạch tổ · Tổ Toán · Toàn trường</b> lọc theo loại; ô tìm kiếm tìm theo số hiệu hoặc tên văn bản.</li>
+      <li>Văn bản trùng hoặc có bản bổ sung sau: trang chỉ giữ <b>bản mới nhất</b>.</li>
+    </ul>
+    <h4>👤 Theo giáo viên</h4>
+    <ul>
+      <li>Mỗi thầy cô một màu; bấm tên để xem riêng việc của mình, bấm <b>Tất cả</b> để xem cả tổ.</li>
+      <li>Việc được tách từ <b>kế hoạch tuần</b> và <b>kế hoạch tháng</b> của tổ, chỗ nào có ghi tên thầy cô. Phân công trong văn bản tổ nhận trong tuần (kể cả ảnh chụp) được trợ lý ghi thêm vào kế hoạch tuần, nên cũng hiện ở đây.</li>
+      <li>Nhãn nhỏ đầu mỗi dòng (ví dụ <i>Tuần 15</i>) cho biết việc lấy từ kế hoạch nào.</li>
+    </ul>
+    <h4>📝 Giáo án</h4>
+    <ul>
+      <li>Hai tab lớn: <b>📂 Chưa chuẩn hoá</b> (giáo án gốc của tổ) và <b>✅ Đã chuẩn hoá CV 5512</b>.</li>
+      <li>Chọn <b>Khối 10 / 11 / 12</b>, rồi mở cây thư mục: <b>Học kỳ I → Học kỳ II → Chuyên đề</b> → Chương → Bài. Thư mục đã mở được nhớ cho lần sau.</li>
+      <li>Ô tìm lọc trong khối đang chọn và tự mở thư mục có bài khớp. Bấm một bài để xem bên phải, có nút tải bản <b>PDF</b> hoặc <b>Word</b>.</li>
+      <li><b>🤖 Trợ lý soạn / chỉnh giáo án</b>: gửi giáo án để trợ lý chuẩn hoá theo CV 5512; bản xong tự vào tab Đã chuẩn hoá.</li>
+    </ul>
+    <h4>💡 Lưu ý</h4>
+    <ul>
+      <li>Máy của cô Lan tắt vẫn xem và tải văn bản, giáo án bình thường (lấy thẳng từ OneDrive). Chỉ có danh sách mới thì chờ máy bật lại để cập nhật.</li>
+      <li>Thấy số liệu cũ thì bấm <b>↻ Tải lại</b> ở cuối trang, hoặc tải lại trang (⌘ + R trên Mac, F5 trên Windows).</li>
+      <li>Trang chỉ để <b>xem</b>: thầy cô không sửa hay xoá được gì của tổ.</li>
+    </ul>
+  </div>
+</dialog>
 
 <div id="cua" class="cua an">
   <img src="../web/logo_chv.jpg" alt="">
@@ -385,7 +428,7 @@ async function veWord(blob, hop) {
   });
 
   // ---- kế hoạch tổ → việc theo tên giáo viên (không AI: tìm "Thầy/Cô + Họ Tên" trong từng ý)
-  const RE_TEN = /(Thầy|Cô)\s+(\p{Lu}\p{Ll}*(?:\s+\p{Lu}\p{Ll}*){1,4})/gu;
+  const RE_TEN = /(Thầy|Cô)\s+(\p{Lu}\p{Ll}*(?:\s+\p{Lu}\p{Ll}*){0,4})/gu;   // "Cô Phước" hay "Cô Nguyễn Thị Phước"
   function tachGv(chu, nguon, out) {
     const dong = String(chu || '').split(/\n|·/).map(x => x.replace(/\*/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
     const them = (ten, viec) => { viec = viec.trim(); if (!viec) return; const a = out[ten] = out[ten] || []; if (!a.some(x => x.viec === viec)) a.push({ viec, nguon }); };
@@ -424,6 +467,10 @@ async function veWord(blob, hop) {
     const kh = D.kh || [];
     GV = {};
     kh.forEach(k => tachGv(k.chu, tenKh(k), GV));
+    for (const ngan of Object.keys(GV).filter(t => t.split(' ').length === 2)) {      // "Cô Hằng" → gộp vào "Cô Nguyễn Thị Hằng" nếu chỉ có một người như thế
+      const day = Object.keys(GV).filter(t => t !== ngan && t.split(' ').length > 2 && t.startsWith(ngan.split(' ')[0] + ' ') && t.endsWith(' ' + ngan.split(' ')[1]));
+      if (day.length === 1) { GV[ngan].forEach(v => { if (!GV[day[0]].some(x => x.viec === v.viec)) GV[day[0]].push(v); }); delete GV[ngan]; }
+    }
     const ten = Object.keys(GV).sort((a, b) => a.split(' ').pop().localeCompare(b.split(' ').pop(), 'vi'));
     if (chonGv && !GV[chonGv]) chonGv = '';
     $('#gvNguon').textContent = kh.length ? '· theo ' + kh.map(tenKh).join(' + ') : '';
@@ -454,6 +501,9 @@ async function veWord(blob, hop) {
   }
 
   document.querySelectorAll('#tab button').forEach(b => b.onclick = () => chuyen(b.dataset.tab));
+  $('#hdMo').onclick = () => $('#hd').showModal();
+  $('#hdDong').onclick = () => $('#hd').close();
+  $('#hd').addEventListener('click', e => { if (e.target.id === 'hd') $('#hd').close(); });
   window.addEventListener('hashchange', () => D && chuyen(location.hash.slice(1)));
   document.querySelectorAll('#pViec .loc button').forEach(b => b.onclick = () => { loc = b.dataset.loc; document.querySelectorAll('#pViec .loc button').forEach(x => x.classList.toggle('on', x === b)); veCv(); });
   document.querySelectorAll('#gaChe button').forEach(b => b.onclick = () => cheGa(b.dataset.che));
