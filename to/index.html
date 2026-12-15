@@ -59,6 +59,22 @@ main{max-width:1180px;margin:0 auto;padding:16px}
 .quay{display:none}
 @media (max-width:900px){.chia{grid-template-columns:1fr}.ds{max-height:none}.xem{position:static;max-height:none}.chia.dangXem .ds{display:none}.chia:not(.dangXem) .xem{display:none}.quay{display:inline-block}}
 .cv .t{font-weight:600}
+.gaTab{display:flex;gap:0;margin:4px 0 10px;border-bottom:2px solid var(--vien)}
+.gaTab button{border:0;background:none;color:var(--phu);font:inherit;font-size:15px;font-weight:600;padding:8px 16px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.gaTab button.on{color:var(--chu);border-bottom-color:var(--chinh)}
+.gaTab small,.loc small{color:var(--phu);font-weight:400}
+.cay details{margin:0 0 2px}
+.cay summary{cursor:pointer;list-style:none;padding:6px 8px;border-radius:8px;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
+.cay summary::-webkit-details-marker{display:none}
+.cay summary:hover{background:var(--toi)}
+.cay summary:before{content:"📁";font-size:14px}
+.cay details[open]>summary:before{content:"📂"}
+.cay summary small{margin-left:auto;color:var(--phu);font-weight:400}
+.cay .con{margin-left:14px;padding-left:8px;border-left:1px dashed var(--vien)}
+.cay .cv{padding:6px 8px;border-bottom:0}
+.cay .cv .t{font-weight:500;font-size:14px}
+.cay .cv .t:before{content:"📄 "}
+.cay .cv .m{font-size:12px}
 .cv .m{color:var(--phu);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
 .cv .tom{white-space:pre-line;font-size:14px;margin-top:6px;color:var(--chu)}
 .cv .h{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
@@ -152,10 +168,9 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   <div class="loc" id="gaChe"><button data-che="kho" class="on">📚 Kho giáo án của tổ</button><button data-che="bot">🤖 Trợ lý soạn / chỉnh giáo án</button></div>
   <section class="hop" id="gaKho">
     <h2>📚 Kho giáo án <small style="color:var(--phu);font-weight:400;font-size:13px" id="gaDem"></small></h2>
-    <div class="loc" id="gaLoc">
-      <button data-lop="" class="on">Tất cả</button><button data-lop="10">Lớp 10</button><button data-lop="11">Lớp 11</button><button data-lop="12">Lớp 12</button><button data-lop="cd">Chuyên đề</button><button data-lop="ch">✅ Đã chuẩn hoá CV 5512</button>
-      <input id="gaTim" type="search" placeholder="Tìm tên bài, chương…">
-    </div>
+    <div class="gaTab" id="gaGd"></div>
+    <div class="loc" id="gaKhoi"></div>
+    <div class="loc"><input id="gaTim" type="search" placeholder="Tìm tên bài, chương… (trong khối đang chọn)"></div>
     <div class="chia" id="chiaGa"><div class="ds" id="dsGa"></div><div class="xem" id="xemGa"></div></div>
   </section>
   <iframe id="khungGa" class="an" title="Trợ lý giáo án"></iframe>
@@ -295,17 +310,49 @@ async function veWord(blob, hop) {
   const laCd = g => /^ChuyenDe/i.test(g.nhom);
   const laCh = g => /^GiaoAn_DaChuanHoa/.test(g.nhom);
   const nhomGon = g => laCh(g) ? 'Đã chuẩn hoá › ' + g.nhom.split('/').slice(1).join(' › ').replace(/^Khoi /, 'Khối ') : (g.nhom.split('/').slice(1).join(' › ') || g.nhom.split('/')[0]);
+  // kho giáo án: tab lớn (chưa / đã chuẩn hoá) → khối 10/11/12 → cây thư mục
+  let gaGd = localStorage.getItem('to_ga_gd') || 'chua', gaKhoi = localStorage.getItem('to_ga_khoi') || '10';
+  const MO = new Set(JSON.parse(localStorage.getItem('to_ga_mo') || '[]'));
+  const soSanh = (a, b) => a.localeCompare(b, 'vi', { numeric: true, sensitivity: 'base' });
+  const tenThu = (x, cap) => cap === 0 ? (/HK1|HK_?I\b/i.test(x) ? 'Học kỳ I' : /HK2|HK_?II\b/i.test(x) ? 'Học kỳ II' : /^ChuyenDe/i.test(x) ? 'Chuyên đề học tập' : x) : x;
+  const THU_TU = { 'Học kỳ I': 1, 'Học kỳ II': 2, 'Chuyên đề học tập': 3 };
+  const xepThu = (a, b) => (THU_TU[a] || 9) - (THU_TU[b] || 9) || soSanh(a, b);
+  function duongCay(g) {                                       // các tầng thư mục hiển thị của một giáo án
+    const t = g.nhom.split('/');
+    if (laCh(g)) return t.slice(2);                            // GiaoAn_DaChuanHoa/Khoi 10/… → (phẳng, hoặc thư mục con nếu có)
+    if (laCd(g)) return [t[0], ...t.slice(2)];                 // bỏ tầng "KHBD CĐHT - TOAN 10-…" thừa
+    return t;
+  }
   function veGa() {
-    const ga = D.ga || [], t = boDau(timGa);
-    const ds = ga.map((g, i) => Object.assign({ id: 'g' + i }, g)).filter(g => (!locLop || (locLop === 'cd' ? laCd(g) : locLop === 'ch' ? laCh(g) : g.lop === locLop && !laCd(g))) && (!t || boDau(g.ten + ' ' + g.nhom).includes(t)));
+    const ga = (D.ga || []).map((g, i) => Object.assign({ id: 'g' + i }, g)), t = boDau(timGa);
+    const theoGd = gd => ga.filter(g => (gd === 'da') === laCh(g));
     $('#gaDem').textContent = ga.length ? `· ${ga.length} bài` : '';
-    if (!ds.some(g => g.id === chonGa) && innerWidth > 900) chonGa = ds[0] ? ds[0].id : '';
-    $('#dsGa').innerHTML = ds.length ? ds.map(g => `<div class="cv ga${g.id === chonGa ? ' on' : ''}" data-ga="${g.id}">
-      <div class="t">${esc(g.ten)}</div>
-      <div class="m">${g.lop ? `<span class="the">Lớp ${g.lop}</span> ` : ''}${laCd(g) ? '<span class="the">Chuyên đề</span> ' : ''}${laCh(g) ? '<span class="the">✅ CV 5512</span> ' : ''}${esc(nhomGon(g))}${g.pdf ? ' · PDF' : ''}${g.word ? ' · Word' : ''}</div>
-    </div>`).join('') : `<div class="rong">${ga.length ? 'Không có giáo án phù hợp.' : 'Chưa có danh sách giáo án (máy của cô Lan cần bật để cập nhật).'}</div>`;
+    $('#gaGd').innerHTML = [['chua', '📂 Chưa chuẩn hoá'], ['da', '✅ Đã chuẩn hoá CV 5512']].map(([k, ten]) => `<button data-gd="${k}" class="${gaGd === k ? 'on' : ''}">${ten} <small>${theoGd(k).length}</small></button>`).join('');
+    const trongGd = theoGd(gaGd);
+    $('#gaKhoi').innerHTML = ['10', '11', '12'].map(k => `<button data-khoi="${k}" class="${gaKhoi === k ? 'on' : ''}">Khối ${k} <small>${trongGd.filter(g => g.lop === k).length}</small></button>`).join('') +
+      (trongGd.some(g => !/^(10|11|12)$/.test(g.lop)) ? `<button data-khoi="khac" class="${gaKhoi === 'khac' ? 'on' : ''}">Khác <small>${trongGd.filter(g => !/^(10|11|12)$/.test(g.lop)).length}</small></button>` : '');
+    const ds = trongGd.filter(g => (gaKhoi === 'khac' ? !/^(10|11|12)$/.test(g.lop) : g.lop === gaKhoi) && (!t || boDau(g.ten + ' ' + g.nhom).includes(t)));
+    if (!ds.some(g => g.id === chonGa) && innerWidth > 900) chonGa = '';
+    // dựng cây
+    const goc = { thu: {}, bai: [] };
+    for (const g of ds) { let n = goc; duongCay(g).forEach((x, cap) => { const k = tenThu(x, cap); n = n.thu[k] = n.thu[k] || { thu: {}, bai: [] }; }); n.bai.push(g); }
+    const dem = n => n.bai.length + Object.values(n.thu).reduce((a, c) => a + dem(c), 0);
+    const coChon = n => n.bai.some(g => g.id === chonGa) || Object.values(n.thu).some(coChon);
+    const ve = (n, khoa) => Object.keys(n.thu).sort(xepThu).map(k => { const c = n.thu[k], kk = khoa + '/' + k;
+        return `<details data-mo="${esc(kk)}"${t || MO.has(kk) || coChon(c) ? ' open' : ''}><summary>${esc(k)} <small>${dem(c)}</small></summary><div class="con">${ve(c, kk)}</div></details>`; }).join('') +
+      n.bai.sort((a, b) => soSanh(a.ten, b.ten)).map(g => `<div class="cv ga${g.id === chonGa ? ' on' : ''}" data-ga="${g.id}"><div class="t">${esc(g.ten)}</div>
+        <div class="m">${laCh(g) ? '<span class="the">✅ CV 5512</span>' : ''}${g.pdf ? '<span>PDF</span>' : ''}${g.word ? '<span>Word</span>' : ''}</div></div>`).join('');
+    $('#dsGa').innerHTML = ds.length ? `<div class="cay">${ve(goc, gaGd + gaKhoi)}</div>` : `<div class="rong">${!ga.length ? 'Chưa có danh sách giáo án (máy của cô Lan cần bật để cập nhật).'
+      : t ? 'Không có giáo án phù hợp.' : gaGd === 'da' ? 'Khối này chưa có giáo án nào đã chuẩn hoá. Mỗi lần trợ lý xuất giáo án theo CV 5512, bản đó tự vào đây.' : 'Khối này chưa có giáo án.'}</div>`;
     veXemGa(ds);
   }
+  document.addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('.cay details')) return;
+    d.open ? MO.add(d.dataset.mo) : MO.delete(d.dataset.mo); localStorage.setItem('to_ga_mo', JSON.stringify([...MO].slice(-200))); }, true);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-gd]'), b = e.target.closest('[data-khoi]');
+    if (a) { gaGd = a.dataset.gd; localStorage.setItem('to_ga_gd', gaGd); chonGa = ''; veGa(); }
+    if (b) { gaKhoi = b.dataset.khoi; localStorage.setItem('to_ga_khoi', gaKhoi); chonGa = ''; veGa(); }
+  });
   async function veXemGa(ds) {
     const g = (ds || []).find(x => x.id === chonGa) || (D.ga || []).map((g, i) => Object.assign({ id: 'g' + i }, g)).find(x => x.id === chonGa), x = $('#xemGa');
     $('#chiaGa').classList.toggle('dangXem', !!g);
@@ -409,7 +456,6 @@ async function veWord(blob, hop) {
   document.querySelectorAll('#tab button').forEach(b => b.onclick = () => chuyen(b.dataset.tab));
   window.addEventListener('hashchange', () => D && chuyen(location.hash.slice(1)));
   document.querySelectorAll('#pViec .loc button').forEach(b => b.onclick = () => { loc = b.dataset.loc; document.querySelectorAll('#pViec .loc button').forEach(x => x.classList.toggle('on', x === b)); veCv(); });
-  document.querySelectorAll('#gaLoc button').forEach(b => b.onclick = () => { locLop = b.dataset.lop; document.querySelectorAll('#gaLoc button').forEach(x => x.classList.toggle('on', x === b)); veGa(); });
   document.querySelectorAll('#gaChe button').forEach(b => b.onclick = () => cheGa(b.dataset.che));
   $('#gaTim').oninput = e => { timGa = e.target.value; veGa(); };
   $('#tim').oninput = e => { tim = e.target.value; veCv(); };
