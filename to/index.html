@@ -41,8 +41,22 @@ main{max-width:1180px;margin:0 auto;padding:16px}
 .loc button{border:1px solid var(--vien);background:var(--the);color:var(--chu);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 .loc button.on{background:var(--toi);border-color:var(--chinh)}
 .loc input{flex:1;min-width:180px;border:1px solid var(--vien);background:var(--the);color:var(--chu);border-radius:10px;padding:7px 10px;font:inherit}
-.cv{border-top:1px solid var(--vien);padding:10px 0}
-.cv:first-child{border-top:0}
+.chia{display:grid;grid-template-columns:minmax(280px,38%) 1fr;gap:14px;align-items:start}
+.ds{max-height:calc(100vh - 150px);overflow:auto;padding-right:4px}
+.cv{border:1px solid transparent;border-bottom-color:var(--vien);padding:9px 10px;border-radius:10px;cursor:pointer}
+.cv:hover{background:var(--nen)}
+.cv.on{background:var(--toi);border-color:var(--chinh)}
+.xem{position:sticky;top:62px;background:var(--nen);border:1px solid var(--vien);border-radius:14px;padding:14px;min-height:300px;max-height:calc(100vh - 80px);overflow:auto}
+.xem h3{margin:0 0 4px;font-size:17px}
+.xem .cong{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.xem .cong a,.xem .cong button{border:1px solid var(--vien);background:var(--the);color:var(--chu);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+.xem iframe{width:100%;height:calc(100vh - 260px);min-height:420px;border:1px solid var(--vien);border-radius:10px;background:#fff}
+.xem img{max-width:100%;border-radius:10px}
+.xem .word{background:#fff;color:#111;padding:20px 24px;border-radius:10px;border:1px solid var(--vien);font-size:14px;line-height:1.55}
+.xem .word table{border-collapse:collapse}.xem .word td,.xem .word th{border:1px solid #bbb;padding:3px 6px}
+.xem .chu{white-space:pre-line;font-size:14px}
+.quay{display:none}
+@media (max-width:900px){.chia{grid-template-columns:1fr}.ds{max-height:none}.xem{position:static;max-height:none}.chia.dangXem .ds{display:none}.chia:not(.dangXem) .xem{display:none}.quay{display:inline-block}}
 .cv .t{font-weight:600}
 .cv .m{color:var(--phu);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
 .cv .tom{white-space:pre-line;font-size:14px;margin-top:6px;color:var(--chu)}
@@ -68,6 +82,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
 .ten{background:var(--vangbg);border-radius:4px;padding:0 2px}
 #khungGa{width:100%;height:calc(100vh - 54px);border:0;display:block}
 .chan{color:var(--phu);font-size:12px;text-align:center;margin-top:16px}
+@media (max-width:600px){header{padding:8px}header>div,header>img{display:none}nav{margin-left:0;width:100%;gap:4px}nav button{flex:1;white-space:nowrap;font-size:12.5px;padding:7px 4px}}
 @media (max-width:760px){.cot{grid-template-columns:1fr}.dem{grid-template-columns:repeat(2,1fr)}header small{display:none}nav button{padding:6px 9px}}
 </style>
 </head>
@@ -102,14 +117,13 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     <section class="hop"><h2>🏛 Nhiệm vụ của trường</h2><div id="vTruong"></div></section>
     <section class="hop"><h2>📐 Nhiệm vụ của tổ</h2><div id="vTo"></div></section>
   </div>
-  <section class="hop" id="hopKh" style="margin-bottom:18px"></section>
   <section class="hop">
-    <h2>📄 Công văn <small style="color:var(--phu);font-weight:400;font-size:13px">Tổ Toán · Toàn trường, mới nhất trước</small></h2>
+    <h2>📄 Văn bản của tổ <small style="color:var(--phu);font-weight:400;font-size:13px">bấm một văn bản bên trái để xem nội dung bên phải</small></h2>
     <div class="loc">
-      <button data-loc="" class="on">Tất cả</button><button data-loc="to_toan">📐 Tổ Toán</button><button data-loc="toan_truong">🏛 Toàn trường</button>
+      <button data-loc="" class="on">Tất cả</button><button data-loc="kh">📘 Kế hoạch tổ</button><button data-loc="to_toan">📐 Tổ Toán</button><button data-loc="toan_truong">🏛 Toàn trường</button>
       <input id="tim" type="search" placeholder="Tìm số hiệu, tên văn bản…">
     </div>
-    <div id="dsCv"></div>
+    <div class="chia" id="chia"><div class="ds" id="dsCv"></div><div class="xem" id="xem"></div></div>
   </section>
   <div class="chan"><span id="capNhat"></span> · <button class="nut nho" id="taiLai" type="button">↻ Tải lại</button> <button class="nut nho" id="thoat" type="button">Đổi mã</button></div>
 </main>
@@ -164,16 +178,74 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     return { html: s || '<div class="rong">Chưa có nhiệm vụ nào. 🌿</div>', nay: nay.length, tuan: tuan.length, khong: khong.length };
   }
 
-  function veCv() {
-    const t = tim.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-    const ds = D.cv.filter(x => (!loc || x.dt === loc) && (!t || `${x.so} ${x.ten} ${x.nhom}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').includes(t)));
-    $('#dsCv').innerHTML = ds.length ? ds.map(x => `<div class="cv">
-      <div class="t">${esc(x.ten)}</div>
-      <div class="m">${x.so ? `<span>Số ${esc(x.so)}</span>` : ''}${x.ngay_vb ? `<span>Ngày ${esc(x.ngay_vb)}</span>` : ''}${x.nhan ? `<span>Nhận ${esc(x.nhan.slice(0, 10))}</span>` : ''}<span class="the">${x.dt === 'to_toan' ? '📐 Tổ Toán' : '🏛 Toàn trường'}</span></div>
-      ${x.tom ? `<div class="tom">${esc(x.tom)}</div>` : ''}
-      <div class="h">${x.han && x.han >= D.hom_nay ? `<span class="han tuan">Hạn ${ngay(x.han)}</span>` : ''}${D.cua ? `<a href="#" data-mo="${esc(x.sha)}">📎 Mở văn bản gốc</a>` : '<span style="color:var(--phu);font-size:13px">📎 Văn bản gốc mở được khi máy của cô Lan đang bật</span>'}</div>
-    </div>`).join('') : '<div class="rong">Không có công văn phù hợp.</div>';
+  // ---- danh sách văn bản (trái) + khung xem (phải)
+  let chon = '';
+  const boDau = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  function muc() {                                                       // kế hoạch tổ + công văn chung một danh sách
+    const kh = (D.kh || []).map((k, i) => ({ id: 'kh' + i, loai: 'kh', ten: `Kế hoạch tổ ${tenKh(k)}`, phu: k.ten, k }));
+    return kh.concat(D.cv.map(x => ({ id: x.sha, loai: x.dt, ten: x.ten, x })));
   }
+  function veCv() {
+    const t = boDau(tim);
+    const ds = muc().filter(m => (!loc || m.loai === loc) && (!t || boDau(`${m.ten} ${m.x ? m.x.so + ' ' + m.x.nhom : ''}`).includes(t)));
+    if (!ds.some(m => m.id === chon) && innerWidth > 900) chon = ds[0] ? ds[0].id : '';
+    const the = l => l === 'kh' ? '📘 Kế hoạch tổ' : l === 'to_toan' ? '📐 Tổ Toán' : '🏛 Toàn trường';
+    $('#dsCv').innerHTML = ds.length ? ds.map(m => { const x = m.x || {}; return `<div class="cv${m.id === chon ? ' on' : ''}" data-chon="${esc(m.id)}">
+      <div class="t">${esc(m.ten)}</div>
+      <div class="m">${x.so ? `<span>Số ${esc(x.so)}</span>` : ''}${x.ngay_vb ? `<span>${esc(x.ngay_vb)}</span>` : (x.nhan ? `<span>Nhận ${esc(x.nhan.slice(0, 10))}</span>` : '')}<span class="the">${the(m.loai)}</span>${x.han && x.han >= D.hom_nay ? `<span class="han tuan">Hạn ${ngay(x.han)}</span>` : ''}</div>
+    </div>`; }).join('') : '<div class="rong">Không có văn bản phù hợp.</div>';
+    veXem();
+  }
+  const TEP = {};                                                        // sha → {url, ten, blob} hoặc {loi}
+  async function layTep(sha) {
+    if (TEP[sha] && !TEP[sha].loi) return TEP[sha];
+    try {
+      const r = await fetch(`${D.cua}/to/${sha}`, { headers: { 'X-Ma-To': await bam(ma.trim()) } });
+      if (!r.ok) throw new Error(await r.text() || ('lỗi ' + r.status));
+      const ten = decodeURIComponent(r.headers.get('X-Ten') || 'van_ban');
+      const blob = await r.blob();
+      TEP[sha] = { url: URL.createObjectURL(blob), ten, blob };
+    } catch (e) {
+      TEP[sha] = { loi: e.message === 'Failed to fetch' ? 'Máy của cô Lan đang tắt hoặc mạng chậm — thử lại sau.' : e.message };
+    }
+    return TEP[sha];
+  }
+  let mammothTai = null;
+  const napMammoth = () => mammothTai = mammothTai || new Promise((ok, loi) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js'; s.onload = ok; s.onerror = loi; document.head.appendChild(s); });
+  async function veXem() {
+    const m = muc().find(m => m.id === chon), x = $('#xem');
+    $('#chia').classList.toggle('dangXem', !!m);
+    if (!m) { x.innerHTML = '<div class="rong">Chọn một văn bản bên trái để xem.</div>'; return; }
+    const quay = '<button class="nut nho quay" type="button" data-quay>← Danh sách</button> ';
+    if (m.k) { x.innerHTML = `${quay}<h3>${esc(m.ten)}</h3><div class="m" style="color:var(--phu);font-size:13px;margin-bottom:10px">${esc(m.phu)}</div><div class="chu">${danhDau(String(m.k.chu).replace(/\*/g, '')).replace(/\n{2,}/g, '\n')}</div>`; return; }
+    const v = m.x;
+    x.innerHTML = `${quay}<h3>${esc(v.ten)}</h3>
+      <div class="m" style="color:var(--phu);font-size:13px;display:flex;gap:4px 12px;flex-wrap:wrap">${v.so ? `<span>Số ${esc(v.so)}</span>` : ''}${v.ngay_vb ? `<span>Ngày ${esc(v.ngay_vb)}</span>` : ''}${v.nhan ? `<span>Nhận ${esc(v.nhan.slice(0, 10))}</span>` : ''}${v.han && v.han >= D.hom_nay ? `<span class="han tuan">Hạn ${ngay(v.han)}</span>` : ''}</div>
+      ${v.tom ? `<div class="tom" style="white-space:pre-line;margin-top:8px;font-size:14px">${esc(v.tom)}</div>` : ''}
+      <div class="cong" id="cong"></div><div id="noiDung">${D.cua ? '<div class="rong">⏳ Đang lấy văn bản gốc từ máy cô Lan…</div>' : '<div class="rong">📎 Văn bản gốc xem được khi máy của cô Lan đang bật.</div>'}</div>`;
+    if (!D.cua) return;
+    const sha = v.sha, f = await layTep(sha);
+    if (chon !== sha) return;                                            // đã chọn văn bản khác trong lúc chờ
+    const nd = $('#noiDung');
+    if (f.loi) { nd.innerHTML = `<div class="rong">⚠️ ${esc(f.loi)}</div>`; $('#cong').innerHTML = '<button type="button" data-thu>↻ Thử lại</button>'; return; }
+    $('#cong').innerHTML = `<a href="${f.url}" download="${esc(f.ten)}">⬇️ Tải về</a><a href="${f.url}" target="_blank" rel="noopener">↗ Mở toàn màn hình</a>`;
+    if (/\.pdf$/i.test(f.ten)) nd.innerHTML = `<iframe src="${f.url}#view=FitH" title="${esc(f.ten)}"></iframe>`;
+    else if (/\.(jpe?g|png|gif|webp)$/i.test(f.ten)) nd.innerHTML = `<img src="${f.url}" alt="${esc(f.ten)}">`;
+    else if (/\.docx$/i.test(f.ten)) {
+      nd.innerHTML = '<div class="rong">⏳ Đang dựng trang Word…</div>';
+      try {
+        await napMammoth();
+        const kq = await mammoth.convertToHtml({ arrayBuffer: await f.blob.arrayBuffer() });
+        if (chon === sha) nd.innerHTML = `<div class="word">${kq.value}</div>`;
+      } catch (e) { nd.innerHTML = '<div class="rong">Không hiển thị được tệp Word này — bấm ⬇️ Tải về để mở.</div>'; }
+    } else nd.innerHTML = `<div class="rong">Tệp <b>${esc(f.ten)}</b> không xem trực tiếp được — bấm ⬇️ Tải về để mở.</div>`;
+  }
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-chon]');
+    if (c) { chon = c.dataset.chon; document.querySelectorAll('#dsCv .cv').forEach(x => x.classList.toggle('on', x === c)); veXem(); if (innerWidth <= 900) scrollTo(0, $('#chia').offsetTop - 60); return; }
+    if (e.target.closest('[data-quay]')) { chon = ''; veCv(); return; }
+    if (e.target.closest('[data-thu]')) { delete TEP[chon]; veXem(); }
+  });
 
   // ---- kế hoạch tổ → việc theo tên giáo viên (không AI: tìm "Thầy/Cô + Họ Tên" trong từng ý)
   const RE_TEN = /(Thầy|Cô)\s+(\p{Lu}\p{Ll}*(?:\s+\p{Lu}\p{Ll}*){1,4})/gu;
@@ -204,8 +276,6 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   let GV = {}, chonGv = lay('to_gv');
   function veKh() {
     const kh = D.kh || [];
-    $('#hopKh').innerHTML = kh.length ? '<h2>📘 Kế hoạch Tổ Toán</h2>' + kh.map((k, i) => `<details class="kh"${i ? '' : ' open'}><summary>${esc(tenKh(k))} — ${esc(k.ten)}</summary><div class="chu">${danhDau(String(k.chu).replace(/\*/g, "")).replace(/\n{2,}/g, "\n")}</div></details>`).join('<div style="height:8px"></div>')
-      : '<h2>📘 Kế hoạch Tổ Toán</h2><div class="rong">Chưa có kế hoạch tổ.</div>';
     GV = {};
     kh.forEach(k => tachGv(k.chu, tenKh(k), GV));
     const ten = Object.keys(GV).sort((a, b) => a.split(' ').pop().localeCompare(b.split(' ').pop(), 'vi'));
@@ -218,31 +288,11 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     document.querySelectorAll('#gvChon button').forEach(b => b.onclick = () => { chonGv = b.dataset.gv; dat('to_gv', chonGv); veKh(); });
   }
 
-  async function moTep(sha, a) {
-    const cu = a.textContent; a.textContent = '⏳ Đang lấy từ máy cô Lan…';
-    const w = window.open('', '_blank');                                  // mở trước (trình duyệt điện thoại chặn cửa sổ mở sau khi chờ)
-    try {
-      const r = await fetch(`${D.cua}/to/${sha}`, { headers: { 'X-Ma-To': await bam(ma.trim()) } });
-      if (!r.ok) throw new Error(await r.text() || ('lỗi ' + r.status));
-      const ten = decodeURIComponent(r.headers.get('X-Ten') || 'van_ban');
-      const url = URL.createObjectURL(await r.blob());
-      if (w && /\.pdf$|\.(jpe?g|png)$/i.test(ten)) { w.location = url; }
-      else { if (w) w.close(); const l = document.createElement('a'); l.href = url; l.download = ten; document.body.appendChild(l); l.click(); l.remove(); }
-      setTimeout(() => URL.revokeObjectURL(url), 120000);
-      a.textContent = cu;
-    } catch (e) {
-      if (w) w.close();
-      a.textContent = '⚠️ ' + (e.message === 'Failed to fetch' ? 'Máy cô Lan đang tắt hoặc mạng chậm, thử lại sau' : e.message);
-      setTimeout(() => { a.textContent = cu; }, 6000);
-    }
-  }
-  document.addEventListener('click', e => { const a = e.target.closest('[data-mo]'); if (a) { e.preventDefault(); moTep(a.dataset.mo, a); } });
-
   function ve() {
     const a = dsViec('toan_truong'), b = dsViec('to_toan');
     $('#vTruong').innerHTML = a.html; $('#vTo').innerHTML = b.html;
     $('#nNay').textContent = a.nay + b.nay; $('#nTuan').textContent = a.tuan + b.tuan; $('#nKhong').textContent = a.khong + b.khong; $('#nCv').textContent = D.cv.length;
-    veCv(); veKh();
+    veKh(); veCv();
     $('#capNhat').textContent = `Cập nhật ${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}${D.tuan ? ' · tuần ' + D.tuan : ''}`;
   }
 
