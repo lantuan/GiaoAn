@@ -566,7 +566,7 @@ function ky() {
 function chuanBi() {
   const h = homNay();
   const nv = (D.nv || []).map(viecSach), con = nv.filter(n => !n.xong);
-  const kho = D.kho || [], tt = D.tt || {};
+  const kho = (D.kho || []).filter(k => !k.thay), tt = D.tt || {};      // bản trùng / bản sửa cũ: đã có bản bổ sung sau thay → ẩn
   const coViec = new Set(nv.map(n => n.tep).filter(Boolean));       // văn bản đã thành việc
   // văn bản có hạn (từ tóm tắt) mà chưa thành việc, chưa đánh dấu xong
   const vbHan = kho.filter(k => tt[k.sha] && tt[k.sha].h && !coViec.has(k.sha) && VB[k.sha] !== 'xong' && tt[k.sha].h >= cong(h, -3))
@@ -784,6 +784,8 @@ async function veXemVb() {
   x.innerHTML = `<button class="btn sm ghost quay" type="button" data-quayvb>← Danh sách</button>
     <h3>${k.so ? `<span style="color:var(--gold)">${esc(k.so)}</span> · ` : ''}${esc(k.ten || '(không tên)')}</h3>
     <div class="meta">${tagsOf(k).map(mangTag).join(' ')} ${t && t.h ? hanTag(t.h) : ''} ${k.ngay_vb ? `<span>📅 ${esc(k.ngay_vb)}</span>` : ''} ${k.nhan ? `<span>nhận ${ngayNgan(k.nhan)}</span>` : ''}</div>
+    ${k.thay ? `<div class="lam" style="background:var(--warnbg)">⚠️ <b>Bản cũ</b> — đã có bản gửi sau thay thế: <a href="#" data-chonvb2="${k.thay}">mở bản mới</a></div>` : ''}
+    ${(() => { const cu = (D.kho || []).filter(x => x.thay === k.sha); return cu.length ? `<div class="meta">♻️ Bản này thay cho ${cu.length} bản gửi trước: ${cu.map(x => `<a href="#" data-chonvb2="${x.sha}">${esc(ngayNgan(x.nhan) || x.sha)}</a>`).join(', ')}</div>` : ''; })()}
     ${t && t.v ? `<div class="lam"><b>Cô cần làm:</b> ${esc(t.v)}</div>` : ''}
     ${t ? `<details class="tt" ${XEM_MAY ? '' : 'open'}><summary>Tóm tắt</summary><div class="sum">${esc(t.t)}</div></details>` : '<div class="meta"><i>Đang chờ trợ lý tóm tắt…</i></div>'}
     <div class="acts">${nutMo('k:' + k.sha)}${!tr ? `<button class="btn sm gold" data-davb="${k.sha}">✓ Đã xem</button>` : `<button class="btn sm ghost" data-bovb="${k.sha}">↺ Chưa xem</button>`}${t && t.v ? `<button class="btn sm" data-themviec="${k.sha}">＋ Thêm thành việc</button>` : ''}${coMo ? `<button class="btn sm ghost" data-tep="${k.sha}" title="Gửi file về Telegram">📎</button>` : ''}<span id="kCong"></span></div>
@@ -929,6 +931,7 @@ function themViec(sha) {
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-mo],[data-xemvb],[data-davb],[data-bovb],[data-xongvb],[data-themviec],[data-xemhet],[data-soan],[data-cuon],[data-ngay7],[data-lock2],[data-xemtl],[data-laytl],[data-pg],[data-go],[data-nut],[data-tep],[data-hs],[data-locv],[data-lock],[data-xoa]');
   if (!t) {
+    const c2 = e.target.closest('[data-chonvb2]'); if (c2) { e.preventDefault(); chonVb = c2.dataset.chonvb2; dangVe = ''; return veXemVb(); }
     const q = e.target.closest('[data-quayvb]'); if (q) { chonVb = ''; dangVe = ''; return veKho(chuanBi()); }
     const c = e.target.closest('[data-chonvb]');
     if (c && !e.target.closest('button,a,summary,input')) { chonVb = c.dataset.chonvb; document.querySelectorAll('#kList .item.on').forEach(x => x.classList.remove('on')); c.classList.add('on'); veXemVb(); if (innerWidth <= 900) scrollTo({ top: $('#kChia').offsetTop - 10 }); }
