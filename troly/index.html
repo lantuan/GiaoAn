@@ -240,6 +240,10 @@ details.box:not([open]) > summary h2:after{content:"▸"}
   .box{padding:14px}
   .ngay7{gap:3px} .n7{padding:5px 2px;font-size:11px}
 }
+  .iconbtn { position:relative; }
+  .tbso { position:absolute; top:-5px; right:-5px; min-width:18px; height:18px; border-radius:9px; background:#d92d20; color:#fff; font-size:11px; line-height:18px; text-align:center; padding:0 4px; font-style:normal; }
+  .tb { border-bottom:1px solid var(--line, #e5e5e5); padding:10px 0; } .tb.moi { border-left:3px solid var(--gold); padding-left:9px; }
+  .tb .luc { font-size:12px; opacity:.65; } .tb .acts { margin-top:6px; }
 </style>
 </head>
 <body>
@@ -265,6 +269,7 @@ details.box:not([open]) > summary h2:after{content:"▸"}
         <span class="pill" id="pMac"><span class="dot"></span> Máy Mac…</span>
         <span class="pill an" id="pSync">Đang tải…</span>
         <button class="iconbtn" data-go="kho" data-up="1" title="Gửi văn bản vào kho">📤 Gửi văn bản</button>
+        <button class="iconbtn" id="bTb" title="Thông báo của trợ lý">🔔<b id="tbSo" class="tbso" hidden></b></button>
         <button class="iconbtn" id="bRefresh" title="Làm mới">↻</button>
         <button class="iconbtn" id="bTheme" title="Đổi nền sáng/tối">◐</button>
       </div>
@@ -337,7 +342,7 @@ details.box:not([open]) > summary h2:after{content:"▸"}
         </div>
         <details class="box" id="upBox">
           <summary><h2>📤 Gửi văn bản vào kho <small>mọi loại tệp · ảnh · ảnh chụp màn hình · chữ · tối đa 45 MB/tệp</small></h2></summary>
-          <div class="sub" style="margin-top:8px">Như gửi cho bot Telegram: kéo thả / chọn tệp bất kỳ, <b>dán ảnh bằng ⌘V</b>, hoặc chỉ gõ chữ (thông báo, tin nhắn Zalo…). Trợ lý tự đọc, xếp đúng mảng và tóm tắt.</div>
+          <div class="sub" style="margin-top:8px">Kéo thả / chọn tệp bất kỳ, <b>dán ảnh bằng ⌘V</b>, hoặc chỉ gõ chữ (thông báo, tin nhắn Zalo…). Trợ lý tự đọc, xếp đúng mảng và tóm tắt.</div>
           <form id="fUp">
             <label class="drop" id="upDrop"><input type="file" id="upTep" multiple>
               <span id="upChu">Bấm để chọn tệp · kéo thả vào đây · hoặc dán ảnh (⌘V)</span></label>
@@ -366,7 +371,7 @@ details.box:not([open]) > summary h2:after{content:"▸"}
       <section class="pg" id="pg-kh">
         <div class="box">
           <h2>🗓 Kỳ này <small id="kyTieu"></small></h2>
-          <div class="sub">Xanh = đã có file · Đỏ = đến lúc mà chưa có · Vàng = nên chuẩn bị. Bấm <b>Soạn</b> để trợ lý soạn (Gemini miễn phí), file Word về Telegram và OneDrive.</div>
+          <div class="sub">Xanh = đã có file · Đỏ = đến lúc mà chưa có · Vàng = nên chuẩn bị. Bấm <b>Soạn</b> để trợ lý soạn (Gemini miễn phí), file Word lưu vào OneDrive.</div>
           <div class="ky" id="kyList"></div>
         </div>
         <div class="box">
@@ -385,7 +390,7 @@ details.box:not([open]) > summary h2:after{content:"▸"}
       <section class="pg" id="pg-ga">
         <div class="box">
           <h2>📝 Làm giáo án <small>như nhắn bot GiaoAn_Toan</small></h2>
-          <div class="sub">Gõ yêu cầu (tên bài, lớp, ghi chú như HS khuyết tật, in chữ đen…) hoặc chọn file Word của cô rồi bấm <b>Làm giáo án</b>. Kết quả hiện ngay dưới đây và gửi về Telegram như cũ.</div>
+          <div class="sub">Gõ yêu cầu (tên bài, lớp, ghi chú như HS khuyết tật, in chữ đen…) hoặc chọn file Word của cô rồi bấm <b>Làm giáo án</b>. Kết quả hiện ngay dưới đây.</div>
           <form id="fGa">
             <textarea id="gaChu" class="search" rows="2" placeholder="Ví dụ: Bài 8 lớp 10, in chữ đen"></textarea>
             <div class="chips" id="gaMau">
@@ -464,7 +469,7 @@ const datVB = (sha, v) => { if (v) VB[sha] = v; else delete VB[sha]; dat('tlcv_v
 
 // ---------- tiện ích
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function tgHtml(s) {                                      // chữ Telegram (b, i, code, a) → HTML an toàn
+function tgHtml(s) {                                      // chữ định dạng (b, i, code, a) → HTML an toàn
   let h = esc(s);
   h = h.replace(/&lt;(\/?)(b|i|u|code|pre)&gt;/g, '<$1$2>');
   h = h.replace(/&lt;a href=&quot;(https:\/\/[^"&<>]+)&quot;&gt;([\s\S]*?)&lt;\/a&gt;/g, '<a href="$1" target="_blank" rel="noopener">$2</a>');
@@ -603,8 +608,25 @@ function dinhKy() {
 }
 
 // ================= VẼ =================
+// 🔔 thông báo của trợ lý (thay tin Telegram): n8n giữ 80 tin gần nhất
+function veTbSo() {
+  const doc = lay('tlcv_tb_doc') || '', moi = (D.tb || []).filter(x => x.id > doc).length;
+  $('#tbSo').hidden = !moi; $('#tbSo').textContent = moi > 9 ? '9+' : moi;
+}
+function moTb() {
+  const ds = D.tb || [], doc = lay('tlcv_tb_doc') || '';
+  $('#mTit').textContent = '🔔 Thông báo của trợ lý';
+  $('#mBody').innerHTML = (ds.length ? ds.map(x => `<div class="tb ${x.id > doc ? 'moi' : ''}"><div class="luc">${esc(String(x.luc || '').replace('T', ' '))}</div>
+      <div class="md" style="white-space:pre-wrap">${tgHtml(x.text)}</div>
+      <div class="acts reply">${(x.nut || []).map(n => `<button class="btn sm" data-nut="${esc(n.d)}">${esc(n.t)}</button>`).join('')}${x.tep ? `<button class="btn sm gold" data-taive="p:${esc(x.tep)}">⬇ Tải ${esc(x.tep.split('/').pop())}</button>` : ''}<button class="btn sm ghost" data-tbxoa="${esc(x.id)}" title="Xoá thông báo này">✕</button></div></div>`).join('')
+    + `<div class="acts" style="margin-top:12px"><button class="btn sm ghost" data-tbxoa="*">Xoá tất cả</button></div>` : '<div class="empty">Chưa có thông báo nào.</div>');
+  $('#modal').classList.add('on');
+  if (ds.length) dat('tlcv_tb_doc', ds[0].id);
+  veTbSo();
+}
 function ve() {
   if (!D) return;
+  veTbSo();
   const P = chuanBi(), { h } = P, K = ky();
   const gioVN = new Date(Date.now() + 7 * 3600000).getUTCHours();
   $('#hHello').innerHTML = `${gioVN < 11 ? 'Chào buổi sáng' : gioVN < 14 ? 'Chào buổi trưa' : gioVN < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'}, cô <em>Lan</em>`;
@@ -634,11 +656,11 @@ function dongViec(n) {
     ${n.tep && !n.xong ? `<div class="acts">${nutMo('k:' + n.tep)}<button class="btn sm" data-xemvb="${n.tep}">📖 Văn bản gốc</button></div>` : ''}</div>
     ${n.xong ? '' : `<button class="btn ghost sm" data-xoa="${n.so}" title="Xoá việc">🗑</button>`}</div>`;
 }
-// nút mở thư mục / file trên Mac; máy khác → gửi về Telegram
+// nút mở thư mục / file trên Mac; máy khác → ⬇ Tải về (từ OneDrive)
 function nutMo(id, file) {
   const [loai, ma] = id.split(':');
   if (coMo) return `<button class="btn sm" data-mo="${id}" title="Mở Finder tại thư mục chứa văn bản">📂 Thư mục</button><button class="btn sm" data-mo="${id}" data-file="1" title="Mở bằng Word / Xem trước">📄 Mở file</button>`;
-  return loai === 'k' ? `<button class="btn sm" data-tep="${ma}">📎 Gửi về Telegram</button>` : loai === 't' ? `<button class="btn sm" data-laytl="${ma}">📎 Gửi về Telegram</button>` : '';
+  return loai === 'k' || loai === 't' ? `<button class="btn sm" data-taive="${id}">⬇ Tải về</button>` : '';
 }
 function dongVb(k, gon, chon) {
   const t = (D.tt || {})[k.sha], tr = VB[k.sha];
@@ -648,7 +670,7 @@ function dongVb(k, gon, chon) {
       ${k.gui ? `<span>↻ gửi lại ${ngayNgan(k.gui)}</span>` : ''} ${tr === 'xong' ? '<span class="trang ok">✓ đã xử lý</span>' : tr === 'xem' ? '<span class="trang ok">✓ đã xem</span>' : ''}</div>
     ${t && t.v ? `<div class="lam"><b>Cô cần làm:</b> ${esc(t.v)}</div>` : ''}
     ${t ? (gon ? `<details class="tt"><summary>Tóm tắt</summary><div class="sum">${esc(t.t)}</div></details>` : `<div class="sum">${esc(t.t)}</div>`) : '<div class="meta"><i>Đang chờ trợ lý tóm tắt…</i></div>'}
-    <div class="acts">${nutMo('k:' + k.sha)}${!tr ? `<button class="btn sm gold" data-davb="${k.sha}">✓ Đã xem</button>` : ''}${t && t.v ? `<button class="btn sm" data-themviec="${k.sha}">＋ Thêm thành việc</button>` : ''}${coMo ? `<button class="btn sm ghost" data-tep="${k.sha}" title="Gửi file về Telegram">📎</button>` : ''}${tr ? `<button class="btn sm ghost" data-bovb="${k.sha}">↺ Chưa xem</button>` : ''}</div></div></div>`;
+    <div class="acts">${nutMo('k:' + k.sha)}${!tr ? `<button class="btn sm gold" data-davb="${k.sha}">✓ Đã xem</button>` : ''}${t && t.v ? `<button class="btn sm" data-themviec="${k.sha}">＋ Thêm thành việc</button>` : ''}${tr ? `<button class="btn sm ghost" data-bovb="${k.sha}">↺ Chưa xem</button>` : ''}</div></div></div>`;
 }
 
 function veHomNay(P) {
@@ -788,7 +810,7 @@ async function veXemVb() {
     ${(() => { const cu = (D.kho || []).filter(x => x.thay === k.sha); return cu.length ? `<div class="meta">♻️ Bản này thay cho ${cu.length} bản gửi trước: ${cu.map(x => `<a href="#" data-chonvb2="${x.sha}">${esc(ngayNgan(x.nhan) || x.sha)}</a>`).join(', ')}</div>` : ''; })()}
     ${t && t.v ? `<div class="lam"><b>Cô cần làm:</b> ${esc(t.v)}</div>` : ''}
     ${t ? `<details class="tt" ${XEM_MAY ? '' : 'open'}><summary>Tóm tắt</summary><div class="sum">${esc(t.t)}</div></details>` : '<div class="meta"><i>Đang chờ trợ lý tóm tắt…</i></div>'}
-    <div class="acts">${nutMo('k:' + k.sha)}${!tr ? `<button class="btn sm gold" data-davb="${k.sha}">✓ Đã xem</button>` : `<button class="btn sm ghost" data-bovb="${k.sha}">↺ Chưa xem</button>`}${t && t.v ? `<button class="btn sm" data-themviec="${k.sha}">＋ Thêm thành việc</button>` : ''}${coMo ? `<button class="btn sm ghost" data-tep="${k.sha}" title="Gửi file về Telegram">📎</button>` : ''}<span id="kCong"></span></div>
+    <div class="acts">${nutMo('k:' + k.sha)}${!tr ? `<button class="btn sm gold" data-davb="${k.sha}">✓ Đã xem</button>` : `<button class="btn sm ghost" data-bovb="${k.sha}">↺ Chưa xem</button>`}${t && t.v ? `<button class="btn sm" data-themviec="${k.sha}">＋ Thêm thành việc</button>` : ''}<span id="kCong"></span></div>
     <div id="kNd">${XEM_MAY ? '<div class="rong">⏳ Đang mở văn bản…</div>' : '<div class="rong">📎 Nội dung gốc xem được khi mở trong Trạm Toán trên máy Mac.</div>'}</div>`;
   if (!XEM_MAY) return;
   const sha = k.sha, nd = $('#kNd'), f = await layTepXem(sha);
@@ -811,13 +833,13 @@ function veKh() {
   $('#kyTieu').textContent = `tuần ${dk.K.tuan} (từ ${ngayNgan(dk.K.thu2)}) · tháng ${dk.K.thang}`;
   $('#kyList').innerHTML = dk.ds.map(x => `<div class="kyc ${x.trang}"><div class="ic ${x.trang}">${x.trang === 'ok' ? '✓' : x.ic}</div><div class="main">
       <div class="ttl">${esc(x.ten)}</div><div class="meta"><span class="trang ${x.trang}">${esc(x.chu)}</span></div>
-      <div class="acts">${x.co ? `${coMo ? `<button class="btn sm" data-mo="t:${x.co.id}" data-file="1">📄 Mở file</button><button class="btn sm" data-mo="t:${x.co.id}">📂 Thư mục</button>` : `<button class="btn sm" data-laytl="${x.co.id}">📎 Gửi về Telegram</button>`}${x.co.chu ? `<button class="btn sm" data-xemtl="${x.co.id}">📖 Xem</button>` : ''}<button class="btn sm ghost" data-soan="${x.mk}">↻ Soạn lại</button>`
+      <div class="acts">${x.co ? `${coMo ? `<button class="btn sm" data-mo="t:${x.co.id}" data-file="1">📄 Mở file</button><button class="btn sm" data-mo="t:${x.co.id}">📂 Thư mục</button>` : `<button class="btn sm" data-taive="t:${x.co.id}">⬇ Tải về</button>`}${x.co.chu ? `<button class="btn sm" data-xemtl="${x.co.id}">📖 Xem</button>` : ''}<button class="btn sm ghost" data-soan="${x.mk}">↻ Soạn lại</button>`
         : `<button class="btn sm gold" data-soan="${x.mk}">✎ Soạn</button>${x.phu != null ? `<button class="btn sm" data-soan="${x.phu}">📣 Đăng lên lớp</button>` : ''}`}</div></div></div>`).join('');
   $('#khKhac').innerHTML = [[8, '🖊 Biên bản theo ghi chú họp'], [7, '🗂 Soạn kế hoạch khác'], [6, '✉️ Lấy thư công việc mới']].map(([i, t]) => `<button class="btn" data-soan="${i}">${t}</button>`).join('');
   // danh sách file
   const tl = D.tl || [];
   const dong = x => `<div class="tlrow"><div class="ttl">${esc(x.ten)}<div class="meta">sửa ${x.sua ? ngayVN(x.sua) + ' ' + x.sua.slice(11, 16) : ''} · ${x.kb} KB</div></div>
-    <div class="acts" style="margin:0">${coMo ? `<button class="btn sm" data-mo="t:${x.id}" data-file="1">📄 Mở</button><button class="btn sm" data-mo="t:${x.id}">📂</button>` : ''}${x.chu ? `<button class="btn sm" data-xemtl="${x.id}">📖 Xem</button>` : ''}<button class="btn sm ${coMo ? 'ghost' : ''}" data-laytl="${x.id}" title="Gửi file về Telegram">📎${coMo ? '' : ' Telegram'}</button></div></div>`;
+    <div class="acts" style="margin:0">${coMo ? `<button class="btn sm" data-mo="t:${x.id}" data-file="1">📄 Mở</button><button class="btn sm" data-mo="t:${x.id}">📂</button>` : ''}${x.chu ? `<button class="btn sm" data-xemtl="${x.id}">📖 Xem</button>` : ''}${coMo ? '' : `<button class="btn sm" data-taive="t:${x.id}" title="Tải file Word về máy này">⬇</button>`}</div></div>`;
   const nhom = (loai, tieu, hien) => {
     const ds = tl.filter(x => x.loai === loai).sort((a, b) => (b.so - a.so) || (a.sua < b.sua ? 1 : -1));
     if (!ds.length) return '';
@@ -837,7 +859,7 @@ function dongHs(v) {
     <div class="meta"><span>${esc((v.yeu_cau || '').replace(/^Soạn\s+/, '').slice(0, 110))}</span></div>
     <div class="meta"><span class="tag" style="color:${xong ? 'var(--jade)' : 'var(--gold)'}">${esc(TT[v.trang_thai] || v.trang_thai)}</span>
       <span>${v.tao_luc ? new Date(v.tao_luc).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</span>
-      ${v.co_ban_soan ? '<span style="color:var(--gold)">📖 Đọc bản soạn</span>' : (xong ? '<span>📎 file đã gửi về Telegram</span>' : '')}</div>
+      ${v.co_ban_soan ? '<span style="color:var(--gold)">📖 Đọc bản soạn</span>' : (xong ? '<span>📁 file đã lưu OneDrive</span>' : '')}</div>
     ${v.loi && v.trang_thai !== 'xong' ? `<div class="meta" style="color:var(--bad)">⚠️ ${esc(v.loi)}</div>` : ''}
     ${v.trang_thai === 'cho_chon' ? `<div class="acts"><button class="btn gold sm" data-nut="gm:${esc(v.id)}">🆓 Gemini miễn phí</button><button class="btn sm" data-nut="mac:${esc(v.id)}">💻 Claude trên Mac</button><button class="btn ghost sm" data-nut="huy:${esc(v.id)}">✕ Hủy</button></div>` : ''}
   </div></div>`;
@@ -859,8 +881,8 @@ const MK = [
   { lenh: '/bbthang', ten: 'Kế hoạch & biên bản tổ – tháng', mo: 'Khung tháng theo kế hoạch tháng của trường; từ ngày 25 là soạn cho tháng sau.', goi_y: 'Ghi chú thêm (nếu có)…' },
   { lenh: '/cntuan', ten: 'Kế hoạch chủ nhiệm 10C9 – tuần', mo: 'Theo mẫu đã duyệt, cập nhật vào tập kế hoạch tháng–tuần của lớp.', goi_y: 'Việc riêng của lớp tuần này…' },
   { lenh: '/cnthang', ten: 'Kế hoạch chủ nhiệm 10C9 – tháng', mo: 'Mẫu của trường (Times New Roman 14) + cập nhật tập kế hoạch.', goi_y: 'Ghi chú thêm…' },
-  { lenh: '/tuanhs', ten: 'Kế hoạch tuần cho học sinh (nháp)', mo: 'Soạn bản nháp: thời khoá biểu, thông báo, việc lớp. Bản nháp gửi về Telegram để cô xem, rồi bấm “Đăng lên lớp”.', goi_y: 'Mỗi việc một dòng; “bỏ …” để loại mục' },
-  { lenh: '/dangtuan', ten: 'Đăng kế hoạch tuần lên lớp', mo: 'Đăng (hoặc nối thêm) sự kiện “Tuần N” lên lịch lớp Classroom 10C9. Cô xem bản nháp trên Telegram trước nhé.', khong_ghi: true },
+  { lenh: '/tuanhs', ten: 'Kế hoạch tuần cho học sinh (nháp)', mo: 'Soạn bản nháp: thời khoá biểu, thông báo, việc lớp. Bản nháp hiện ở 🔔 Thông báo để cô xem, rồi bấm “Đăng lên lớp”.', goi_y: 'Mỗi việc một dòng; “bỏ …” để loại mục' },
+  { lenh: '/dangtuan', ten: 'Đăng kế hoạch tuần lên lớp', mo: 'Đăng (hoặc nối thêm) sự kiện “Tuần N” lên lịch lớp Classroom 10C9. Cô xem bản nháp ở 🔔 Thông báo trước nhé.', khong_ghi: true },
   { lenh: '/mail', ten: 'Lấy thư công việc mới', mo: 'Lấy thư có tệp 14 ngày, xếp vào đúng mảng, trích việc và hạn (Gemini miễn phí).', khong_ghi: true },
   { lenh: '/kh', ten: 'Soạn kế hoạch khác', mo: 'Yêu cầu tự do (ví dụ: kế hoạch ngoại khoá). Sau đó cô chọn Gemini miễn phí hoặc Claude trên Mac.', goi_y: 'Cô cần soạn gì?', bat_buoc: true },
   { lenh: '/bienban', ten: 'Biên bản theo ghi chú họp', mo: 'Từ ghi chú cuộc họp, soạn tuần tiếp theo và nối vào cuối sổ tổ.', goi_y: 'Ngày, thành phần, nội dung, kết luận, phân công…', bat_buoc: true },
@@ -890,9 +912,9 @@ async function chayLenh(text, nutEl, raEl) {
     let s;
     if (j.route === 'tra_loi') s = tgHtml(j.text);
     else if (j.route === 'hoi_ai') s = `Đã tạo hồ sơ <b>#${esc(j.id)}</b>. Cô chọn cách làm:<div class="acts"><button class="btn gold" data-nut="gm:${esc(j.id)}">🆓 Gemini miễn phí</button><button class="btn" data-nut="mac:${esc(j.id)}">💻 Claude trên Mac</button><button class="btn ghost" data-nut="huy:${esc(j.id)}">✕ Hủy</button></div>`;
-    else if (j.route === 'openrouter') s = `✍️ Trợ lý đang soạn <b>#${esc(j.id)}</b> bằng Gemini miễn phí (khoảng 1–2 phút). Xong sẽ hiện ở <b>Kế hoạch &amp; Biên bản</b>; file Word gửi về Telegram.`;
-    else if (j.route === 'mail_ds') s = '✉️ Đang lấy thư… danh sách thư gửi về Telegram, văn bản mới sẽ hiện ở mục Công văn sau vài phút.';
-    else s = '✅ Đã gửi yêu cầu. Kết quả gửi về Telegram và cập nhật trong app.';
+    else if (j.route === 'openrouter') s = `✍️ Trợ lý đang soạn <b>#${esc(j.id)}</b> bằng Gemini miễn phí (khoảng 1–2 phút). Xong sẽ hiện ở <b>Kế hoạch &amp; Biên bản</b> và 🔔 Thông báo.`;
+    else if (j.route === 'mail_ds') s = '✉️ Đang lấy thư… danh sách thư hiện ở 🔔 Thông báo, văn bản mới sẽ hiện ở mục Công văn sau vài phút.';
+    else s = '✅ Đã gửi yêu cầu. Kết quả hiện ở 🔔 Thông báo và cập nhật trong app.';
     if (raEl) { raEl.innerHTML = s; raEl.classList.add('show'); } else toast(s.replace(/<div class="acts">[\s\S]*$/, ''), 4500);
     setTimeout(() => tai(true), 2500); setTimeout(() => tai(true), 20000);
     return j;
@@ -929,7 +951,7 @@ function themViec(sha) {
 
 // ---------- sự kiện chung
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-mo],[data-xemvb],[data-davb],[data-bovb],[data-xongvb],[data-themviec],[data-xemhet],[data-soan],[data-cuon],[data-ngay7],[data-lock2],[data-xemtl],[data-laytl],[data-pg],[data-go],[data-nut],[data-tep],[data-hs],[data-locv],[data-lock],[data-xoa]');
+  const t = e.target.closest('[data-mo],[data-xemvb],[data-davb],[data-bovb],[data-xongvb],[data-themviec],[data-xemhet],[data-soan],[data-cuon],[data-ngay7],[data-lock2],[data-xemtl],[data-taive],[data-tbxoa],[data-pg],[data-go],[data-nut],[data-tep],[data-hs],[data-locv],[data-lock],[data-xoa]');
   if (!t) {
     const c2 = e.target.closest('[data-chonvb2]'); if (c2) { e.preventDefault(); chonVb = c2.dataset.chonvb2; dangVe = ''; return veXemVb(); }
     const q = e.target.closest('[data-quayvb]'); if (q) { chonVb = ''; dangVe = ''; return veKho(chuanBi()); }
@@ -939,6 +961,21 @@ document.addEventListener('click', async e => {
   }
   const d = t.dataset;
   if (t.tagName === 'A') e.preventDefault();
+  if (d.taive) {                                         // ⬇ Tải về: n8n cấp đường tải tạm từ OneDrive
+    const w = window.open('', '_blank'); t.disabled = true;
+    try {
+      const j = await goi({ viec: 'tai', id: d.taive });
+      if (!j.ok) throw new Error(j.loi || 'không tải được');
+      if (w) w.location.href = j.url; else location.href = j.url;
+      toast(`⬇ Đang tải ${esc(j.ten)}${j.kb ? ` (${j.kb} KB)` : ''}`);
+    } catch (err) { if (w) w.close(); toast('⚠️ ' + esc(err.message), 4500); }
+    t.disabled = false; return;
+  }
+  if (d.tbxoa) {
+    if (d.tbxoa === '*' && !confirm('Xoá tất cả thông báo?')) return;
+    try { await goi({ viec: 'tb_xoa', id: d.tbxoa === '*' ? '' : d.tbxoa }); } catch (err) {}
+    D.tb = d.tbxoa === '*' ? [] : (D.tb || []).filter(x => x.id !== d.tbxoa); return moTb();
+  }
   if (d.mo) return moMac(d.mo, d.file);
   if (d.xemvb) return xemVb(d.xemvb);
   if (d.davb) { datVB(d.davb, 'xem'); toast('✓ Đã xem'); return ve(); }
@@ -954,14 +991,8 @@ document.addEventListener('click', async e => {
     const x = (D.tl || []).find(y => y.id === d.xemtl); if (!x) return;
     $('#mTit').textContent = x.ten;
     $('#mBody').innerHTML = `<div class="md" style="white-space:pre-wrap">${esc(x.chu)}</div>${x.chu.length >= 6000 ? '<div class="sub">… (bản xem rút gọn — mở file để có đủ)</div>' : ''}
-      <div class="acts">${coMo ? `<button class="btn gold" data-mo="t:${x.id}" data-file="1">📄 Mở file Word</button><button class="btn" data-mo="t:${x.id}">📂 Thư mục</button>` : ''}<button class="btn ${coMo ? '' : 'gold'}" data-laytl="${x.id}">📎 Gửi về Telegram</button></div>`;
+      <div class="acts">${coMo ? `<button class="btn gold" data-mo="t:${x.id}" data-file="1">📄 Mở file Word</button><button class="btn" data-mo="t:${x.id}">📂 Thư mục</button>` : ''}${coMo ? '' : `<button class="btn gold" data-taive="t:${x.id}">⬇ Tải về</button>`}</div>`;
     $('#modal').classList.add('on'); return;
-  }
-  if (d.laytl) {
-    t.disabled = true;
-    try { const j = await goi({ viec: 'gui_tl', id: d.laytl }); toast(j.ok ? tgHtml(j.text) : '⚠️ ' + esc(j.loi), 4500); if (j.ok) t.innerHTML = '✓ Xem Telegram'; }
-    catch (err) { toast('⚠️ ' + esc(err.message)); t.disabled = false; }
-    return;
   }
   if (d.pg || d.go) {
     $('#modal').classList.remove('on');
@@ -977,16 +1008,10 @@ document.addEventListener('click', async e => {
     try {
       const j = await goi({ viec: 'nut', data: d.nut });
       const box = t.closest('.reply,.acts');
-      const s = j.ok ? (j.route === 'tra_loi' ? tgHtml(j.text) : '✍️ Gemini miễn phí đang soạn (1–2 phút). Bản soạn sẽ hiện ở Kế hoạch & Biên bản; file gửi về Telegram.') : '⚠️ ' + esc(j.loi || 'lỗi');
+      const s = j.ok ? (j.route === 'tra_loi' ? tgHtml(j.text) : '✍️ Gemini miễn phí đang soạn (1–2 phút). Bản soạn sẽ hiện ở Kế hoạch & Biên bản và 🔔 Thông báo.') : '⚠️ ' + esc(j.loi || 'lỗi');
       if (box && box.parentElement.classList.contains('reply')) box.parentElement.innerHTML = s; else toast(s, 4500);
       setTimeout(() => tai(true), 2500); setTimeout(() => tai(true), 30000);
     } catch (err) { toast('⚠️ ' + esc(err.message)); t.disabled = false; }
-    return;
-  }
-  if (d.tep) {
-    t.disabled = true;
-    const j = await chayLenh('/tep_' + d.tep);
-    if (j) t.innerHTML = '✓ Xem Telegram';
     return;
   }
   if (d.hs) return moHoSo(d.hs);
@@ -1016,7 +1041,7 @@ $('#fAdd').addEventListener('submit', async e => {
 });
 // ---------- gửi văn bản
 $('#upDt').innerHTML += Object.keys(MANG).filter(k => k !== 'chua_ro').map(k => `<option value="${k}">${MANG[k].ic} ${MANG[k].ten}</option>`).join('');
-let TEP_CHON = [];                                   // tệp đã chọn / kéo thả / dán — như khung chat Telegram
+let TEP_CHON = [];                                   // tệp đã chọn / kéo thả / dán 
 const tepChon = () => TEP_CHON;
 const IC_TEP = n => /\.pdf$/i.test(n) ? '📕' : /\.docx?$/i.test(n) ? '📘' : /\.(xlsx?|csv)$/i.test(n) ? '📗' : /\.pptx?$/i.test(n) ? '📙' : /\.(zip|rar|7z)$/i.test(n) ? '🗜' : /\.(mp4|mov|m4v)$/i.test(n) ? '🎬' : /\.(mp3|m4a|wav)$/i.test(n) ? '🎵' : '📄';
 function ghiTep() {
@@ -1058,19 +1083,14 @@ $('#fUp').addEventListener('submit', async e => {
     rp.innerHTML = `<span class="spin"></span> Đang gửi ${i + 1}/${ds.length}: ${esc(f.name)}…`;
     if (f.size > 45 * 1024 * 1024) { ketQua.push(`⚠️ ${esc(f.name)}: quá 45 MB — cô thả vào thư mục OneDrive/CongViec_Lan/_DEN trên máy Mac.`); continue; }
     try {
-      const PHAN = 700 * 1024, soPhan = Math.max(1, Math.ceil(f.size / PHAN));   // máy chủ chặn mỗi lần gửi > ~1 MB → cắt nhỏ
-      const chung = { viec: 'gui_tep', ten: f.name, mime: f.type, dt: $('#upDt').value, ghi_chu: tepChon().length ? chu.slice(0, 300) : '', so_phan: soPhan };
+      const PHAN = 640 * 1024, soPhan = Math.max(1, Math.ceil(f.size / PHAN));   // máy chủ chặn mỗi lần gửi > ~1 MB → cắt nhỏ; OneDrive cần bội số 320 KB
+      const uid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const chung = { viec: 'gui_tep', ten: f.name, dt: $('#upDt').value, ghi_chu: tepChon().length ? chu.slice(0, 300) : '', uid, tong: f.size };
       let j;
-      if (soPhan === 1) j = await goi({ ...chung, phan: 1, b64: await docB64(f) });
-      else {
-        const phanDs = [];
-        for (let p = 0; p < soPhan; p++) {
-          rp.innerHTML = `<span class="spin"></span> Tệp ${i + 1}/${ds.length}: ${esc(f.name)} — phần ${p + 1}/${soPhan}…`;
-          const r = await goi({ ...chung, phan: p + 1, b64: await docB64(f.slice(p * PHAN, (p + 1) * PHAN)) });
-          if (!r.ok || !r.file_id) throw new Error(r.loi || `phần ${p + 1} không gửi được`);
-          phanDs.push({ file_id: r.file_id, message_id: r.message_id });
-        }
-        j = await goi({ viec: 'xep_tep', ten: f.name, dt: chung.dt, ghi_chu: chung.ghi_chu, phan: phanDs });
+      for (let p = 0; p < soPhan; p++) {
+        if (soPhan > 1) rp.innerHTML = `<span class="spin"></span> Tệp ${i + 1}/${ds.length}: ${esc(f.name)} — phần ${p + 1}/${soPhan}…`;
+        j = await goi({ ...chung, tu: p * PHAN, b64: await docB64(f.slice(p * PHAN, (p + 1) * PHAN)) });
+        if (!j.ok) break;
       }
       ketQua.push(j.ok ? tgHtml(j.text) : `⚠️ ${esc(f.name)}: ${esc(j.loi || 'không gửi được')}`);
       if (j.ok) { let cho = []; try { cho = JSON.parse(lay('tlcv_cho') || '[]'); } catch (e) {} cho.push({ ten: f.name, luc: Date.now() }); dat('tlcv_cho', JSON.stringify(cho.slice(-20))); veVuaGui(); }
@@ -1083,6 +1103,7 @@ $('#fUp').addEventListener('submit', async e => {
 $('#kTim').addEventListener('input', () => { soKho = 40; veKho(chuanBi()); });
 $('#kThem').onclick = () => { soKho += 40; veKho(chuanBi()); };
 $('#bRefresh').onclick = () => tai();
+$('#bTb').onclick = () => D && moTb();
 $('#mX').onclick = () => $('#modal').classList.remove('on');
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.remove('on'); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal').classList.remove('on'); });
@@ -1118,7 +1139,7 @@ async function gaPost(body) {
   if (!r.ok) throw new Error('máy chủ trả lỗi ' + r.status);
 }
 $('#gaTep').onchange = () => { const f = $('#gaTep').files[0]; $('#gaTepChu').textContent = f ? '📎 ' + f.name + ' (ghi lớp + bài vào ô chữ)' : '📎 Chọn file Word (.docx), .tex hoặc .zip, nếu cô muốn chỉnh giáo án của mình (không bắt buộc)'; $('#gaDrop').classList.toggle('on', !!f); };
-$('#gaXoa').onclick = () => { if (confirm('Bắt đầu phiên mới? Kết quả cũ trong khung này sẽ ẩn (file vẫn ở Telegram).')) { dat('tlcv_ga_toi_' + gaSid, null); gaMoiSid(); gaTin = []; gaTho = []; gaVe(); } };
+$('#gaXoa').onclick = () => { if (confirm('Bắt đầu phiên mới? Kết quả cũ trong khung này sẽ ẩn (file vẫn ở OneDrive).')) { dat('tlcv_ga_toi_' + gaSid, null); gaMoiSid(); gaTin = []; gaTho = []; gaVe(); } };
 $('#fGa').addEventListener('submit', async e => {
   e.preventDefault();
   const text = $('#gaChu').value.trim(), f = $('#gaTep').files[0];
@@ -1167,7 +1188,7 @@ async function moHoSo(id) {
     const j = await goi({ viec: 'ho_so', id });
     if (!j.ok) throw new Error(j.loi);
     $('#mBody').innerHTML = `<div class="sub">${esc(j.yeu_cau)}</div>${j.file ? `<div class="meta">📁 ${esc(j.file)}</div>` : ''}
-      <div class="md" style="margin-top:10px">${j.ban_soan ? mdHtml(j.ban_soan) : '<div class="empty">Chưa có chữ bản soạn (file đã gửi về Telegram).</div>'}</div>
+      <div class="md" style="margin-top:10px">${j.ban_soan ? mdHtml(j.ban_soan) : '<div class="empty">Chưa có chữ bản soạn (file đã lưu OneDrive).</div>'}</div>
       ${j.ban_soan ? '<div class="acts"><button class="btn" id="bChep">⧉ Chép nội dung</button></div>' : ''}`;
     const c = $('#bChep'); if (c) c.onclick = () => navigator.clipboard.writeText(j.ban_soan).then(() => toast('Đã chép.'));
   } catch (e) { $('#mBody').innerHTML = '⚠️ ' + esc(e.message); }
