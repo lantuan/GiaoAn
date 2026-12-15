@@ -143,7 +143,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   <section class="hop" id="gaKho">
     <h2>📚 Kho giáo án <small style="color:var(--phu);font-weight:400;font-size:13px" id="gaDem"></small></h2>
     <div class="loc" id="gaLoc">
-      <button data-lop="" class="on">Tất cả</button><button data-lop="10">Lớp 10</button><button data-lop="11">Lớp 11</button><button data-lop="12">Lớp 12</button><button data-lop="cd">Chuyên đề</button>
+      <button data-lop="" class="on">Tất cả</button><button data-lop="10">Lớp 10</button><button data-lop="11">Lớp 11</button><button data-lop="12">Lớp 12</button><button data-lop="cd">Chuyên đề</button><button data-lop="ch">✅ Đã chuẩn hoá CV 5512</button>
       <input id="gaTim" type="search" placeholder="Tìm tên bài, chương…">
     </div>
     <div class="chia" id="chiaGa"><div class="ds" id="dsGa"></div><div class="xem" id="xemGa"></div></div>
@@ -263,15 +263,16 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   // ---- kho giáo án (trái) + xem giáo án (phải)
   let chonGa = '', locLop = '', timGa = '';
   const laCd = g => /^ChuyenDe/i.test(g.nhom);
-  const nhomGon = g => g.nhom.split('/').slice(1).join(' › ') || g.nhom.split('/')[0];
+  const laCh = g => /^GiaoAn_DaChuanHoa/.test(g.nhom);
+  const nhomGon = g => laCh(g) ? 'Đã chuẩn hoá › ' + g.nhom.split('/').slice(1).join(' › ').replace(/^Khoi /, 'Khối ') : (g.nhom.split('/').slice(1).join(' › ') || g.nhom.split('/')[0]);
   function veGa() {
     const ga = D.ga || [], t = boDau(timGa);
-    const ds = ga.map((g, i) => Object.assign({ id: 'g' + i }, g)).filter(g => (!locLop || (locLop === 'cd' ? laCd(g) : g.lop === locLop && !laCd(g))) && (!t || boDau(g.ten + ' ' + g.nhom).includes(t)));
+    const ds = ga.map((g, i) => Object.assign({ id: 'g' + i }, g)).filter(g => (!locLop || (locLop === 'cd' ? laCd(g) : locLop === 'ch' ? laCh(g) : g.lop === locLop && !laCd(g))) && (!t || boDau(g.ten + ' ' + g.nhom).includes(t)));
     $('#gaDem').textContent = ga.length ? `· ${ga.length} bài` : '';
     if (!ds.some(g => g.id === chonGa) && innerWidth > 900) chonGa = ds[0] ? ds[0].id : '';
     $('#dsGa').innerHTML = ds.length ? ds.map(g => `<div class="cv ga${g.id === chonGa ? ' on' : ''}" data-ga="${g.id}">
       <div class="t">${esc(g.ten)}</div>
-      <div class="m">${g.lop ? `<span class="the">Lớp ${g.lop}</span> ` : ''}${laCd(g) ? '<span class="the">Chuyên đề</span> ' : ''}${esc(nhomGon(g))}${g.pdf ? ' · PDF' : ''}${g.word ? ' · Word' : ''}</div>
+      <div class="m">${g.lop ? `<span class="the">Lớp ${g.lop}</span> ` : ''}${laCd(g) ? '<span class="the">Chuyên đề</span> ' : ''}${laCh(g) ? '<span class="the">✅ CV 5512</span> ' : ''}${esc(nhomGon(g))}${g.pdf ? ' · PDF' : ''}${g.word ? ' · Word' : ''}</div>
     </div>`).join('') : `<div class="rong">${ga.length ? 'Không có giáo án phù hợp.' : 'Chưa có danh sách giáo án (máy của cô Lan cần bật để cập nhật).'}</div>`;
     veXemGa(ds);
   }
@@ -280,7 +281,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     $('#chiaGa').classList.toggle('dangXem', !!g);
     if (!g) { x.innerHTML = '<div class="rong">Chọn một giáo án bên trái để xem.</div>'; return; }
     x.innerHTML = `<button class="nut nho quay" type="button" data-quayga>← Danh sách</button> <h3>${esc(g.ten)}</h3>
-      <div class="m" style="color:var(--phu);font-size:13px">${esc(g.nhom.replace(/\//g, ' › '))}</div>
+      <div class="m" style="color:var(--phu);font-size:13px">${esc(laCh(g) ? nhomGon(g) : g.nhom.replace(/\//g, ' › '))}</div>
       <div class="cong" id="congGa"></div><div id="ndGa">${D.cua ? '<div class="rong">⏳ Đang lấy giáo án từ máy cô Lan…</div>' : '<div class="rong">📎 Giáo án xem được khi máy của cô Lan đang bật.</div>'}</div>`;
     if (!D.cua) return;
     const id = g.pdf || g.word, chonLuc = chonGa;
