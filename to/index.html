@@ -22,6 +22,8 @@ nav button.on{background:var(--chinh);border-color:var(--chinh);color:#fff}
 .nut.nho{padding:4px 10px;font-size:13px}
 main{max-width:1180px;margin:0 auto;padding:16px}
 .an{display:none!important}
+.moVb{display:inline-block;margin:4px 6px 0 0;border:1px solid var(--vien);background:var(--nen);color:var(--chinh);border-radius:8px;padding:2px 8px;font:inherit;font-size:12.5px;cursor:pointer}
+.moVb:hover{border-color:var(--chinh)} .thieuVb{display:inline-block;margin-top:4px;font-size:12.5px;color:var(--do);background:var(--dobg);border-radius:8px;padding:2px 8px}
 .hd{margin-left:8px;white-space:nowrap} nav.an + .hd{margin-left:auto}
 #hd{max-width:760px;width:calc(100% - 24px);border:1px solid var(--vien);border-radius:14px;padding:0;background:var(--the);color:var(--chu)}
 #hd::backdrop{background:rgba(0,0,0,.35)}
@@ -191,7 +193,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     <h2>📄 Văn bản của tổ <small style="color:var(--phu);font-weight:400;font-size:13px">bấm một văn bản bên trái để xem nội dung bên phải</small></h2>
     <div class="loc">
       <button data-loc="" class="on">Tất cả</button><button data-loc="kh">📘 Kế hoạch tổ</button><button data-loc="to_toan">📐 Tổ Toán</button><button data-loc="toan_truong">🏛 Toàn trường</button>
-      <input id="tim" type="search" placeholder="Tìm số hiệu, tên văn bản…">
+      <input id="tim" type="search" placeholder="Tìm số hiệu, tên, nội dung… (tìm trong mọi mục)">
     </div>
     <div class="chia" id="chia"><div class="ds" id="dsCv"></div><div class="xem" id="xem"></div></div>
   </section>
@@ -249,10 +251,34 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     ve(); chuyen(location.hash.slice(1) || 'viec');
   }
 
+  // nhiệm vụ có nhắc số văn bản ("KH 376", "QĐ 133") → nút mở đúng văn bản; không thấy thì báo rõ, để thầy cô không lạc nhiệm vụ
+  const RE_SO_VB = /(?:\b(?:KH|QĐ|CV|TB|HD|BC)|Kế hoạch|Quyết định|Công văn|Thông báo|Hướng dẫn)\s*(?:số\s*)?(\d{2,5})(?!\d)/giu;
+  function vbTheoSo(so) {
+    const k = new RegExp(`(?<!\\d)${so}(?!\\d)`);
+    const dung = D.cv.filter(x => String(x.so || '').split('/')[0] === so);
+    const nhac = D.cv.filter(x => !dung.includes(x) && k.test(`${x.ten} ${x.tom || ''}`));
+    return dung.concat(nhac).slice(0, 3);
+  }
+  function vbCuaViec(viec) {
+    const so = [...new Set([...String(viec).matchAll(RE_SO_VB)].map(m => m[1]))].slice(0, 2);
+    return so.map(n => {
+      const ds = vbTheoSo(n);
+      return ds.length ? ds.map(x => `<button class="moVb" type="button" data-movb="${esc(x.sha)}" title="${esc(x.ten)}">📄 ${String(x.so || '').split('/')[0] === n ? 'Xem văn bản ' + esc(x.so) : 'Xem ' + esc(x.ten.slice(0, 40)) + (x.ten.length > 40 ? '…' : '')}</button>`).join('')
+        : `<span class="thieuVb">⚠️ Chưa thấy văn bản số ${esc(n)} trên trang – báo cô Lan bổ sung</span>`;
+    }).join('');
+  }
+  function moVanBan(sha) {
+    loc = ''; tim = ''; $('#tim').value = '';
+    document.querySelectorAll('#pViec .loc button').forEach(x => x.classList.toggle('on', !x.dataset.loc));
+    chon = sha; veCv();
+    const c = document.querySelector(`#dsCv [data-chon="${sha}"]`); if (c) c.scrollIntoView({ block: 'nearest' });
+    scrollTo({ top: $('#chia').offsetTop - 70, behavior: 'smooth' });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-movb]'); if (b) moVanBan(b.dataset.movb); });
   function dsViec(dt) {
     const h = D.hom_nay, ds = D.nv.filter(n => n.dt === dt);
     const nay = ds.filter(n => n.han === h), tuan = ds.filter(n => n.han && n.han > h).sort((a, b) => a.han < b.han ? -1 : 1), khong = ds.filter(n => !n.han);
-    const dong = (n, lop) => `<div class="viec"><span class="han ${lop}">${n.han ? (n.han === h ? 'Hôm nay' : ngay(n.han)) : 'Không hạn'}</span><span>${esc(n.viec)}</span></div>`;
+    const dong = (n, lop) => `<div class="viec"><span class="han ${lop}">${n.han ? (n.han === h ? 'Hôm nay' : ngay(n.han)) : 'Không hạn'}</span><span>${esc(n.viec)}${vbCuaViec(n.viec)}</span></div>`;
     const nhom = (lop, ten, a) => a.length ? `<div class="nhom ${lop}">${ten} · ${a.length}</div>` + a.map(n => dong(n, lop)).join('') : '';
     const s = nhom('nay', '🔥 Hôm nay', nay) + nhom('tuan', '📅 Trong 7 ngày tới', tuan) + nhom('khong', '◦ Không có hạn', khong);
     return { html: s || '<div class="rong">Chưa có nhiệm vụ nào. 🌿</div>', nay: nay.length, tuan: tuan.length, khong: khong.length };
@@ -267,7 +293,8 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   }
   function veCv() {
     const t = boDau(tim);
-    const ds = muc().filter(m => (!loc || m.loai === loc) && (!t || boDau(`${m.ten} ${m.x ? m.x.so + ' ' + m.x.nhom : ''}`).includes(t)));
+    const ds = muc().filter(m => t ? boDau(`${m.ten} ${m.phu || ''} ${m.x ? `${m.x.so} ${m.x.nhom} ${m.x.tom || ''}` : ''}`).includes(t)   // đang tìm: tìm trong mọi mục (tên, số hiệu, tóm tắt)
+      : (!loc || m.loai === loc));
     if (!ds.some(m => m.id === chon) && innerWidth > 900) chon = ds[0] ? ds[0].id : '';
     const the = l => l === 'kh' ? '📘 Kế hoạch tổ' : l === 'to_toan' ? '📐 Tổ Toán' : '🏛 Toàn trường';
     $('#dsCv').innerHTML = ds.length ? ds.map(m => { const x = m.x || {}; return `<div class="cv${m.id === chon ? ' on' : ''}" data-chon="${esc(m.id)}">
