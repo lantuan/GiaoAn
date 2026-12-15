@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tổ Toán – Trợ lý công việc & giáo án</title>
+<link rel="icon" href="../web/logo_chv.jpg">
+<link rel="apple-touch-icon" href="../web/logo_chv_180.png">
+<style>
+:root{--nen:#f3f5f9;--the:#fff;--chu:#1f2937;--phu:#6b7280;--chinh:#2563eb;--toi:#dbeafe;--vien:#e5e7eb;--do:#c2410c;--dobg:#fff4ec;--vang:#b45309;--vangbg:#fef3c7;--xanh:#047857;--xanhbg:#d1fae5}
+@media (prefers-color-scheme:dark){:root{--nen:#0f172a;--the:#1e293b;--chu:#e5e7eb;--phu:#94a3b8;--chinh:#3b82f6;--toi:#1e3a8a;--vien:#334155;--dobg:#431407;--do:#fdba74;--vangbg:#422006;--vang:#fcd34d;--xanhbg:#064e3b;--xanh:#6ee7b7}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--nen);color:var(--chu)}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--the);border-bottom:1px solid var(--vien);position:sticky;top:0;z-index:5}
+header img{width:36px;height:36px;border-radius:50%}
+header b{display:block;font-size:15px}
+header small{color:var(--phu);font-size:12px}
+nav{display:flex;gap:6px;margin-left:auto}
+nav button,.nut{border:1px solid var(--vien);background:var(--the);color:var(--chu);padding:7px 12px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+nav button.on{background:var(--chinh);border-color:var(--chinh);color:#fff}
+.nut.nho{padding:4px 10px;font-size:13px}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.an{display:none!important}
+.dem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.dem div{background:var(--the);border:1px solid var(--vien);border-radius:14px;padding:10px 12px}
+.dem b{font-size:24px;display:block;line-height:1.1}
+.dem span{color:var(--phu);font-size:13px}
+.dem .d1 b{color:var(--do)} .dem .d2 b{color:var(--vang)} .dem .d3 b{color:var(--chinh)} .dem .d4 b{color:var(--xanh)}
+.cot{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.hop{background:var(--the);border:1px solid var(--vien);border-radius:16px;padding:12px 14px}
+.hop h2{margin:0 0 8px;font-size:17px}
+.nhom{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 4px;color:var(--phu)}
+.nhom.nay{color:var(--do)} .nhom.tuan{color:var(--vang)}
+.viec{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--vien)}
+.viec:first-of-type{border-top:0}
+.han{flex:none;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.han.nay{background:var(--dobg);color:var(--do)} .han.tuan{background:var(--vangbg);color:var(--vang)} .han.khong{background:var(--nen);color:var(--phu)}
+.rong{color:var(--phu);font-size:14px;padding:6px 0}
+.loc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.loc button{border:1px solid var(--vien);background:var(--the);color:var(--chu);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.loc button.on{background:var(--toi);border-color:var(--chinh)}
+.loc input{flex:1;min-width:180px;border:1px solid var(--vien);background:var(--the);color:var(--chu);border-radius:10px;padding:7px 10px;font:inherit}
+.cv{border-top:1px solid var(--vien);padding:10px 0}
+.cv:first-child{border-top:0}
+.cv .t{font-weight:600}
+.cv .m{color:var(--phu);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
+.cv .tom{white-space:pre-line;font-size:14px;margin-top:6px;color:var(--chu)}
+.cv .h{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.cv a{color:var(--chinh);text-decoration:none;font-weight:600;font-size:14px}
+.the{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--nen)}
+.cua{max-width:380px;margin:12vh auto;background:var(--the);border:1px solid var(--vien);border-radius:18px;padding:24px;text-align:center}
+.cua img{width:76px;height:76px;border-radius:50%}
+.cua input{width:100%;margin:12px 0;padding:10px;border:1px solid var(--vien);border-radius:10px;background:var(--nen);color:var(--chu);font:inherit;text-align:center}
+.cua button{width:100%;padding:10px;border:0;border-radius:10px;background:var(--chinh);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.loi{color:var(--do);font-size:14px;min-height:20px}
+.gv{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.gv button{border:1px solid var(--vien);background:var(--the);color:var(--chu);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.gv button.on{background:var(--chinh);border-color:var(--chinh);color:#fff}
+.gv button small{opacity:.7}
+.gvthe{margin-bottom:12px}
+.gvthe h3{margin:0 0 6px;font-size:16px}
+.gvviec{padding:6px 0;border-top:1px dashed var(--vien);font-size:14px}
+.gvviec:first-of-type{border-top:0}
+.gvviec .the{margin-right:6px}
+details.kh summary{cursor:pointer;font-weight:600}
+details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60vh;overflow:auto}
+.ten{background:var(--vangbg);border-radius:4px;padding:0 2px}
+#khungGa{width:100%;height:calc(100vh - 54px);border:0;display:block}
+.chan{color:var(--phu);font-size:12px;text-align:center;margin-top:16px}
+@media (max-width:760px){.cot{grid-template-columns:1fr}.dem{grid-template-columns:repeat(2,1fr)}header small{display:none}nav button{padding:6px 9px}}
+</style>
+</head>
+<body>
+<header>
+  <img src="../web/logo_chv.jpg" alt="Logo trường THPT chuyên Hùng Vương">
+  <div><b>Tổ Toán</b><small>Trường THPT chuyên Hùng Vương – Gia Lai</small></div>
+  <nav id="tab" class="an">
+    <button data-tab="viec" class="on">📋 Việc & công văn</button>
+    <button data-tab="gv">👤 Theo giáo viên</button>
+    <button data-tab="giaoan">📝 Giáo án</button>
+  </nav>
+</header>
+
+<div id="cua" class="cua an">
+  <img src="../web/logo_chv.jpg" alt="">
+  <h2 style="margin:10px 0 4px">Trợ lý Tổ Toán</h2>
+  <div style="color:var(--phu);font-size:14px">Nhập mã tổ (cùng mã với web giáo án).</div>
+  <input id="ma" type="password" autocomplete="current-password" placeholder="Mã tổ">
+  <div class="loi" id="loiMa"></div>
+  <button id="vao" type="button">Vào</button>
+</div>
+
+<main id="pViec" class="an">
+  <div class="dem">
+    <div class="d1"><b id="nNay">–</b><span>🔥 Hạn hôm nay</span></div>
+    <div class="d2"><b id="nTuan">–</b><span>📅 Trong 7 ngày tới</span></div>
+    <div class="d3"><b id="nKhong">–</b><span>◦ Không có hạn</span></div>
+    <div class="d4"><b id="nCv">–</b><span>📄 Công văn</span></div>
+  </div>
+  <div class="cot">
+    <section class="hop"><h2>🏛 Nhiệm vụ của trường</h2><div id="vTruong"></div></section>
+    <section class="hop"><h2>📐 Nhiệm vụ của tổ</h2><div id="vTo"></div></section>
+  </div>
+  <section class="hop" id="hopKh" style="margin-bottom:18px"></section>
+  <section class="hop">
+    <h2>📄 Công văn <small style="color:var(--phu);font-weight:400;font-size:13px">Tổ Toán · Toàn trường, mới nhất trước</small></h2>
+    <div class="loc">
+      <button data-loc="" class="on">Tất cả</button><button data-loc="to_toan">📐 Tổ Toán</button><button data-loc="toan_truong">🏛 Toàn trường</button>
+      <input id="tim" type="search" placeholder="Tìm số hiệu, tên văn bản…">
+    </div>
+    <div id="dsCv"></div>
+  </section>
+  <div class="chan"><span id="capNhat"></span> · <button class="nut nho" id="taiLai" type="button">↻ Tải lại</button> <button class="nut nho" id="thoat" type="button">Đổi mã</button></div>
+</main>
+
+<main id="pGv" class="an">
+  <section class="hop">
+    <h2>👤 Ai cần làm gì <small style="color:var(--phu);font-weight:400;font-size:13px" id="gvNguon"></small></h2>
+    <div style="color:var(--phu);font-size:13px;margin-bottom:10px">Tự tách từ kế hoạch tổ: những việc có ghi tên thầy cô. Việc chung của cả tổ xem ở tab 📋.</div>
+    <div class="gv" id="gvChon"></div>
+    <div id="gvDs"></div>
+  </section>
+</main>
+
+<iframe id="khungGa" class="an" title="Trợ lý giáo án"></iframe>
+
+<script>
+(() => {
+  const API = 'https://fqrpl.n8npanel.com/webhook/tlcv-web';
+  const $ = s => document.querySelector(s);
+  const lay = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const dat = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const ngay = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${THU[new Date(+y, m - 1, +d).getDay()]} ${d}/${m}`; };
+  async function bam(s) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+
+  let ma = lay('ga_ma');                                  // dùng chung với web giáo án (cùng trang lantuan.github.io)
+  let D = null, loc = '', tim = '';
+
+  function moCua(loi) { $('#cua').classList.remove('an'); $('#pViec').classList.add('an'); $('#pGv').classList.add('an'); $('#khungGa').classList.add('an'); $('#tab').classList.add('an'); $('#loiMa').textContent = loi || ''; $('#ma').focus(); }
+
+  async function tai() {
+    if (!ma) return moCua();
+    $('#capNhat').textContent = 'Đang tải…';
+    let r;
+    try {
+      const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ viec: 'to_tong_quan', ma_to: await bam(ma.trim()) }) });
+      r = await res.json();
+    } catch (e) { $('#capNhat').textContent = 'Không kết nối được máy chủ, thử lại sau.'; if (!D) moCua('Không kết nối được máy chủ: ' + e.message); return; }
+    if (!r || !r.ok) { dat('ga_ma', ''); ma = ''; return moCua(r && r.loi ? r.loi : 'Lỗi lạ'); }
+    D = r;
+    $('#cua').classList.add('an'); $('#tab').classList.remove('an');
+    ve(); chuyen(location.hash.slice(1) || 'viec');
+  }
+
+  function dsViec(dt) {
+    const h = D.hom_nay, ds = D.nv.filter(n => n.dt === dt);
+    const nay = ds.filter(n => n.han === h), tuan = ds.filter(n => n.han && n.han > h).sort((a, b) => a.han < b.han ? -1 : 1), khong = ds.filter(n => !n.han);
+    const dong = (n, lop) => `<div class="viec"><span class="han ${lop}">${n.han ? (n.han === h ? 'Hôm nay' : ngay(n.han)) : 'Không hạn'}</span><span>${esc(n.viec)}</span></div>`;
+    const nhom = (lop, ten, a) => a.length ? `<div class="nhom ${lop}">${ten} · ${a.length}</div>` + a.map(n => dong(n, lop)).join('') : '';
+    const s = nhom('nay', '🔥 Hôm nay', nay) + nhom('tuan', '📅 Trong 7 ngày tới', tuan) + nhom('khong', '◦ Không có hạn', khong);
+    return { html: s || '<div class="rong">Chưa có nhiệm vụ nào. 🌿</div>', nay: nay.length, tuan: tuan.length, khong: khong.length };
+  }
+
+  function veCv() {
+    const t = tim.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+    const ds = D.cv.filter(x => (!loc || x.dt === loc) && (!t || `${x.so} ${x.ten} ${x.nhom}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').includes(t)));
+    $('#dsCv').innerHTML = ds.length ? ds.map(x => `<div class="cv">
+      <div class="t">${esc(x.ten)}</div>
+      <div class="m">${x.so ? `<span>Số ${esc(x.so)}</span>` : ''}${x.ngay_vb ? `<span>Ngày ${esc(x.ngay_vb)}</span>` : ''}${x.nhan ? `<span>Nhận ${esc(x.nhan.slice(0, 10))}</span>` : ''}<span class="the">${x.dt === 'to_toan' ? '📐 Tổ Toán' : '🏛 Toàn trường'}</span></div>
+      ${x.tom ? `<div class="tom">${esc(x.tom)}</div>` : ''}
+      <div class="h">${x.han && x.han >= D.hom_nay ? `<span class="han tuan">Hạn ${ngay(x.han)}</span>` : ''}${D.cua ? `<a href="#" data-mo="${esc(x.sha)}">📎 Mở văn bản gốc</a>` : '<span style="color:var(--phu);font-size:13px">📎 Văn bản gốc mở được khi máy của cô Lan đang bật</span>'}</div>
+    </div>`).join('') : '<div class="rong">Không có công văn phù hợp.</div>';
+  }
+
+  // ---- kế hoạch tổ → việc theo tên giáo viên (không AI: tìm "Thầy/Cô + Họ Tên" trong từng ý)
+  const RE_TEN = /(Thầy|Cô)\s+(\p{Lu}\p{Ll}*(?:\s+\p{Lu}\p{Ll}*){1,4})/gu;
+  function tachGv(chu, nguon, out) {
+    const dong = String(chu || '').split(/\n|·/).map(x => x.replace(/\*/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const them = (ten, viec) => { viec = viec.trim(); if (!viec) return; const a = out[ten] = out[ten] || []; if (!a.some(x => x.viec === viec)) a.push({ viec, nguon }); };
+    for (let i = 0; i < dong.length; i++) {
+      const d = dong[i];
+      if (/^Thành phần/i.test(d)) { i++; continue; }                       // dòng thành phần tham dự: không phải việc
+      if (/^(THƯ KÝ|TỔ TRƯỞNG|\(Ký)/.test(d)) continue;
+      const ds = [...d.matchAll(RE_TEN)];
+      if (!ds.length) continue;
+      if (!d.replace(RE_TEN, '').replace(/[\s,.;:()]/g, '')) {               // ô bảng chỉ có tên → lấy ô bên cạnh
+        const ke = dong[i + 1] || '', truoc = dong[i - 1] || '';
+        ds.forEach(m => them(m[0], ke + (/\d{1,2}\/\d{1,2}/.test(truoc) ? ` (${truoc})` : '')));
+      } else if (ds.length >= 3) {                                          // một ý liệt kê nhiều thầy cô → tách từng người
+        const dau = d.slice(0, ds[0].index).replace(/[\s:,(]+$/, '');
+        ds.forEach((m, j) => them(m[0], (dau ? dau + ': ' : '') + d.slice(m.index, j + 1 < ds.length ? ds[j + 1].index : d.length).replace(/[\s,;.]+$/, '')));
+      } else {
+        const hai = d.indexOf(':');                                          // "Tổ trưởng (Thầy A): … dự giờ Thầy B" → việc của thầy A
+        (hai > ds[0].index && hai < 120 && ds.slice(1).every(m => m.index > hai) ? [ds[0]] : ds).forEach(m => them(m[0], d));
+      }
+    }
+    return out;
+  }
+  const tenKh = k => k.loai === 'bb_tuan' ? `Tuần ${k.so}` : `Tháng ${k.so}`;
+  const danhDau = s => esc(s).replace(new RegExp(RE_TEN.source, 'gu'), '<span class="ten">$&</span>');
+  let GV = {}, chonGv = lay('to_gv');
+  function veKh() {
+    const kh = D.kh || [];
+    $('#hopKh').innerHTML = kh.length ? '<h2>📘 Kế hoạch Tổ Toán</h2>' + kh.map((k, i) => `<details class="kh"${i ? '' : ' open'}><summary>${esc(tenKh(k))} — ${esc(k.ten)}</summary><div class="chu">${danhDau(String(k.chu).replace(/\*/g, "")).replace(/\n{2,}/g, "\n")}</div></details>`).join('<div style="height:8px"></div>')
+      : '<h2>📘 Kế hoạch Tổ Toán</h2><div class="rong">Chưa có kế hoạch tổ.</div>';
+    GV = {};
+    kh.forEach(k => tachGv(k.chu, tenKh(k), GV));
+    const ten = Object.keys(GV).sort((a, b) => a.split(' ').pop().localeCompare(b.split(' ').pop(), 'vi'));
+    if (chonGv && !GV[chonGv]) chonGv = '';
+    $('#gvNguon').textContent = kh.length ? '· theo ' + kh.map(tenKh).join(' + ') : '';
+    $('#gvChon').innerHTML = `<button data-gv="" class="${chonGv ? '' : 'on'}">Tất cả</button>` + ten.map(t => `<button data-gv="${esc(t)}" class="${t === chonGv ? 'on' : ''}">${esc(t)} <small>${GV[t].length}</small></button>`).join('');
+    const hien = chonGv ? [chonGv] : ten;
+    $('#gvDs').innerHTML = hien.length ? hien.map(t => `<div class="gvthe"><h3>${esc(t)}</h3>${GV[t].map(v => `<div class="gvviec"><span class="the">${esc(v.nguon)}</span>${danhDau(v.viec)}</div>`).join('')}</div>`).join('')
+      : '<div class="rong">Kế hoạch chưa ghi tên thầy cô nào.</div>';
+    document.querySelectorAll('#gvChon button').forEach(b => b.onclick = () => { chonGv = b.dataset.gv; dat('to_gv', chonGv); veKh(); });
+  }
+
+  async function moTep(sha, a) {
+    const cu = a.textContent; a.textContent = '⏳ Đang lấy từ máy cô Lan…';
+    const w = window.open('', '_blank');                                  // mở trước (trình duyệt điện thoại chặn cửa sổ mở sau khi chờ)
+    try {
+      const r = await fetch(`${D.cua}/to/${sha}`, { headers: { 'X-Ma-To': await bam(ma.trim()) } });
+      if (!r.ok) throw new Error(await r.text() || ('lỗi ' + r.status));
+      const ten = decodeURIComponent(r.headers.get('X-Ten') || 'van_ban');
+      const url = URL.createObjectURL(await r.blob());
+      if (w && /\.pdf$|\.(jpe?g|png)$/i.test(ten)) { w.location = url; }
+      else { if (w) w.close(); const l = document.createElement('a'); l.href = url; l.download = ten; document.body.appendChild(l); l.click(); l.remove(); }
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+      a.textContent = cu;
+    } catch (e) {
+      if (w) w.close();
+      a.textContent = '⚠️ ' + (e.message === 'Failed to fetch' ? 'Máy cô Lan đang tắt hoặc mạng chậm, thử lại sau' : e.message);
+      setTimeout(() => { a.textContent = cu; }, 6000);
+    }
+  }
+  document.addEventListener('click', e => { const a = e.target.closest('[data-mo]'); if (a) { e.preventDefault(); moTep(a.dataset.mo, a); } });
+
+  function ve() {
+    const a = dsViec('toan_truong'), b = dsViec('to_toan');
+    $('#vTruong').innerHTML = a.html; $('#vTo').innerHTML = b.html;
+    $('#nNay').textContent = a.nay + b.nay; $('#nTuan').textContent = a.tuan + b.tuan; $('#nKhong').textContent = a.khong + b.khong; $('#nCv').textContent = D.cv.length;
+    veCv(); veKh();
+    $('#capNhat').textContent = `Cập nhật ${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}${D.tuan ? ' · tuần ' + D.tuan : ''}`;
+  }
+
+  function chuyen(t) {
+    if (t !== 'giaoan' && t !== 'gv') t = 'viec';
+    document.querySelectorAll('#tab button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    $('#pViec').classList.toggle('an', t !== 'viec');
+    $('#pGv').classList.toggle('an', t !== 'gv');
+    const k = $('#khungGa');
+    if (t === 'giaoan' && !k.src) k.src = '../web/giaoan_web.html';
+    k.classList.toggle('an', t !== 'giaoan');
+    if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
+  }
+
+  document.querySelectorAll('#tab button').forEach(b => b.onclick = () => chuyen(b.dataset.tab));
+  window.addEventListener('hashchange', () => D && chuyen(location.hash.slice(1)));
+  document.querySelectorAll('.loc button').forEach(b => b.onclick = () => { loc = b.dataset.loc; document.querySelectorAll('.loc button').forEach(x => x.classList.toggle('on', x === b)); veCv(); });
+  $('#tim').oninput = e => { tim = e.target.value; veCv(); };
+  $('#vao').onclick = () => { const m = $('#ma').value.trim(); if (!m) return; ma = m; dat('ga_ma', m); $('#ma').value = ''; tai(); };
+  $('#ma').onkeydown = e => { if (e.key === 'Enter') $('#vao').click(); };
+  $('#taiLai').onclick = tai;
+  $('#thoat').onclick = () => { dat('ga_ma', ''); ma = ''; D = null; $('#khungGa').removeAttribute('src'); moCua(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && D) tai(); });
+  tai();
+})();
+</script>
+</body>
+</html>
