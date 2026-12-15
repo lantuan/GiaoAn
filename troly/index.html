@@ -1063,14 +1063,14 @@ $('#fUp').addEventListener('submit', async e => {
       let j;
       if (soPhan === 1) j = await goi({ ...chung, phan: 1, b64: await docB64(f) });
       else {
-        const ds = [];
+        const phanDs = [];
         for (let p = 0; p < soPhan; p++) {
           rp.innerHTML = `<span class="spin"></span> Tệp ${i + 1}/${ds.length}: ${esc(f.name)} — phần ${p + 1}/${soPhan}…`;
           const r = await goi({ ...chung, phan: p + 1, b64: await docB64(f.slice(p * PHAN, (p + 1) * PHAN)) });
           if (!r.ok || !r.file_id) throw new Error(r.loi || `phần ${p + 1} không gửi được`);
-          ds.push({ file_id: r.file_id, message_id: r.message_id });
+          phanDs.push({ file_id: r.file_id, message_id: r.message_id });
         }
-        j = await goi({ viec: 'xep_tep', ten: f.name, dt: chung.dt, ghi_chu: chung.ghi_chu, phan: ds });
+        j = await goi({ viec: 'xep_tep', ten: f.name, dt: chung.dt, ghi_chu: chung.ghi_chu, phan: phanDs });
       }
       ketQua.push(j.ok ? tgHtml(j.text) : `⚠️ ${esc(f.name)}: ${esc(j.loi || 'không gửi được')}`);
       if (j.ok) { let cho = []; try { cho = JSON.parse(lay('tlcv_cho') || '[]'); } catch (e) {} cho.push({ ten: f.name, luc: Date.now() }); dat('tlcv_cho', JSON.stringify(cho.slice(-20))); veVuaGui(); }
