@@ -506,6 +506,7 @@ function hanTag(han) {
 }
 const mangTag = dt => { const m = MANG[dt] || MANG.chua_ro; return `<span class="tag m-${MANG[dt] ? dt : 'chua_ro'}">${m.ic} ${m.ten}</span>`; };
 function toast(s, ms) { const t = $('#toast'); t.innerHTML = s; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms || 3200); }
+async function bamTep(f) { try { const h = await crypto.subtle.digest('SHA-256', await f.arrayBuffer()); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } }
 async function bam(s) { const b = new TextEncoder().encode(s); const h = await crypto.subtle.digest('SHA-256', b); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 
 async function goi(body, maRieng) {
@@ -738,12 +739,13 @@ function veVuaGui() {
   const kho = D.kho || [];
   let cho = []; try { cho = JSON.parse(lay('tlcv_cho') || '[]'); } catch (e) {}
   const goc = s => String(s || '').replace(/\.[a-z0-9]+$/i, '').trim().toLowerCase();
-  const daVe = x => kho.some(k => (goc(k.ten) === goc(x.ten) || goc(x.ten).startsWith(goc(k.ten))) && ((k.gui || k.nhan || '') >= new Date(x.luc + 7 * 3600000 - 120000).toISOString().slice(0, 16)));
+  const daVe = x => (x.sh && kho.some(k => k.sha === x.sh)) || kho.some(k => (goc(k.ten) === goc(x.ten) || goc(x.ten).startsWith(goc(k.ten))) && ((k.gui || k.nhan || '') >= new Date(x.luc + 7 * 3600000 - 120000).toISOString().slice(0, 16)));
   cho = cho.filter(x => x.luc > Date.now() - 86400000 && !daVe(x));
   dat('tlcv_cho', JSON.stringify(cho));
   $('#vgList').innerHTML = cho.map(x => { const lau = Date.now() - x.luc > 10 * 60000;
     return `<div class="item"><div class="bar" style="background:${lau ? 'var(--bad)' : 'var(--gold)'}"></div><div class="main"><div class="ttl">${esc(x.ten)}</div>
-      <div class="meta">${lau ? '<span style="color:var(--bad)">⚠️ Sau 10 phút vẫn chưa về kho — máy Mac có bật không? Nếu Mac đang bật, cô gửi lại tệp này.</span>' : '<span class="spin"></span> <span>đang chờ máy Mac đọc và xếp vào kho…</span>'}</div></div></div>`; }).join('');
+      <div class="meta">${lau ? '<span style="color:var(--bad)">⚠️ Sau 10 phút vẫn chưa về kho — máy Mac có bật không? Nếu Mac đang bật, cô gửi lại tệp này.</span>' : '<span class="spin"></span> <span>đang chờ máy Mac đọc và xếp vào kho…</span>'}</div></div>
+      <button class="btn ghost sm" data-bocho="${x.luc}" title="Bỏ thông báo này" aria-label="Bỏ thông báo này">✕</button></div>`; }).join('');
   if (cho.length) $('#upBox').open = true;
 }
 function veKho(P) {
@@ -852,6 +854,13 @@ function veKh() {
   const bs = (D.viec || []).slice(0, 6);
   $('#khHs').innerHTML = bs.length ? bs.map(dongHs).join('') : '<div class="empty">Chưa có hồ sơ.</div>';
 }
+function anLoi() { try { return JSON.parse(lay('tlcv_an_loi') || '[]'); } catch (e) { return []; } }
+document.addEventListener('click', e => {             // ✕ bỏ thông báo "chưa về kho" / ẩn báo lỗi đã biết (chạy trước các nút khác)
+  const b = e.target.closest('[data-bocho],[data-anloi]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (b.dataset.bocho) { let cho = []; try { cho = JSON.parse(lay('tlcv_cho') || '[]'); } catch (x) {} dat('tlcv_cho', JSON.stringify(cho.filter(x => String(x.luc) !== b.dataset.bocho))); veVuaGui(); }
+  else { dat('tlcv_an_loi', JSON.stringify([...anLoi(), b.dataset.anloi].slice(-100))); const d = b.closest('.meta'); if (d) d.remove(); }
+}, true);
 function dongHs(v) {
   const xong = v.trang_thai === 'xong';
   return `<div class="item" ${v.co_ban_soan ? `data-hs="${esc(v.id)}" style="cursor:pointer"` : ''}><div class="bar" style="background:${xong ? 'var(--jade)' : v.trang_thai === 'da_huy' ? 'var(--slate)' : 'var(--gold)'}"></div><div class="main">
@@ -860,7 +869,7 @@ function dongHs(v) {
     <div class="meta"><span class="tag" style="color:${xong ? 'var(--jade)' : 'var(--gold)'}">${esc(TT[v.trang_thai] || v.trang_thai)}</span>
       <span>${v.tao_luc ? new Date(v.tao_luc).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</span>
       ${v.co_ban_soan ? '<span style="color:var(--gold)">📖 Đọc bản soạn</span>' : (xong ? '<span>📁 file đã lưu OneDrive</span>' : '')}</div>
-    ${v.loi && v.trang_thai !== 'xong' ? `<div class="meta" style="color:var(--bad)">⚠️ ${esc(v.loi)}</div>` : ''}
+    ${v.loi && v.trang_thai !== 'xong' && !anLoi().includes(v.id + '|' + v.loi) ? `<div class="meta" style="color:var(--bad)">⚠️ ${esc(v.loi)} <button class="btn ghost sm" data-anloi="${esc(v.id + '|' + v.loi)}" title="Đã biết – ẩn báo lỗi" aria-label="Ẩn báo lỗi">✕</button></div>` : ''}
     ${v.trang_thai === 'cho_chon' ? `<div class="acts"><button class="btn gold sm" data-nut="gm:${esc(v.id)}">🆓 Gemini miễn phí</button><button class="btn sm" data-nut="mac:${esc(v.id)}">💻 Claude trên Mac</button><button class="btn ghost sm" data-nut="huy:${esc(v.id)}">✕ Hủy</button></div>` : ''}
   </div></div>`;
 }
@@ -1093,7 +1102,7 @@ $('#fUp').addEventListener('submit', async e => {
         if (!j.ok) break;
       }
       ketQua.push(j.ok ? tgHtml(j.text) : `⚠️ ${esc(f.name)}: ${esc(j.loi || 'không gửi được')}`);
-      if (j.ok) { let cho = []; try { cho = JSON.parse(lay('tlcv_cho') || '[]'); } catch (e) {} cho.push({ ten: f.name, luc: Date.now() }); dat('tlcv_cho', JSON.stringify(cho.slice(-20))); veVuaGui(); }
+      if (j.ok) { let cho = []; try { cho = JSON.parse(lay('tlcv_cho') || '[]'); } catch (e) {} cho.push({ ten: f.name, luc: Date.now(), sh: f.size <= 45 * 1024 * 1024 ? (await bamTep(f)).slice(0, 8) : '' }); dat('tlcv_cho', JSON.stringify(cho.slice(-20))); veVuaGui(); }
     } catch (err) { if (err.ma) return tai(); ketQua.push(`⚠️ ${esc(f.name)}: ${esc(err.message)}`); }
   }
   rp.innerHTML = ketQua.join('<br>') + '<br><b>Vài phút sau văn bản hiện trong Kho công văn (lọc “Chưa xem”).</b>';
