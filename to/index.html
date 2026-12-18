@@ -162,6 +162,20 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
 .dot:first-child{border-top:0}
 .dot .t{font-weight:600}
 @media print{header,nav,.loc,.gv,#dtTt,#dtKhoa,.chan,.nutIn{display:none!important} body{background:#fff} .hop{border:0}}
+/* phiếu phân công dạy thay: theo mẫu của tổ — xem trên màn hình (chụp gửi Zalo) hoặc in / lưu PDF làm minh chứng */
+#phieuNen{position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.82);overflow:auto;padding:14px}
+.phieuNut{max-width:820px;margin:0 auto 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;color:#fff;font-size:14px}
+.phieuNut span{margin-right:auto}
+.phieu{max-width:820px;margin:0 auto 16px;background:#fff;color:#111;border-radius:12px;padding:26px 28px 30px;font-family:"Times New Roman",Times,serif;font-size:17px;line-height:1.35}
+.phieu h3{text-align:center;margin:0;font-size:22px} .phieu .nh{text-align:center;font-weight:700;margin:2px 0 14px;font-size:18px}
+.phieu .tt{margin:3px 0} .phieu .bu{font-weight:700;margin:12px 0 4px}
+.phieu table{width:100%;border-collapse:collapse} .phieu th,.phieu td{border:1px solid #444;padding:6px 8px;text-align:center}
+.phieu th{background:#eef2f7;font-size:15.5px} .phieu td.phGv{font-weight:700;font-size:18px} .phieu .chuaPc{color:#b91c1c;font-style:italic}
+.phieu .ky{display:flex;justify-content:flex-end;margin-top:16px} .phieu .ky div{text-align:center;min-width:240px}
+.phieu .ky i{display:block;font-size:15.5px} .phieu .ky b{display:block} .phieu .ky .phTen{margin-top:58px}
+@media (max-width:600px){.phieu{padding:16px 12px 20px;font-size:15.5px} .phieu h3{font-size:18px} .phieu th,.phieu td{padding:5px 4px} .phieu td.phGv{font-size:16px} .phieu th{font-size:13.5px}}
+@media print{body.inPhieu>*:not(#phieuNen){display:none!important} body.inPhieu #phieuNen{position:static;background:none;padding:0;overflow:visible}
+  body.inPhieu .phieuNut{display:none!important} body.inPhieu .phieu{max-width:none;border-radius:0;padding:0;margin:0;break-after:page} body.inPhieu .phieu:last-child{break-after:auto}}
 @media (max-width:600px){header{padding:8px}header>div,header>img{display:none}nav{margin-left:0;width:100%;gap:4px}nav button{flex:1;white-space:nowrap;font-size:12.5px;padding:7px 4px}}
 @media (max-width:760px){.cot{grid-template-columns:1fr}.dem{grid-template-columns:repeat(2,1fr)}header small{display:none}nav button{padding:6px 9px}}
 </style>
@@ -207,6 +221,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     </ul>
     <h4>🔁 Dạy thay</h4>
     <ul>
+      <li><b>📄 Phiếu phân công</b>: mỗi đợt dạy thay có phiếu theo mẫu của tổ (tuần, người vắng, lý do, Thứ/Tiết/Lớp/Người dạy thay, tổ trưởng). Bấm <b>📄 Phiếu</b> (ở mục Lịch dạy thay, hoặc trong danh sách đợt của tổ trưởng): chụp màn hình phần giấy trắng gửi Zalo, hoặc bấm <b>🖨 In / Lưu PDF</b> → chọn "Lưu dưới dạng PDF" để lưu minh chứng.</li>
       <li><b>📊 Dạy thay năm học</b>: mỗi thầy cô <b>đã dạy thay</b> bao nhiêu tiết từ đầu năm học đến hôm nay (đã gồm số liệu thống kê của tổ trưởng trước khi dùng trang). </li>
       <li><b>📅 Lịch dạy thay</b>: ngày, buổi, tiết, lớp, ai vắng, ai dạy thay. Dòng màu xanh là tiết thầy cô đang chọn phải dạy thay; <span class="chua">Chưa phân công</span> là tiết tổ trưởng chưa chọn người.</li>
       <li><b>🗓 Thời khoá biểu tổ Toán</b>: chọn tên để xem lịch dạy cả tuần.</li>
@@ -284,6 +299,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   </section>
   <section class="hop" style="margin-bottom:14px">
     <h2>📅 Lịch dạy thay</h2>
+    <div class="loc" id="dtPhieuDs" style="font-size:14px"></div>
     <div class="loc" id="dtChonGv" style="font-size:14px"></div>
     <div class="loc"><label style="font-size:14px"><input type="checkbox" id="dtCuChk"> Hiện cả các ngày đã qua</label></div>
     <div class="cuon" id="dtLich"></div>
@@ -669,6 +685,9 @@ async function veWord(blob, hop) {
       if (dtGv && !t.gv.some(g => g.ma === dtGv)) dtGv = '';
       $('#dtChonGv').innerHTML = dtGv ? `<span>Đang xem lịch của <b>${esc(tenGv(dtGv))}</b></span><button class="nut nho" type="button" data-dtgv="">✕ Xem cả tổ</button>`
         : '<span style="color:var(--phu)">Đang xem cả tổ · bấm tên ở bảng trên để xem lịch của một thầy cô</span>';
+      const dotPh = {}; (D.dt || []).forEach(x => { const o = dotPh[x.dot] = dotPh[x.dot] || { dot: x.dot, vang: x.vang, tu: x.ngay, den: x.ngay }; if (x.ngay < o.tu) o.tu = x.ngay; if (x.ngay > o.den) o.den = x.ngay; });
+      const dsPh = Object.values(dotPh).filter(o => o.den >= dauTuan(h) && (!dtGv || (D.dt || []).some(x => x.dot === o.dot && (x.vang === dtGv || x.thay === dtGv)))).sort((a, b) => a.tu < b.tu ? -1 : 1);
+      $('#dtPhieuDs').innerHTML = dsPh.length ? '<span>📄 Phiếu phân công:</span>' + dsPh.map(o => `<button class="nut nho" type="button" data-phieu="${esc(o.dot)}">${esc(tenGv(o.vang))} · ${ngayNgan(o.tu)}${o.den !== o.tu ? '–' + ngayNgan(o.den) : ''}</button>`).join('') : '';
       const loc = (D.dt || []).filter(x => !dtGv || x.vang === dtGv || x.thay === dtGv);
       const toi = loc.filter(x => x.ngay >= h), cu = loc.filter(x => x.ngay < h).sort((a, b) => a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : 0);   // ngày gần nhất trước, trong ngày giữ thứ tự tiết
       const dong = ds => { let n = ''; return ds.map(x => { const dau = x.ngay !== n ? `<tr class="ngay"><td colspan="6">${ngayDu(x.ngay)}${x.ngay === h ? ' · hôm nay' : ''}</td></tr>` : ''; n = x.ngay;
@@ -788,7 +807,7 @@ async function veWord(blob, hop) {
           ${F.sua ? '<button class="nut" type="button" id="fHuy">Huỷ sửa</button>' : ''}<span class="loi" id="fLoi"></span></div>`}</div>` : '<div class="rong">Chưa có thời khoá biểu: bấm 📤 Cập nhật TKB bên dưới trước.</div>'}
       </section><section class="hop tt"><h2>📋 Các đợt dạy thay đã nhập <small>${dsDot.length} đợt · năm học này</small></h2>
       <div>${dsDot.length ? dsDot.map(d => `<div class="dot"><span class="t">${esc(tenGv(d.vang))}</span><span>${d.tu === d.den ? ngayDu(d.tu) : ngayDu(d.tu) + ' → ' + ngayDu(d.den)}</span><span class="the">${d.n} tiết</span>${d.chua ? `<span class="chua">${d.chua} chưa phân công</span>` : ''}<span style="color:var(--phu);font-size:13px">${esc(d.ly || '')}</span>
-        <span style="margin-left:auto"><button class="nut nho" type="button" data-fsua="${esc(d.dot)}">✏️ Sửa</button> <button class="nut nho xoa" type="button" data-fxoa="${esc(d.dot)}">🗑 Xoá</button></span></div>`).join('') : '<div class="rong">Chưa có đợt nào.</div>'}</div>
+        <span style="margin-left:auto"><button class="nut nho chinh" type="button" data-phieu="${esc(d.dot)}">📄 Phiếu</button> <button class="nut nho" type="button" data-fsua="${esc(d.dot)}">✏️ Sửa</button> <button class="nut nho xoa" type="button" data-fxoa="${esc(d.dot)}">🗑 Xoá</button></span></div>`).join('') : '<div class="rong">Chưa có đợt nào.</div>'}</div>
       </section><section class="hop tt"><h2>📊 Số liệu trước khi dùng trang <small>số tiết đã dạy thay theo thống kê giấy của tổ trưởng</small></h2>
       ${t.gv.length ? `<div class="form"><label>Tính đến hết ngày<input type="date" id="gDen" value="${(D.dt_goc && D.dt_goc.den) || ''}"></label>
         <label style="flex:1;min-width:220px">Nguồn<input id="gTen" value="${esc((D.dt_goc && D.dt_goc.ten) || '')}" placeholder="vd: Thống kê dạy thay đến hết tuần 13" maxlength="120"></label></div>
@@ -926,6 +945,54 @@ async function veWord(blob, hop) {
     if (!r.ok) { loi.textContent = '⚠️ ' + (r.loi || 'Lỗi lạ'); return; }
     D.tkb = r.tkb; D.dt = r.dt; F = null; veDt();
   }
+  // ---- phiếu phân công dạy thay (mẫu của tổ): mỗi tuần của một đợt một phiếu
+  const ngayDD = s => s.split('-').reverse().join('/');
+  function tuanHoc(s) {                                                    // tuần 1 = tuần bắt đầu từ thứ Hai đầu tiên sau khai giảng 5/9 (năm 2026–2027: 07/09 → tuần 13 = 30/11–05/12)
+    let d = dauNam(s).slice(0, 4) + '-09-05';
+    while (ngayD(d).getDay() !== 1) d = congNgay(d, 1);
+    return Math.round((ngayD(dauTuan(s)) - ngayD(d)) / 6048e5) + 1;
+  }
+  function phieuHtml(ds) {
+    const t = TKB(), tt = t.nguon === 'mail' && t.gv[0] ? t.gv[0].ten : '', [y] = dauNam(ds[0].ngay).split('-');
+    const tuan = {}; ds.forEach(x => (tuan[dauTuan(x.ngay)] = tuan[dauTuan(x.ngay)] || []).push(x));
+    const nay = D.hom_nay.split('-');
+    return Object.keys(tuan).sort().map(d0 => {
+      const a = tuan[d0].slice().sort((p, q) => p.ngay < q.ngay ? -1 : p.ngay > q.ngay ? 1 : p.buoi !== q.buoi ? (p.buoi === 'S' ? -1 : 1) : p.tiet - q.tiet);
+      const ly = [...new Set(a.map(x => x.ly_do).filter(Boolean))].join('; ');
+      const bang = b => {
+        const r = a.filter(x => x.buoi === b); if (!r.length) return '';
+        const nhom = [];                                                   // gộp tiết liền nhau cùng lớp, cùng người dạy thay: "2,3"
+        r.forEach(x => { const c = nhom[nhom.length - 1]; if (c && c.ngay === x.ngay && c.lop === x.lop && c.thay === x.thay && x.tiet === c.cuoi + 1) { c.tiet.push(x.tiet); c.cuoi = x.tiet; } else nhom.push({ ngay: x.ngay, lop: x.lop, mon: x.mon, thay: x.thay, tiet: [x.tiet], cuoi: x.tiet }); });
+        const soNgay = {}; nhom.forEach(g => soNgay[g.ngay] = (soNgay[g.ngay] || 0) + 1);
+        let truoc = '';
+        return `<div class="bu">Buổi ${BUOI[b]}</div><table><thead><tr><th style="width:15%">Thứ, Ngày</th><th style="width:10%">Tiết</th><th style="width:16%">Lớp</th><th style="width:17%">Bài dạy</th><th>Giáo viên dạy thay</th></tr></thead><tbody>` +
+          nhom.map(g => { const o = g.ngay !== truoc ? `<td rowspan="${soNgay[g.ngay]}"><b>Thứ ${thuCua(g.ngay)}</b><br>${ngayNgan(g.ngay)}</td>` : ''; truoc = g.ngay;
+            return `<tr>${o.replace("<b>Thứ", "<b style=\"white-space:nowrap\">Thứ")}<td>${g.tiet.join(',')}</td><td>${esc(tenTiet(g))}</td><td>KHDH</td><td class="phGv">${g.thay ? esc(tenGv(g.thay)) : '<span class="chuaPc">Chưa phân công</span>'}</td></tr>`; }).join('') + '</tbody></table>';
+      };
+      return `<div class="phieu"><h3>PHÂN CÔNG DẠY THAY TỔ TOÁN</h3><div class="nh">Năm học ${y}-${+y + 1}</div>
+        <div class="tt"><b>TUẦN: ${tuanHoc(d0)}</b> (${ngayDD(d0)} – ${ngayDD(congNgay(d0, 5))})</div>
+        <div class="tt">Dạy thay giáo viên: <b>${esc(tenGv(a[0].vang))}</b>${ly ? ' (' + esc(ly) + ')' : ''}</div>
+        ${bang('S')}${bang('C')}
+        <div class="ky"><div><i>Ngày ${nay[2]} tháng ${nay[1]} năm ${nay[0]}</i><b>Tổ trưởng</b><b class="phTen">${esc(tt)}</b></div></div></div>`;
+    }).join('');
+  }
+  let tieuDeCu = '';
+  function dongPhieu() { const n = $('#phieuNen'); if (n) n.remove(); document.body.classList.remove('inPhieu'); document.body.style.overflow = ''; if (tieuDeCu) document.title = tieuDeCu; }
+  function moPhieu(dot) {
+    const a = (D.dt || []).filter(x => x.dot === dot); if (!a.length) return;
+    dongPhieu();
+    const n = document.createElement('div'); n.id = 'phieuNen';
+    n.innerHTML = `<div class="phieuNut"><span>📱 Chụp màn hình phần giấy trắng để gửi Zalo · 🖨 In / Lưu PDF để lưu minh chứng</span><button class="nut chinh" type="button" id="phIn">🖨 In / Lưu PDF</button><button class="nut" type="button" id="phDong">✕ Đóng</button></div>` + phieuHtml(a);
+    document.body.appendChild(n); document.body.classList.add('inPhieu'); document.body.style.overflow = 'hidden';
+    tieuDeCu = document.title;
+    const d = a.map(x => x.ngay).sort();
+    $('#phDong').onclick = dongPhieu; n.onclick = e => { if (e.target === n) dongPhieu(); };
+    $('#phIn').onclick = () => { document.title = `PhanCong_DayThay_Tuan${tuanHoc(d[0])}_${bo(tenGv(a[0].vang)).replace(/\s+/g, '')}`; print(); document.title = tieuDeCu; };
+  }
+  const bo = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#phieuNen')) dongPhieu(); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-phieu]'); if (b) { e.preventDefault(); moPhieu(b.dataset.phieu); } });
+
   // ---- tải bảng thống kê + lịch dạy thay ra Excel
   async function taiXls() {
     const b = $('#dtXls'); b.disabled = true;
