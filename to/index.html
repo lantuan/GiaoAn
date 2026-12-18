@@ -194,7 +194,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
       <li><b>📅 Lịch dạy thay</b>: ngày, buổi, tiết, lớp, ai vắng, ai dạy thay. Dòng màu xanh là tiết thầy cô đang chọn phải dạy thay; <span class="chua">Chưa phân công</span> là tiết tổ trưởng chưa chọn người.</li>
       <li><b>🗓 Thời khoá biểu tổ Toán</b>: chọn tên để xem lịch dạy cả tuần.</li>
       <li><b>Tổ trưởng</b> bấm <b>🔐 Tổ trưởng</b> ở cuối tab, nhập mã tổ trưởng, rồi: chọn người cần dạy thay, từ ngày – đến ngày, buổi → bấm <b>Lấy các tiết</b>. Trang tự liệt kê các tiết của người đó theo TKB và ở mỗi tiết chỉ hiện những thầy cô <b>đang trống tiết đó</b> (xếp người dạy thay ít buổi nhất lên đầu, ghi rõ ai đang có tiết buổi đó, ai dạy lớp đó). Chọn người cho từng tiết hoặc bấm <b>✨ Gợi ý tự động</b>, rồi <b>💾 Lưu</b>. Đợt đã lưu sửa/xoá được.</li>
-      <li>Trường đổi thời khoá biểu: tổ trưởng bấm <b>📤 Cập nhật TKB</b> và chọn tệp Excel của trường (có trang TKB_GV_SC). Trang chỉ giữ lịch của tổ Toán.</li>
+      <li>Trường đổi thời khoá biểu: trợ lý của cô Lan <b>tự đọc thư TKB mới</b> của trường và cập nhật (chỉ lịch của tổ Toán; họ tên lấy theo bảng phân công chuyên môn). Khi cần, tổ trưởng vẫn có thể bấm <b>📤 Cập nhật TKB</b> và chọn tệp Excel của trường (có trang TKB_GV_SC).</li>
     </ul>
     <h4>💡 Lưu ý</h4>
     <ul>
@@ -651,7 +651,8 @@ async function veWord(blob, hop) {
       sel.value = t.gv.some(g => g.ma === cuGv) ? cuGv : t.gv[0].ma;
       veTkb();
     }
-    $('#dtTkbTen').textContent = t.gv.length ? `· ${t.ten || 'TKB'}${t.tu ? ' · áp dụng từ ' + t.tu.split('-').reverse().join('/') : ''}` : '';
+    const nguon = t.nguon === 'mail' ? ' · tự cập nhật từ thư của trường' : t.nguon === 'tay' ? ' · tổ trưởng tải lên' : '';
+    $('#dtTkbTen').textContent = t.gv.length ? `· ${t.ten || 'TKB'}${t.tu ? ' · áp dụng từ ' + t.tu.split('-').reverse().join('/') : ''}${nguon}` : '';
     veTt();
   }
   function veTkb() {
@@ -757,7 +758,7 @@ async function veWord(blob, hop) {
       <div>${dsDot.length ? dsDot.map(d => `<div class="dot"><span class="t">${esc(tenGv(d.vang))}</span><span>${d.tu === d.den ? ngayDu(d.tu) : ngayDu(d.tu) + ' → ' + ngayDu(d.den)}</span><span class="the">${d.n} tiết</span>${d.chua ? `<span class="chua">${d.chua} chưa phân công</span>` : ''}<span style="color:var(--phu);font-size:13px">${esc(d.ly || '')}</span>
         <span style="margin-left:auto"><button class="nut nho" type="button" data-fsua="${esc(d.dot)}">✏️ Sửa</button> <button class="nut nho xoa" type="button" data-fxoa="${esc(d.dot)}">🗑 Xoá</button></span></div>`).join('') : '<div class="rong">Chưa có đợt nào.</div>'}</div>
       <div class="nhom" style="margin-top:18px">Thời khoá biểu</div>
-      <div class="loc"><span style="font-size:14px">${t.gv.length ? `Đang dùng: <b>${esc(t.ten || 'TKB')}</b>${t.tu ? ' (áp dụng từ ' + t.tu.split('-').reverse().join('/') + ')' : ''} · ${t.gv.length} thầy cô · ${t.lich.length} tiết/tuần` : 'Chưa có TKB.'}</span>
+      <div class="loc"><span style="font-size:14px">${t.gv.length ? `Đang dùng: <b>${esc(t.ten || 'TKB')}</b>${t.tu ? ' (áp dụng từ ' + t.tu.split('-').reverse().join('/') + ')' : ''} · ${t.gv.length} thầy cô · ${t.lich.length} tiết/tuần${t.nguon === 'mail' ? ' · <i>tự cập nhật khi trường gửi TKB mới</i>' : ''}` : 'Chưa có TKB — trợ lý sẽ tự lấy khi trường gửi thư TKB.'}</span>
         <label class="nut nho" style="cursor:pointer">📤 Cập nhật TKB (tệp Excel của trường)<input type="file" id="fTkb" accept=".xlsx,.xls" style="display:none"></label><span class="loi" id="fTkbLoi"></span></div>`;
     const doc = () => { F.vang = $('#fVang').value; F.tu = $('#fTu').value; F.den = $('#fDen').value; F.buoi = $('#fBuoi').value; F.ly_do = $('#fLy').value; };
     if (t.gv.length) {
