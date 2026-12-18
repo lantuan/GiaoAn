@@ -190,7 +190,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     </ul>
     <h4>🔁 Dạy thay</h4>
     <ul>
-      <li><b>📊 Dạy thay năm học</b>: mỗi thầy cô đã dạy thay bao nhiêu <b>buổi</b> (và bao nhiêu tiết) từ đầu năm học đến hôm nay, bao nhiêu buổi sắp dạy thay, và bao nhiêu buổi được người khác dạy thay. Bấm tên để xem lịch của người đó; nút <b>⬇️ Tải Excel</b> lưu bảng về máy.</li>
+      <li><b>📊 Dạy thay năm học</b>: mỗi thầy cô đã dạy thay bao nhiêu tiết từ đầu năm học đến hôm nay (gồm số liệu thống kê giấy của tổ trưởng trước khi dùng trang, cộng các đợt nhập sau đó, có cả số <b>buổi</b>), bao nhiêu buổi sắp dạy thay, và bao nhiêu buổi được người khác dạy thay. Bấm tên để xem lịch của người đó; nút <b>⬇️ Tải Excel</b> lưu bảng về máy.</li>
       <li><b>📅 Lịch dạy thay</b>: ngày, buổi, tiết, lớp, ai vắng, ai dạy thay. Dòng màu xanh là tiết thầy cô đang chọn phải dạy thay; <span class="chua">Chưa phân công</span> là tiết tổ trưởng chưa chọn người.</li>
       <li><b>🗓 Thời khoá biểu tổ Toán</b>: chọn tên để xem lịch dạy cả tuần.</li>
       <li><b>Tổ trưởng</b> bấm <b>🔐 Tổ trưởng</b> ở cuối tab, nhập mã tổ trưởng, rồi: chọn người cần dạy thay, từ ngày – đến ngày, buổi → bấm <b>Lấy các tiết</b>. Trang tự liệt kê các tiết của người đó theo TKB và ở mỗi tiết chỉ hiện những thầy cô <b>đang trống tiết đó</b> (xếp người dạy thay ít buổi nhất lên đầu, ghi rõ ai đang có tiết buổi đó, ai dạy lớp đó). Chọn người cho từng tiết hoặc bấm <b>✨ Gợi ý tự động</b>, rồi <b>💾 Lưu</b>. Đợt đã lưu sửa/xoá được.</li>
@@ -593,12 +593,25 @@ async function veWord(blob, hop) {
     ds.forEach(x => { if (x.thay) (m[x.thay] = m[x.thay] || new Set()).add(x.ngay + x.buoi); });
     return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.size]));
   }
-  // những ai TRỐNG tiết o (không có tiết trong TKB, không đang dạy thay chỗ khác, không vắng buổi đó), người ít buổi dạy thay xếp trước
+  // số liệu năm học: D.dt_goc = {den, ten, tiet:{mã: số tiết}} — thống kê giấy của tổ trưởng ĐẾN HẾT ngày "den";
+  // các tiết có ngày ≤ den vẫn hiện trong lịch nhưng không cộng lại (đã nằm trong số liệu đầu kỳ)
+  const ngayNgan = s => s.split('-').reverse().slice(0, 2).join('/');
+  function soLieu() {
+    const h = D.hom_nay, goc = D.dt_goc && D.dt_goc.den ? D.dt_goc : null, den = goc ? goc.den : '';
+    const nam = dtNam(), sau = nam.filter(x => !den || x.ngay > den), da = sau.filter(x => x.ngay <= h), sap = sau.filter(x => x.ngay > h);
+    const tietDa = {}, vang = {}, tietGoc = goc ? goc.tiet || {} : {};
+    da.forEach(x => { if (x.thay) tietDa[x.thay] = (tietDa[x.thay] || 0) + 1; });
+    nam.forEach(x => (vang[x.vang] = vang[x.vang] || new Set()).add(x.ngay + x.buoi));
+    return { goc, den, sau, buoiDa: demBuoi(da), buoiSap: demBuoi(sap), tietDa, tietGoc, vang,
+      tong: m => (tietGoc[m] || 0) + (tietDa[m] || 0), soVang: m => vang[m] ? vang[m].size : 0 };
+  }
+  // những ai TRỐNG tiết o (không có tiết trong TKB, không đang dạy thay chỗ khác, không vắng buổi đó); ai dạy thay ít tiết nhất (cả năm, gồm số liệu đầu kỳ) xếp trước
   function ungVien(o, dot, nhap) {
     const t = TKB(), thu = thuCua(o.ngay), cung = x => x.ngay === o.ngay && x.buoi === o.buoi && x.tiet === o.tiet;
-    const khac = dtNam().filter(x => x.dot !== dot), dem = demBuoi(khac);
+    const sl = soLieu(), dem = {};
+    sl.sau.forEach(x => { if (x.thay && x.dot !== dot) dem[x.thay] = (dem[x.thay] || 0) + 1; });
     return t.gv.filter(g => g.ma !== o.vang).map(g => ({
-      ma: g.ma, ten: g.ten, buoi: dem[g.ma] || 0,
+      ma: g.ma, ten: g.ten, tiet: (sl.tietGoc[g.ma] || 0) + (dem[g.ma] || 0),
       ban: t.lich.some(x => x[0] === g.ma && x[1] === thu && x[2] === o.buoi && x[3] === o.tiet)
         || (D.dt || []).some(x => x.dot !== dot && x.thay === g.ma && cung(x)) || nhap.some(x => x !== o && x.chon && x.thay === g.ma && cung(x)),
       vang: (D.dt || []).some(x => x.dot !== dot && x.vang === g.ma && x.ngay === o.ngay && x.buoi === o.buoi),
@@ -606,7 +619,7 @@ async function veWord(blob, hop) {
       lop: t.lich.some(x => x[0] === g.ma && x[5] === o.lop),
       ckhoi: t.lich.some(x => x[0] === g.ma && khoi(x[5]) === khoi(o.lop)) }))
       .filter(c => !c.ban && !c.vang)
-      .sort((a, b) => a.buoi - b.buoi || b.coMat - a.coMat || b.lop - a.lop || b.ckhoi - a.ckhoi || soSanh(a.ten, b.ten));
+      .sort((a, b) => a.tiet - b.tiet || b.coMat - a.coMat || b.lop - a.lop || b.ckhoi - a.ckhoi || soSanh(a.ten, b.ten));
   }
   async function goi(o) {
     const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
@@ -619,12 +632,11 @@ async function veWord(blob, hop) {
     const t = TKB(), h = D.hom_nay, nam = dtNam(), da = nam.filter(x => x.ngay <= h), sap = nam.filter(x => x.ngay > h);
     const [y] = dauNam(h).split('-');
     $('#dtNam').textContent = `${y}–${+y + 1}`;
-    const demDa = demBuoi(da), demSap = demBuoi(sap);
-    const tietDa = {}; da.forEach(x => { if (x.thay) tietDa[x.thay] = (tietDa[x.thay] || 0) + 1; });
-    const vang = {}; nam.forEach(x => (vang[x.vang] = vang[x.vang] || new Set()).add(x.ngay + x.buoi));
+    const sl = soLieu(), demDa = sl.buoiDa, demSap = sl.buoiSap, tietDa = sl.tietDa;
     const chua = nam.filter(x => !x.thay && x.ngay >= h);
     const tong = o => Object.values(o).reduce((a, c) => a + c, 0);
-    $('#dtDem').innerHTML = `<div class="d4"><b>${tong(demDa)}</b><span>✅ Buổi đã dạy thay</span></div><div class="d3"><b>${tong(demSap)}</b><span>📅 Buổi sắp dạy thay</span></div>
+    const tongTiet = t.gv.reduce((a, g) => a + sl.tong(g.ma), 0);
+    $('#dtDem').innerHTML = `<div class="d4"><b>${tongTiet}</b><span>✅ Tiết đã dạy thay (năm học)</span></div><div class="d3"><b>${tong(demSap)}</b><span>📅 Buổi sắp dạy thay</span></div>
       <div class="d1"><b>${chua.length}</b><span>⚠️ Tiết chưa có người</span></div><div class="d2"><b>${t.gv.length || '–'}</b><span>👥 Thầy cô trong TKB</span></div>`;
     if (!t.gv.length) {
       const k = '<div class="rong">Chưa có thời khoá biểu của tổ. Tổ trưởng bấm <b>🔐 Tổ trưởng</b> ở cuối trang → <b>📤 Cập nhật TKB</b> và chọn tệp Excel thời khoá biểu của trường.</div>';
@@ -632,9 +644,11 @@ async function veWord(blob, hop) {
     } else {
       $('#dtTkbGv').classList.remove('an');
       // bảng thống kê
-      $('#dtTk').innerHTML = `<table class="bang"><thead><tr><th>Giáo viên</th><th class="so">Đã dạy thay<br>(buổi)</th><th class="so">Đã dạy thay<br>(tiết)</th><th class="so">Sắp dạy thay<br>(buổi)</th><th class="so">Được dạy thay<br>(buổi vắng)</th></tr></thead><tbody>` +
-        t.gv.map(g => `<tr${g.ma === dtGv ? ' class="cua"' : ''}><td><a href="#dt" data-dtgv="${esc(g.ma)}" style="color:var(--chinh);text-decoration:none;font-weight:600">${esc(g.ten)}</a></td><td class="so"><b>${demDa[g.ma] || 0}</b></td><td class="so">${tietDa[g.ma] || 0}</td><td class="so">${demSap[g.ma] || ''}</td><td class="so">${vang[g.ma] ? vang[g.ma].size : ''}</td></tr>`).join('') +
-        `<tr class="tong"><td>Cả tổ</td><td class="so">${tong(demDa)}</td><td class="so">${tong(tietDa)}</td><td class="so">${tong(demSap) || ''}</td><td class="so">${tong(Object.fromEntries(Object.entries(vang).map(([k, v]) => [k, v.size]))) || ''}</td></tr></tbody></table>`;
+      const g0 = sl.goc, tu = g0 ? 'từ ' + ngayNgan(congNgay(g0.den, 1)) : '';
+      $('#dtTk').innerHTML = `<table class="bang"><thead><tr><th>Giáo viên</th>${g0 ? `<th class="so">Đến hết ${ngayNgan(g0.den)}<br>(tiết, tổ trưởng)</th>` : ''}<th class="so">Đã dạy thay ${tu}<br>(buổi)</th><th class="so">Đã dạy thay ${tu}<br>(tiết)</th>${g0 ? '<th class="so">Tổng tiết<br>đã dạy thay</th>' : ''}<th class="so">Sắp dạy thay<br>(buổi)</th><th class="so">Được dạy thay<br>(buổi vắng)</th></tr></thead><tbody>` +
+        t.gv.map(g => `<tr${g.ma === dtGv ? ' class="cua"' : ''}><td><a href="#dt" data-dtgv="${esc(g.ma)}" style="color:var(--chinh);text-decoration:none;font-weight:600">${esc(g.ten)}</a></td>${g0 ? `<td class="so">${sl.tietGoc[g.ma] || 0}</td>` : ''}<td class="so">${g0 ? demDa[g.ma] || 0 : '<b>' + (demDa[g.ma] || 0) + '</b>'}</td><td class="so">${tietDa[g.ma] || 0}</td>${g0 ? `<td class="so"><b>${sl.tong(g.ma)}</b></td>` : ''}<td class="so">${demSap[g.ma] || ''}</td><td class="so">${sl.soVang(g.ma) || ''}</td></tr>`).join('') +
+        `<tr class="tong"><td>Cả tổ</td>${g0 ? `<td class="so">${tong(sl.tietGoc)}</td>` : ''}<td class="so">${tong(demDa)}</td><td class="so">${tong(tietDa)}</td>${g0 ? `<td class="so">${tongTiet}</td>` : ''}<td class="so">${tong(demSap) || ''}</td><td class="so">${t.gv.reduce((a, g) => a + sl.soVang(g.ma), 0) || ''}</td></tr></tbody></table>` +
+        (g0 ? `<div class="goiy">Cột "Đến hết ${ngayNgan(g0.den)}" lấy từ ${esc(g0.ten || 'thống kê của tổ trưởng')} (tính theo tiết). Từ ${ngayNgan(congNgay(g0.den, 1))} trang cộng thêm theo các đợt tổ trưởng nhập trên trang; người có <b>tổng tiết</b> ít nhất được gợi ý dạy thay trước.</div>` : '');
       // lịch dạy thay
       if (dtGv && !t.gv.some(g => g.ma === dtGv)) dtGv = '';
       $('#dtChonGv').innerHTML = `<button data-dtgv="" class="${dtGv ? '' : 'on'}">Tất cả</button>` + t.gv.map(g => `<button data-dtgv="${esc(g.ma)}" class="${g.ma === dtGv ? 'on' : ''}">${esc(g.ten)}</button>`).join('');
@@ -720,7 +734,7 @@ async function veWord(blob, hop) {
     const them = x => (nhan[x.thay] = nhan[x.thay] || new Set()).add(x.ngay + x.buoi);
     nhap.filter(x => x.thay).forEach(them);
     nhap.filter(x => !x.thay).forEach(x => {
-      const co = c => nhan[c.ma] && nhan[c.ma].has(x.ngay + x.buoi) ? 1 : 0, so = c => c.buoi + (nhan[c.ma] ? nhan[c.ma].size : 0);
+      const co = c => nhan[c.ma] && nhan[c.ma].has(x.ngay + x.buoi) ? 1 : 0, so = c => c.tiet + nhap.filter(y => y !== x && y.thay === c.ma).length;
       const uv = ungVien(x, F.dot, nhap).sort((a, b) => co(b) - co(a) || so(a) - so(b) || b.coMat - a.coMat || b.lop - a.lop || b.ckhoi - a.ckhoi);
       if (uv.length) { x.thay = uv[0].ma; them(x); }
     });
@@ -746,10 +760,10 @@ async function veWord(blob, hop) {
         <button class="nut nho chinh" type="button" id="fLay">Lấy các tiết</button>
       </div></div>
       <div id="fDs">${!nhap.length ? `<div class="rong">${F.vang ? 'Người này không có tiết nào trong những ngày/buổi đã chọn (theo TKB).' : 'Chọn người cần dạy thay và thời gian, rồi bấm <b>Lấy các tiết</b>.'}</div>` :
-        `<div class="goiy">2. Mỗi tiết chỉ hiện những thầy cô <b>đang trống tiết đó</b> · người dạy thay ít buổi nhất xếp đầu · bỏ dấu ✓ ở tiết không cần dạy thay.</div>
+        `<div class="goiy">2. Mỗi tiết chỉ hiện những thầy cô <b>đang trống tiết đó</b> · người dạy thay ít tiết nhất trong năm học xếp đầu · bỏ dấu ✓ ở tiết không cần dạy thay.</div>
         <div class="cuon"><table class="bang"><thead><tr><th>✓</th><th>Ngày</th><th>Buổi</th><th class="so">Tiết</th><th>Lớp</th><th>3. Người dạy thay</th></tr></thead><tbody>${nhap.map((x, i) => {
           const uv = ungVien(x, F.dot, nhap), co = uv.some(c => c.ma === x.thay);
-          const nhan = c => `${c.ten} · ${c.buoi} buổi${c.coMat ? ' · có tiết buổi này' : ''}${c.lop ? ' · dạy lớp này' : c.ckhoi ? ' · cùng khối' : ''}`;
+          const nhan = c => `${c.ten} · ${c.tiet} tiết đã dạy thay${c.coMat ? ' · có tiết buổi này' : ''}${c.lop ? ' · dạy lớp này' : c.ckhoi ? ' · cùng khối' : ''}`;
           return `<tr${x.chon ? '' : ' style="opacity:.45"'}><td><input type="checkbox" data-fchon="${i}"${x.chon ? ' checked' : ''}></td><td style="white-space:nowrap">${ngayDu(x.ngay)}</td><td>${BUOI[x.buoi]}</td><td class="so">${x.tiet}</td><td>${esc(tenTiet(x))}</td>
             <td>${x.chon ? `<select data-fthay="${i}"><option value="">— chưa chọn (${uv.length} người trống) —</option>${x.thay && !co ? `<option value="${esc(x.thay)}" selected>⚠️ ${esc(tenGv(x.thay))} (đang bận tiết này)</option>` : ''}${uv.map(c => `<option value="${esc(c.ma)}"${c.ma === x.thay ? ' selected' : ''}>${esc(nhan(c))}</option>`).join('')}</select>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
         <div class="loc" style="margin-top:10px"><button class="nut" type="button" id="fGoiY">✨ Gợi ý tự động (điền tiết còn trống)</button><button class="nut chinh" type="button" id="fLuu">💾 Lưu ${nhap.filter(x => x.chon).length} tiết</button>
@@ -757,6 +771,11 @@ async function veWord(blob, hop) {
       <div class="nhom" style="margin-top:18px">Các đợt dạy thay năm học này · ${dsDot.length}</div>
       <div>${dsDot.length ? dsDot.map(d => `<div class="dot"><span class="t">${esc(tenGv(d.vang))}</span><span>${d.tu === d.den ? ngayDu(d.tu) : ngayDu(d.tu) + ' → ' + ngayDu(d.den)}</span><span class="the">${d.n} tiết</span>${d.chua ? `<span class="chua">${d.chua} chưa phân công</span>` : ''}<span style="color:var(--phu);font-size:13px">${esc(d.ly || '')}</span>
         <span style="margin-left:auto"><button class="nut nho" type="button" data-fsua="${esc(d.dot)}">✏️ Sửa</button> <button class="nut nho xoa" type="button" data-fxoa="${esc(d.dot)}">🗑 Xoá</button></span></div>`).join('') : '<div class="rong">Chưa có đợt nào.</div>'}</div>
+      <div class="nhom" style="margin-top:18px">Số liệu dạy thay trước khi dùng trang (thống kê giấy của tổ trưởng)</div>
+      ${t.gv.length ? `<div class="form"><label>Tính đến hết ngày<input type="date" id="gDen" value="${(D.dt_goc && D.dt_goc.den) || ''}"></label>
+        <label style="flex:1;min-width:220px">Nguồn<input id="gTen" value="${esc((D.dt_goc && D.dt_goc.ten) || '')}" placeholder="vd: Thống kê dạy thay đến hết tuần 13" maxlength="120"></label></div>
+        <div class="cuon"><table class="bang" style="max-width:520px"><thead><tr><th>Giáo viên</th><th class="so">Số tiết đã dạy thay</th></tr></thead><tbody>${t.gv.map(g => `<tr><td>${esc(g.ten)}</td><td class="so"><input type="number" min="0" max="999" data-goc="${esc(g.ma)}" value="${((D.dt_goc || {}).tiet || {})[g.ma] || ''}" style="width:70px;text-align:center;border:1px solid var(--vien);border-radius:8px;padding:4px;background:var(--the);color:var(--chu);font:inherit"></td></tr>`).join('')}</tbody></table></div>
+        <div class="loc" style="margin-top:8px"><button class="nut nho chinh" type="button" id="gLuu">💾 Lưu số liệu đầu kỳ</button>${D.dt_goc ? '<button class="nut nho xoa" type="button" id="gXoa">Bỏ số liệu đầu kỳ</button>' : ''}<span class="loi" id="gLoi"></span></div>` : ''}
       <div class="nhom" style="margin-top:18px">Thời khoá biểu</div>
       <div class="loc"><span style="font-size:14px">${t.gv.length ? `Đang dùng: <b>${esc(t.ten || 'TKB')}</b>${t.tu ? ' (áp dụng từ ' + t.tu.split('-').reverse().join('/') + ')' : ''} · ${t.gv.length} thầy cô · ${t.lich.length} tiết/tuần${t.nguon === 'mail' ? ' · <i>tự cập nhật khi trường gửi TKB mới</i>' : ''}` : 'Chưa có TKB — trợ lý sẽ tự lấy khi trường gửi thư TKB.'}</span>
         <label class="nut nho" style="cursor:pointer">📤 Cập nhật TKB (tệp Excel của trường)<input type="file" id="fTkb" accept=".xlsx,.xls" style="display:none"></label><span class="loi" id="fTkbLoi"></span></div>`;
@@ -786,6 +805,18 @@ async function veWord(blob, hop) {
       b.disabled = true; await guiDot(b.dataset.fxoa, [], '');
     });
     $('#fTkb').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) napTkb(f); };
+    const luuGoc = async goc => {
+      $('#gLoi').textContent = '⏳ Đang lưu…';
+      let r; try { r = await goi({ viec: 'to_goc_luu', goc }); } catch (e) { r = { ok: false, loi: 'Không kết nối được máy chủ' }; }
+      if (!r.ok) { $('#gLoi').textContent = '⚠️ ' + (r.loi || 'Lỗi lạ'); return; }
+      D.dt_goc = r.dt_goc; veDt();
+    };
+    if ($('#gLuu')) $('#gLuu').onclick = () => {
+      const tiet = {}; hop.querySelectorAll('[data-goc]').forEach(i => { if (+i.value > 0) tiet[i.dataset.goc] = Math.floor(+i.value); });
+      if (!$('#gDen').value) { $('#gLoi').textContent = '⚠️ Chọn ngày "tính đến hết"'; return; }
+      luuGoc({ den: $('#gDen').value, ten: $('#gTen').value.trim(), tiet });
+    };
+    if ($('#gXoa')) $('#gXoa').onclick = () => { if (confirm('Bỏ số liệu đầu kỳ? Bảng thống kê sẽ chỉ còn các đợt nhập trên trang.')) luuGoc(null); };
   }
   const PHIEN = {};
   async function guiDot(dot, ds, ly, lan = 0) {
@@ -883,16 +914,15 @@ async function veWord(blob, hop) {
     try {
       await napJs('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
       const t = TKB(), h = D.hom_nay, nam = dtNam(), da = nam.filter(x => x.ngay <= h), sap = nam.filter(x => x.ngay > h);
-      const demDa = demBuoi(da), demSap = demBuoi(sap), tiet = {}, vang = {};
-      da.forEach(x => { if (x.thay) tiet[x.thay] = (tiet[x.thay] || 0) + 1; });
-      nam.forEach(x => (vang[x.vang] = vang[x.vang] || new Set()).add(x.ngay + x.buoi));
-      const tk = [[`THỐNG KÊ DẠY THAY – TỔ TOÁN – năm học ${$('#dtNam').textContent} (tính đến ${h.split('-').reverse().join('/')})`], [],
-        ['STT', 'Giáo viên', 'Đã dạy thay (buổi)', 'Đã dạy thay (tiết)', 'Sắp dạy thay (buổi)', 'Được dạy thay (buổi vắng)'],
-        ...t.gv.map((g, i) => [i + 1, g.ten, demDa[g.ma] || 0, tiet[g.ma] || 0, demSap[g.ma] || 0, vang[g.ma] ? vang[g.ma].size : 0])];
+      const sl = soLieu(), g0 = sl.goc, tu = g0 ? ' từ ' + ngayNgan(congNgay(g0.den, 1)) : '';
+      const tk = [[`THỐNG KÊ DẠY THAY – TỔ TOÁN – năm học ${$('#dtNam').textContent} (tính đến ${h.split('-').reverse().join('/')})`],
+        [g0 ? `Đến hết ${g0.den.split('-').reverse().join('/')}: theo ${g0.ten || 'thống kê của tổ trưởng'} (tiết)` : ''],
+        ['STT', 'Giáo viên', ...(g0 ? [`Đến hết ${ngayNgan(g0.den)} (tiết)`] : []), `Đã dạy thay${tu} (buổi)`, `Đã dạy thay${tu} (tiết)`, ...(g0 ? ['Tổng tiết đã dạy thay'] : []), 'Sắp dạy thay (buổi)', 'Được dạy thay (buổi vắng)'],
+        ...t.gv.map((g, i) => [i + 1, g.ten, ...(g0 ? [sl.tietGoc[g.ma] || 0] : []), sl.buoiDa[g.ma] || 0, sl.tietDa[g.ma] || 0, ...(g0 ? [sl.tong(g.ma)] : []), sl.buoiSap[g.ma] || 0, sl.soVang(g.ma)])];
       const lich = [['LỊCH DẠY THAY – TỔ TOÁN'], [], ['Ngày', 'Thứ', 'Buổi', 'Tiết', 'Lớp', 'Môn', 'Người vắng', 'Người dạy thay', 'Ghi chú'],
         ...nam.map(x => [x.ngay.split('-').reverse().join('/'), THU[ngayD(x.ngay).getDay()], BUOI[x.buoi], x.tiet, x.lop, x.mon, tenGv(x.vang), x.thay ? tenGv(x.thay) : 'Chưa phân công', x.ly_do || ''])];
       const wb = XLSX.utils.book_new(), s1 = XLSX.utils.aoa_to_sheet(tk), s2 = XLSX.utils.aoa_to_sheet(lich);
-      s1['!cols'] = [{ wch: 5 }, { wch: 26 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 24 }];
+      s1['!cols'] = [{ wch: 5 }, { wch: 26 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 20 }, { wch: 20 }, { wch: 24 }];
       s2['!cols'] = [{ wch: 11 }, { wch: 5 }, { wch: 7 }, { wch: 5 }, { wch: 8 }, { wch: 8 }, { wch: 24 }, { wch: 24 }, { wch: 30 }];
       XLSX.utils.book_append_sheet(wb, s1, 'Thong ke'); XLSX.utils.book_append_sheet(wb, s2, 'Lich day thay');
       XLSX.writeFile(wb, `DayThay_ToToan_${h}.xlsx`);
