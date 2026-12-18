@@ -190,7 +190,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     </ul>
     <h4>🔁 Dạy thay</h4>
     <ul>
-      <li><b>📊 Dạy thay năm học</b>: mỗi thầy cô <b>đã dạy thay</b> và <b>được dạy thay</b> bao nhiêu tiết từ đầu năm học đến hôm nay (đã gồm số liệu thống kê của tổ trưởng trước khi dùng trang). </li>
+      <li><b>📊 Dạy thay năm học</b>: mỗi thầy cô <b>đã dạy thay</b> bao nhiêu tiết từ đầu năm học đến hôm nay (đã gồm số liệu thống kê của tổ trưởng trước khi dùng trang). </li>
       <li><b>📅 Lịch dạy thay</b>: ngày, buổi, tiết, lớp, ai vắng, ai dạy thay. Dòng màu xanh là tiết thầy cô đang chọn phải dạy thay; <span class="chua">Chưa phân công</span> là tiết tổ trưởng chưa chọn người.</li>
       <li><b>🗓 Thời khoá biểu tổ Toán</b>: chọn tên để xem lịch dạy cả tuần.</li>
       <li><b>Tổ trưởng</b> bấm <b>🔐 Tổ trưởng</b> ở cuối tab, nhập mã tổ trưởng, rồi: chọn người cần dạy thay, từ ngày – đến ngày, buổi → bấm <b>Lấy các tiết</b>. Trang tự liệt kê các tiết của người đó theo TKB và ở mỗi tiết chỉ hiện những thầy cô <b>đang trống tiết đó</b> (xếp người dạy thay ít buổi nhất lên đầu, ghi rõ ai đang có tiết buổi đó, ai dạy lớp đó). Chọn người cho từng tiết hoặc bấm <b>✨ Gợi ý tự động</b>, rồi <b>💾 Lưu</b>. Đợt đã lưu sửa/xoá được.</li>
@@ -645,9 +645,9 @@ async function veWord(blob, hop) {
     } else {
       $('#dtTkbGv').classList.remove('an');
       // bảng thống kê
-      $('#dtTk').innerHTML = `<table class="bang" style="max-width:640px"><thead><tr><th>Giáo viên</th><th class="so">Đã dạy thay<br>(tiết)</th><th class="so">Được dạy thay<br>(tiết)</th></tr></thead><tbody>` +
-        t.gv.map(g => `<tr${g.ma === dtGv ? ' class="cua"' : ''}><td><a href="#dt" data-dtgv="${esc(g.ma)}" style="color:var(--chinh);text-decoration:none;font-weight:600">${esc(g.ten)}</a></td><td class="so"><b>${sl.tong(g.ma)}</b></td><td class="so">${sl.duoc(g.ma) || ''}</td></tr>`).join('') +
-        `<tr class="tong"><td>Cả tổ</td><td class="so">${tongTiet}</td><td class="so">${t.gv.reduce((a, g) => a + sl.duoc(g.ma), 0) || ''}</td></tr></tbody></table>`;
+      $('#dtTk').innerHTML = `<table class="bang" style="max-width:520px"><thead><tr><th>Giáo viên</th><th class="so">Đã dạy thay<br>(tiết)</th></tr></thead><tbody>` +
+        t.gv.map(g => `<tr${g.ma === dtGv ? ' class="cua"' : ''}><td><a href="#dt" data-dtgv="${esc(g.ma)}" style="color:var(--chinh);text-decoration:none;font-weight:600">${esc(g.ten)}</a></td><td class="so"><b>${sl.tong(g.ma)}</b></td></tr>`).join('') +
+        `<tr class="tong"><td>Cả tổ</td><td class="so">${tongTiet}</td></tr></tbody></table>`;
       // lịch dạy thay
       if (dtGv && !t.gv.some(g => g.ma === dtGv)) dtGv = '';
       $('#dtChonGv').innerHTML = `<button data-dtgv="" class="${dtGv ? '' : 'on'}">Tất cả</button>` + t.gv.map(g => `<button data-dtgv="${esc(g.ma)}" class="${g.ma === dtGv ? 'on' : ''}">${esc(g.ten)}</button>`).join('');
@@ -915,12 +915,12 @@ async function veWord(blob, hop) {
       const t = TKB(), h = D.hom_nay, nam = dtNam(), da = nam.filter(x => x.ngay <= h), sap = nam.filter(x => x.ngay > h);
       const sl = soLieu();
       const tk = [[`THỐNG KÊ DẠY THAY – TỔ TOÁN – năm học ${$('#dtNam').textContent} (tính đến ${h.split('-').reverse().join('/')})`], [],
-        ['STT', 'Giáo viên', 'Đã dạy thay (tiết)', 'Được dạy thay (tiết)'],
-        ...t.gv.map((g, i) => [i + 1, g.ten, sl.tong(g.ma), sl.duoc(g.ma)])];
+        ['STT', 'Giáo viên', 'Đã dạy thay (tiết)'],
+        ...t.gv.map((g, i) => [i + 1, g.ten, sl.tong(g.ma)])];
       const lich = [['LỊCH DẠY THAY – TỔ TOÁN'], [], ['Ngày', 'Thứ', 'Buổi', 'Tiết', 'Lớp', 'Môn', 'Người vắng', 'Người dạy thay', 'Ghi chú'],
         ...nam.map(x => [x.ngay.split('-').reverse().join('/'), THU[ngayD(x.ngay).getDay()], BUOI[x.buoi], x.tiet, x.lop, x.mon, tenGv(x.vang), x.thay ? tenGv(x.thay) : 'Chưa phân công', x.ly_do || ''])];
       const wb = XLSX.utils.book_new(), s1 = XLSX.utils.aoa_to_sheet(tk), s2 = XLSX.utils.aoa_to_sheet(lich);
-      s1['!cols'] = [{ wch: 5 }, { wch: 26 }, { wch: 18 }, { wch: 20 }];
+      s1['!cols'] = [{ wch: 5 }, { wch: 26 }, { wch: 18 }];
       s2['!cols'] = [{ wch: 11 }, { wch: 5 }, { wch: 7 }, { wch: 5 }, { wch: 8 }, { wch: 8 }, { wch: 24 }, { wch: 24 }, { wch: 30 }];
       XLSX.utils.book_append_sheet(wb, s1, 'Thong ke'); XLSX.utils.book_append_sheet(wb, s2, 'Lich day thay');
       XLSX.writeFile(wb, `DayThay_ToToan_${h}.xlsx`);
