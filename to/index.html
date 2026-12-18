@@ -141,6 +141,23 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
 .nut.chinh{background:var(--chinh);border-color:var(--chinh);color:#fff;font-weight:600}
 .nut.xoa{color:var(--do)}
 .goiy{color:var(--phu);font-size:13px;margin:6px 0}
+/* thống kê dạy thay: lưới thẻ, lấp đầy bề ngang */
+.luoiTk{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.oTk{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:8px 12px;border:1px solid var(--vien);border-radius:12px;background:var(--the);color:var(--chu);text-decoration:none}
+.oTk:hover{border-color:var(--chinh)} .oTk.cua{background:var(--xanhbg);border-color:var(--xanh)}
+.oTk .ten{background:none;padding:0;border-radius:0;font-weight:600;color:var(--chinh);font-size:14.5px} .oTk .so{font-size:22px;font-weight:800;line-height:1;text-align:right}
+.oTk .so small{font-size:12px;font-weight:500;color:var(--phu)}
+.oTk .thanh{grid-column:1/-1;height:5px;border-radius:3px;background:var(--nen);overflow:hidden} .oTk .thanh i{display:block;height:100%;background:var(--chinh);border-radius:3px}
+.oTk.tong{background:var(--toi);border-color:var(--chinh)} .oTk.tong .ten{color:var(--chu)}
+/* chế độ tổ trưởng: các khối tách riêng, viền trái màu cam */
+.ttKhu{display:grid;gap:14px;margin-bottom:14px}
+.ttDau{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:var(--vangbg);color:var(--vang);font-weight:700}
+.hop.tt{border-left:5px solid var(--vang)}
+.hop.tt h2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid var(--vien)}
+.hop.tt h2 small{color:var(--phu);font-weight:400;font-size:13px}
+.luoiGoc{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;margin:6px 0}
+.luoiGoc label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--vien);border-radius:10px;font-size:14px}
+.luoiGoc input{width:64px;text-align:center;border:1px solid var(--vien);border-radius:8px;padding:4px;background:var(--the);color:var(--chu);font:inherit}
 .dot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--vien)}
 .dot:first-child{border-top:0}
 .dot .t{font-weight:600}
@@ -259,7 +276,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
 
 <main id="pDt" class="an">
   <div class="dem" id="dtDem"></div>
-  <section class="hop an" id="dtTt" style="margin-bottom:14px"></section>
+  <div class="ttKhu an" id="dtTt"></div>
   <section class="hop" style="margin-bottom:14px">
     <h2>📊 Dạy thay năm học <span id="dtNam"></span> <small style="color:var(--phu);font-weight:400;font-size:13px">tính đến hôm nay · bấm tên để xem lịch của thầy cô đó</small></h2>
     <div class="cuon" id="dtTk"></div>
@@ -645,9 +662,9 @@ async function veWord(blob, hop) {
     } else {
       $('#dtTkbGv').classList.remove('an');
       // bảng thống kê
-      $('#dtTk').innerHTML = `<table class="bang" style="max-width:520px"><thead><tr><th>Giáo viên</th><th class="so">Đã dạy thay<br>(tiết)</th></tr></thead><tbody>` +
-        t.gv.map(g => `<tr${g.ma === dtGv ? ' class="cua"' : ''}><td><a href="#dt" data-dtgv="${esc(g.ma)}" style="color:var(--chinh);text-decoration:none;font-weight:600">${esc(g.ten)}</a></td><td class="so"><b>${sl.tong(g.ma)}</b></td></tr>`).join('') +
-        `<tr class="tong"><td>Cả tổ</td><td class="so">${tongTiet}</td></tr></tbody></table>`;
+      const lon = Math.max(1, ...t.gv.map(g => sl.tong(g.ma)));
+      $('#dtTk').innerHTML = '<div class="luoiTk">' + t.gv.map(g => `<a href="#dt" class="oTk${g.ma === dtGv ? ' cua' : ''}" data-dtgv="${esc(g.ma)}"><span class="ten">${esc(g.ten)}</span><span class="so">${sl.tong(g.ma)} <small>tiết</small></span><span class="thanh"><i style="width:${Math.round(sl.tong(g.ma) / lon * 100)}%"></i></span></a>`).join('') +
+        `<div class="oTk tong"><span class="ten">Cả tổ</span><span class="so">${tongTiet} <small>tiết</small></span></div></div>`;
       // lịch dạy thay
       if (dtGv && !t.gv.some(g => g.ma === dtGv)) dtGv = '';
       $('#dtChonGv').innerHTML = `<button data-dtgv="" class="${dtGv ? '' : 'on'}">Tất cả</button>` + t.gv.map(g => `<button data-dtgv="${esc(g.ma)}" class="${g.ma === dtGv ? 'on' : ''}">${esc(g.ten)}</button>`).join('');
@@ -745,7 +762,8 @@ async function veWord(blob, hop) {
     const dsDot = Object.values(dots).map(a => ({ dot: a[0].dot, vang: a[0].vang, ly: a[0].ly_do, tu: a[0].ngay, den: a[a.length - 1].ngay, n: a.length, chua: a.filter(x => !x.thay).length }))
       .filter(d => d.den >= dauNam(h)).sort((a, b) => a.den < b.den ? 1 : -1);
     const nhap = F.ds;
-    hop.innerHTML = `<h2>✍️ ${F.sua ? 'Sửa đợt dạy thay' : 'Phân công dạy thay'} <small style="color:var(--phu);font-weight:400;font-size:13px">chế độ tổ trưởng</small></h2>
+    hop.innerHTML = `<div class="ttDau">🔐 Chế độ tổ trưởng · 4 mục dưới đây chỉ tổ trưởng thấy</div>
+      <section class="hop tt"><h2>✍️ ${F.sua ? 'Sửa đợt dạy thay' : 'Phân công dạy thay'} <small>chọn người vắng, lấy các tiết, chọn người dạy thay rồi lưu</small></h2>
       ${t.gv.length ? `<div class="form">
         <label>1. Người cần được dạy thay<select id="fVang"><option value="">— chọn —</option>${t.gv.map(g => `<option value="${esc(g.ma)}"${g.ma === F.vang ? ' selected' : ''}>${esc(g.ten)}</option>`).join('')}</select></label>
         <label>Từ ngày<input type="date" id="fTu" value="${F.tu}"></label>
@@ -767,17 +785,17 @@ async function veWord(blob, hop) {
             <td>${x.chon ? `<select data-fthay="${i}"><option value="">— chưa chọn (${uv.length} người trống) —</option>${x.thay && !co ? `<option value="${esc(x.thay)}" selected>⚠️ ${esc(tenGv(x.thay))} (đang bận tiết này)</option>` : ''}${uv.map(c => `<option value="${esc(c.ma)}"${c.ma === x.thay ? ' selected' : ''}>${esc(nhan(c))}</option>`).join('')}</select>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
         <div class="loc" style="margin-top:10px"><button class="nut" type="button" id="fGoiY">✨ Gợi ý tự động (điền tiết còn trống)</button><button class="nut chinh" type="button" id="fLuu">💾 Lưu ${nhap.filter(x => x.chon).length} tiết</button>
           ${F.sua ? '<button class="nut" type="button" id="fHuy">Huỷ sửa</button>' : ''}<span class="loi" id="fLoi"></span></div>`}</div>` : '<div class="rong">Chưa có thời khoá biểu: bấm 📤 Cập nhật TKB bên dưới trước.</div>'}
-      <div class="nhom" style="margin-top:18px">Các đợt dạy thay năm học này · ${dsDot.length}</div>
+      </section><section class="hop tt"><h2>📋 Các đợt dạy thay đã nhập <small>${dsDot.length} đợt · năm học này</small></h2>
       <div>${dsDot.length ? dsDot.map(d => `<div class="dot"><span class="t">${esc(tenGv(d.vang))}</span><span>${d.tu === d.den ? ngayDu(d.tu) : ngayDu(d.tu) + ' → ' + ngayDu(d.den)}</span><span class="the">${d.n} tiết</span>${d.chua ? `<span class="chua">${d.chua} chưa phân công</span>` : ''}<span style="color:var(--phu);font-size:13px">${esc(d.ly || '')}</span>
         <span style="margin-left:auto"><button class="nut nho" type="button" data-fsua="${esc(d.dot)}">✏️ Sửa</button> <button class="nut nho xoa" type="button" data-fxoa="${esc(d.dot)}">🗑 Xoá</button></span></div>`).join('') : '<div class="rong">Chưa có đợt nào.</div>'}</div>
-      <div class="nhom" style="margin-top:18px">Số liệu dạy thay trước khi dùng trang (thống kê giấy của tổ trưởng)</div>
+      </section><section class="hop tt"><h2>📊 Số liệu trước khi dùng trang <small>số tiết đã dạy thay theo thống kê giấy của tổ trưởng</small></h2>
       ${t.gv.length ? `<div class="form"><label>Tính đến hết ngày<input type="date" id="gDen" value="${(D.dt_goc && D.dt_goc.den) || ''}"></label>
         <label style="flex:1;min-width:220px">Nguồn<input id="gTen" value="${esc((D.dt_goc && D.dt_goc.ten) || '')}" placeholder="vd: Thống kê dạy thay đến hết tuần 13" maxlength="120"></label></div>
-        <div class="cuon"><table class="bang" style="max-width:520px"><thead><tr><th>Giáo viên</th><th class="so">Số tiết đã dạy thay</th></tr></thead><tbody>${t.gv.map(g => `<tr><td>${esc(g.ten)}</td><td class="so"><input type="number" min="0" max="999" data-goc="${esc(g.ma)}" value="${((D.dt_goc || {}).tiet || {})[g.ma] || ''}" style="width:70px;text-align:center;border:1px solid var(--vien);border-radius:8px;padding:4px;background:var(--the);color:var(--chu);font:inherit"></td></tr>`).join('')}</tbody></table></div>
+        <div class="luoiGoc">${t.gv.map(g => `<label>${esc(g.ten)}<input type="number" min="0" max="999" data-goc="${esc(g.ma)}" value="${((D.dt_goc || {}).tiet || {})[g.ma] || ''}"></label>`).join('')}</div>
         <div class="loc" style="margin-top:8px"><button class="nut nho chinh" type="button" id="gLuu">💾 Lưu số liệu đầu kỳ</button>${D.dt_goc ? '<button class="nut nho xoa" type="button" id="gXoa">Bỏ số liệu đầu kỳ</button>' : ''}<span class="loi" id="gLoi"></span></div>` : ''}
-      <div class="nhom" style="margin-top:18px">Thời khoá biểu</div>
+      </section><section class="hop tt"><h2>🗓 Thời khoá biểu</h2>
       <div class="loc"><span style="font-size:14px">${t.gv.length ? `Đang dùng: <b>${esc(t.ten || 'TKB')}</b>${t.tu ? ' (áp dụng từ ' + t.tu.split('-').reverse().join('/') + ')' : ''} · ${t.gv.length} thầy cô · ${t.lich.length} tiết/tuần${t.nguon === 'mail' ? ' · <i>tự cập nhật khi trường gửi TKB mới</i>' : ''}` : 'Chưa có TKB — trợ lý sẽ tự lấy khi trường gửi thư TKB.'}</span>
-        <label class="nut nho" style="cursor:pointer">📤 Cập nhật TKB (tệp Excel của trường)<input type="file" id="fTkb" accept=".xlsx,.xls" style="display:none"></label><span class="loi" id="fTkbLoi"></span></div>`;
+        <label class="nut nho" style="cursor:pointer">📤 Cập nhật TKB (tệp Excel của trường)<input type="file" id="fTkb" accept=".xlsx,.xls" style="display:none"></label><span class="loi" id="fTkbLoi"></span></div></section>`;
     const doc = () => { F.vang = $('#fVang').value; F.tu = $('#fTu').value; F.den = $('#fDen').value; F.buoi = $('#fBuoi').value; F.ly_do = $('#fLy').value; };
     if (t.gv.length) {
       ['#fVang', '#fTu', '#fDen', '#fBuoi', '#fLy'].forEach(s => $(s).onchange = doc);
