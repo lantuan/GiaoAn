@@ -118,6 +118,33 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
 #khungGa{width:100%;height:calc(100vh - 150px);min-height:480px;border:1px solid var(--vien);border-radius:14px;display:block;background:var(--the)}
 .ga .t{font-weight:600}.ga .m{color:var(--phu);font-size:12.5px;margin-top:2px}
 .chan{color:var(--phu);font-size:12px;text-align:center;margin-top:16px}
+.cuon{overflow-x:auto}
+.loc input[type=checkbox]{flex:none;min-width:0;width:auto;margin:0 6px 0 0;vertical-align:-2px}
+.bang{width:100%;border-collapse:collapse;font-size:14px}
+.bang th,.bang td{border-bottom:1px solid var(--vien);padding:6px 8px;text-align:left;vertical-align:middle}
+.bang th{font-size:12.5px;color:var(--phu);font-weight:600;white-space:nowrap;background:var(--nen)}
+.bang td.so,.bang th.so{text-align:center}
+.bang tr.ngay td{background:var(--toi);font-weight:700;font-size:13.5px}
+.bang tr.cua td{background:var(--xanhbg)}
+.bang tr.tong td{font-weight:700;border-top:2px solid var(--vien)}
+.bang select{max-width:100%;min-width:220px;padding:5px 6px;border:1px solid var(--vien);border-radius:8px;background:var(--the);color:var(--chu);font:inherit;font-size:13.5px}
+.bang .ten{background:none;padding:0}
+.chua{color:var(--do);background:var(--dobg);border-radius:8px;padding:1px 8px;font-size:13px;white-space:nowrap}
+.tkb td,.tkb th{text-align:center;min-width:74px}
+.tkb td.b{font-weight:700;color:var(--phu);min-width:0;white-space:nowrap}
+.tkb td.co{background:var(--toi);font-weight:600}
+.tkb tr.giua td{border-top:2px solid var(--chinh)}
+.form{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;margin-bottom:10px}
+.form label{display:flex;flex-direction:column;font-size:12.5px;color:var(--phu);gap:3px}
+.form input,.form select{border:1px solid var(--vien);background:var(--the);color:var(--chu);border-radius:9px;padding:6px 8px;font:inherit;font-size:14px}
+.form .nhanh{display:flex;gap:6px;flex-wrap:wrap}
+.nut.chinh{background:var(--chinh);border-color:var(--chinh);color:#fff;font-weight:600}
+.nut.xoa{color:var(--do)}
+.goiy{color:var(--phu);font-size:13px;margin:6px 0}
+.dot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--vien)}
+.dot:first-child{border-top:0}
+.dot .t{font-weight:600}
+@media print{header,nav,.loc,.gv,#dtTt,#dtKhoa,.chan,.nutIn{display:none!important} body{background:#fff} .hop{border:0}}
 @media (max-width:600px){header{padding:8px}header>div,header>img{display:none}nav{margin-left:0;width:100%;gap:4px}nav button{flex:1;white-space:nowrap;font-size:12.5px;padding:7px 4px}}
 @media (max-width:760px){.cot{grid-template-columns:1fr}.dem{grid-template-columns:repeat(2,1fr)}header small{display:none}nav button{padding:6px 9px}}
 </style>
@@ -130,6 +157,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     <button data-tab="viec" class="on">📋 Việc & công văn</button>
     <button data-tab="gv">👤 Theo giáo viên</button>
     <button data-tab="giaoan">📝 Giáo án</button>
+    <button data-tab="dt">🔁 Dạy thay</button>
   </nav>
   <button id="hdMo" class="nut hd" type="button" title="Hướng dẫn sử dụng">❓<span> Hướng dẫn</span></button>
 </header>
@@ -160,11 +188,19 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
       <li>Ô tìm lọc trong khối đang chọn và tự mở thư mục có bài khớp. Bấm một bài để xem bên phải, có nút tải bản <b>PDF</b> hoặc <b>Word</b>.</li>
       <li><b>🤖 Trợ lý soạn / chỉnh giáo án</b>: gửi giáo án để trợ lý chuẩn hoá theo CV 5512; bản xong tự vào tab Đã chuẩn hoá.</li>
     </ul>
+    <h4>🔁 Dạy thay</h4>
+    <ul>
+      <li><b>📊 Dạy thay năm học</b>: mỗi thầy cô đã dạy thay bao nhiêu <b>buổi</b> (và bao nhiêu tiết) từ đầu năm học đến hôm nay, bao nhiêu buổi sắp dạy thay, và bao nhiêu buổi được người khác dạy thay. Bấm tên để xem lịch của người đó; nút <b>⬇️ Tải Excel</b> lưu bảng về máy.</li>
+      <li><b>📅 Lịch dạy thay</b>: ngày, buổi, tiết, lớp, ai vắng, ai dạy thay. Dòng màu xanh là tiết thầy cô đang chọn phải dạy thay; <span class="chua">Chưa phân công</span> là tiết tổ trưởng chưa chọn người.</li>
+      <li><b>🗓 Thời khoá biểu tổ Toán</b>: chọn tên để xem lịch dạy cả tuần.</li>
+      <li><b>Tổ trưởng</b> bấm <b>🔐 Tổ trưởng</b> ở cuối tab, nhập mã tổ trưởng, rồi: chọn người cần dạy thay, từ ngày – đến ngày, buổi → bấm <b>Lấy các tiết</b>. Trang tự liệt kê các tiết của người đó theo TKB và ở mỗi tiết chỉ hiện những thầy cô <b>đang trống tiết đó</b> (xếp người dạy thay ít buổi nhất lên đầu, ghi rõ ai đang có tiết buổi đó, ai dạy lớp đó). Chọn người cho từng tiết hoặc bấm <b>✨ Gợi ý tự động</b>, rồi <b>💾 Lưu</b>. Đợt đã lưu sửa/xoá được.</li>
+      <li>Trường đổi thời khoá biểu: tổ trưởng bấm <b>📤 Cập nhật TKB</b> và chọn tệp Excel của trường (có trang TKB_GV_SC). Trang chỉ giữ lịch của tổ Toán.</li>
+    </ul>
     <h4>💡 Lưu ý</h4>
     <ul>
       <li>Máy của cô Lan tắt vẫn xem và tải văn bản, giáo án bình thường (lấy thẳng từ OneDrive). Chỉ có danh sách mới thì chờ máy bật lại để cập nhật.</li>
       <li>Thấy số liệu cũ thì bấm <b>↻ Tải lại</b> ở cuối trang, hoặc tải lại trang (⌘ + R trên Mac, F5 trên Windows).</li>
-      <li>Trang chỉ để <b>xem</b>: thầy cô không sửa hay xoá được gì của tổ.</li>
+      <li>Trang chỉ để <b>xem</b>: thầy cô không sửa hay xoá được gì của tổ (riêng tab Dạy thay, tổ trưởng nhập bằng mã tổ trưởng).</li>
     </ul>
   </div>
 </dialog>
@@ -221,6 +257,28 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   <iframe id="khungGa" class="an" title="Trợ lý giáo án"></iframe>
 </main>
 
+<main id="pDt" class="an">
+  <div class="dem" id="dtDem"></div>
+  <section class="hop an" id="dtTt" style="margin-bottom:14px"></section>
+  <section class="hop" style="margin-bottom:14px">
+    <h2>📊 Dạy thay năm học <span id="dtNam"></span> <small style="color:var(--phu);font-weight:400;font-size:13px">tính đến hôm nay · bấm tên để xem lịch của thầy cô đó</small></h2>
+    <div class="cuon" id="dtTk"></div>
+    <div class="loc nutIn" style="margin-top:10px"><button class="nut nho" id="dtXls" type="button">⬇️ Tải Excel</button><button class="nut nho" id="dtIn" type="button">🖨 In</button></div>
+  </section>
+  <section class="hop" style="margin-bottom:14px">
+    <h2>📅 Lịch dạy thay</h2>
+    <div class="gv" id="dtChonGv"></div>
+    <div class="loc"><label style="font-size:14px"><input type="checkbox" id="dtCuChk"> Hiện cả các ngày đã qua</label></div>
+    <div class="cuon" id="dtLich"></div>
+  </section>
+  <section class="hop">
+    <h2>🗓 Thời khoá biểu tổ Toán <small style="color:var(--phu);font-weight:400;font-size:13px" id="dtTkbTen"></small></h2>
+    <div class="loc"><select id="dtTkbGv" class="nut"></select></div>
+    <div class="cuon" id="dtTkb"></div>
+  </section>
+  <div class="chan" id="dtKhoa"></div>
+</main>
+
 <script>
 (() => {
   const API = 'https://fqrpl.n8npanel.com/webhook/tlcv-web';
@@ -235,7 +293,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   let ma = lay('ga_ma');                                  // dùng chung với web giáo án (cùng trang lantuan.github.io)
   let D = null, loc = '', tim = '';
 
-  function moCua(loi) { $('#cua').classList.remove('an'); $('#pViec').classList.add('an'); $('#pGv').classList.add('an'); $('#pGa').classList.add('an'); $('#tab').classList.add('an'); $('#loiMa').textContent = loi || ''; $('#ma').focus(); }
+  function moCua(loi) { $('#cua').classList.remove('an'); $('#pViec').classList.add('an'); $('#pGv').classList.add('an'); $('#pGa').classList.add('an'); $('#pDt').classList.add('an'); $('#tab').classList.add('an'); $('#loiMa').textContent = loi || ''; $('#ma').focus(); }
 
   async function tai() {
     if (!ma) return moCua();
@@ -512,20 +570,358 @@ async function veWord(blob, hop) {
     document.querySelectorAll('#gvChon button').forEach(b => b.onclick = () => { chonGv = b.dataset.gv; dat('to_gv', chonGv); veKh(); });
   }
 
+  // ======== 🔁 DẠY THAY: thời khoá biểu tổ Toán (lưu trên máy chủ, chỉ tổ Toán) + phân công dạy thay ========
+  // D.tkb = {ten, tu, gv:[{ma,ten}], lich:[[mã GV, thứ 2–7, 'S'|'C', tiết 1–5, môn, lớp]]}
+  // D.dt  = [{dot, ngay, buoi, tiet, lop, mon, vang, thay, ly_do}] — mỗi dòng một tiết; "dot" gom các tiết của một lần nhập
+  const BUOI = { S: 'Sáng', C: 'Chiều' };
+  let maTt = lay('to_ma_tt'), laTt = null, dtGv = lay('to_dt_gv'), dtCu = false, F = null, dtBan = false;
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const ngayD = s => { const [y, m, d] = s.split('-'); return new Date(+y, m - 1, +d); };
+  const thuCua = s => ngayD(s).getDay() + 1;                           // 2 = thứ Hai … 7 = thứ Bảy, 1 = Chủ nhật
+  const congNgay = (s, n) => { const d = ngayD(s); d.setDate(d.getDate() + n); return iso(d); };
+  const dauTuan = s => congNgay(s, -((ngayD(s).getDay() + 6) % 7));
+  const dauNam = s => { const [y, m] = s.split('-').map(Number); return `${m >= 8 ? y : y - 1}-08-01`; };
+  const ngayDu = s => { const [y, m, d] = s.split('-'); return `${THU[ngayD(s).getDay()]} ${d}/${m}/${y}`; };
+  const TKB = () => D.tkb || { gv: [], lich: [] };
+  const tenGv = m => (TKB().gv.find(g => g.ma === m) || {}).ten || m || '';
+  const khoi = lop => (String(lop).match(/^(10|11|12)/) || [])[1] || '';
+  const tenTiet = x => `${x.lop}${x.mon && !/^To[aá]n$/i.test(x.mon) ? ' (' + x.mon + ')' : ''}`;
+  const khoa = x => `${x.ngay}|${x.buoi}|${x.tiet}|${x.lop}`;
+  const dtNam = () => (D.dt || []).filter(x => x.ngay >= dauNam(D.hom_nay));
+  function demBuoi(ds) {                                               // mã GV → số buổi (ngày + sáng/chiều khác nhau) dạy thay
+    const m = {};
+    ds.forEach(x => { if (x.thay) (m[x.thay] = m[x.thay] || new Set()).add(x.ngay + x.buoi); });
+    return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.size]));
+  }
+  // những ai TRỐNG tiết o (không có tiết trong TKB, không đang dạy thay chỗ khác, không vắng buổi đó), người ít buổi dạy thay xếp trước
+  function ungVien(o, dot, nhap) {
+    const t = TKB(), thu = thuCua(o.ngay), cung = x => x.ngay === o.ngay && x.buoi === o.buoi && x.tiet === o.tiet;
+    const khac = dtNam().filter(x => x.dot !== dot), dem = demBuoi(khac);
+    return t.gv.filter(g => g.ma !== o.vang).map(g => ({
+      ma: g.ma, ten: g.ten, buoi: dem[g.ma] || 0,
+      ban: t.lich.some(x => x[0] === g.ma && x[1] === thu && x[2] === o.buoi && x[3] === o.tiet)
+        || (D.dt || []).some(x => x.dot !== dot && x.thay === g.ma && cung(x)) || nhap.some(x => x !== o && x.chon && x.thay === g.ma && cung(x)),
+      vang: (D.dt || []).some(x => x.dot !== dot && x.vang === g.ma && x.ngay === o.ngay && x.buoi === o.buoi),
+      coMat: t.lich.some(x => x[0] === g.ma && x[1] === thu && x[2] === o.buoi),
+      lop: t.lich.some(x => x[0] === g.ma && x[5] === o.lop),
+      ckhoi: t.lich.some(x => x[0] === g.ma && khoi(x[5]) === khoi(o.lop)) }))
+      .filter(c => !c.ban && !c.vang)
+      .sort((a, b) => a.buoi - b.buoi || b.coMat - a.coMat || b.lop - a.lop || b.ckhoi - a.ckhoi || soSanh(a.ten, b.ten));
+  }
+  async function goi(o) {
+    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(Object.assign({ ma_to: await bam(ma.trim()), ma_tt: maTt ? await bam(maTt) : '' }, o)) });
+    return res.json();
+  }
+
+  function veDt() {
+    if (!D) return;
+    const t = TKB(), h = D.hom_nay, nam = dtNam(), da = nam.filter(x => x.ngay <= h), sap = nam.filter(x => x.ngay > h);
+    const [y] = dauNam(h).split('-');
+    $('#dtNam').textContent = `${y}–${+y + 1}`;
+    const demDa = demBuoi(da), demSap = demBuoi(sap);
+    const tietDa = {}; da.forEach(x => { if (x.thay) tietDa[x.thay] = (tietDa[x.thay] || 0) + 1; });
+    const vang = {}; nam.forEach(x => (vang[x.vang] = vang[x.vang] || new Set()).add(x.ngay + x.buoi));
+    const chua = nam.filter(x => !x.thay && x.ngay >= h);
+    const tong = o => Object.values(o).reduce((a, c) => a + c, 0);
+    $('#dtDem').innerHTML = `<div class="d4"><b>${tong(demDa)}</b><span>✅ Buổi đã dạy thay</span></div><div class="d3"><b>${tong(demSap)}</b><span>📅 Buổi sắp dạy thay</span></div>
+      <div class="d1"><b>${chua.length}</b><span>⚠️ Tiết chưa có người</span></div><div class="d2"><b>${t.gv.length || '–'}</b><span>👥 Thầy cô trong TKB</span></div>`;
+    if (!t.gv.length) {
+      const k = '<div class="rong">Chưa có thời khoá biểu của tổ. Tổ trưởng bấm <b>🔐 Tổ trưởng</b> ở cuối trang → <b>📤 Cập nhật TKB</b> và chọn tệp Excel thời khoá biểu của trường.</div>';
+      $('#dtTk').innerHTML = k; $('#dtLich').innerHTML = ''; $('#dtTkb').innerHTML = ''; $('#dtChonGv').innerHTML = ''; $('#dtTkbGv').classList.add('an');
+    } else {
+      $('#dtTkbGv').classList.remove('an');
+      // bảng thống kê
+      $('#dtTk').innerHTML = `<table class="bang"><thead><tr><th>Giáo viên</th><th class="so">Đã dạy thay<br>(buổi)</th><th class="so">Đã dạy thay<br>(tiết)</th><th class="so">Sắp dạy thay<br>(buổi)</th><th class="so">Được dạy thay<br>(buổi vắng)</th></tr></thead><tbody>` +
+        t.gv.map(g => `<tr${g.ma === dtGv ? ' class="cua"' : ''}><td><a href="#dt" data-dtgv="${esc(g.ma)}" style="color:var(--chinh);text-decoration:none;font-weight:600">${esc(g.ten)}</a></td><td class="so"><b>${demDa[g.ma] || 0}</b></td><td class="so">${tietDa[g.ma] || 0}</td><td class="so">${demSap[g.ma] || ''}</td><td class="so">${vang[g.ma] ? vang[g.ma].size : ''}</td></tr>`).join('') +
+        `<tr class="tong"><td>Cả tổ</td><td class="so">${tong(demDa)}</td><td class="so">${tong(tietDa)}</td><td class="so">${tong(demSap) || ''}</td><td class="so">${tong(Object.fromEntries(Object.entries(vang).map(([k, v]) => [k, v.size]))) || ''}</td></tr></tbody></table>`;
+      // lịch dạy thay
+      if (dtGv && !t.gv.some(g => g.ma === dtGv)) dtGv = '';
+      $('#dtChonGv').innerHTML = `<button data-dtgv="" class="${dtGv ? '' : 'on'}">Tất cả</button>` + t.gv.map(g => `<button data-dtgv="${esc(g.ma)}" class="${g.ma === dtGv ? 'on' : ''}">${esc(g.ten)}</button>`).join('');
+      const loc = (D.dt || []).filter(x => !dtGv || x.vang === dtGv || x.thay === dtGv);
+      const toi = loc.filter(x => x.ngay >= h), cu = loc.filter(x => x.ngay < h).sort((a, b) => a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : 0);   // ngày gần nhất trước, trong ngày giữ thứ tự tiết
+      const dong = ds => { let n = ''; return ds.map(x => { const dau = x.ngay !== n ? `<tr class="ngay"><td colspan="6">${ngayDu(x.ngay)}${x.ngay === h ? ' · hôm nay' : ''}</td></tr>` : ''; n = x.ngay;
+        return dau + `<tr${dtGv && x.thay === dtGv ? ' class="cua"' : ''}><td>${BUOI[x.buoi]}</td><td class="so">${x.tiet}</td><td>${esc(tenTiet(x))}</td><td>${esc(tenGv(x.vang))}</td><td>${x.thay ? '<b>' + esc(tenGv(x.thay)) + '</b>' : '<span class="chua">Chưa phân công</span>'}</td><td style="color:var(--phu);font-size:13px">${esc(x.ly_do || '')}</td></tr>`; }).join(''); };
+      const dau = '<table class="bang"><thead><tr><th>Buổi</th><th class="so">Tiết</th><th>Lớp</th><th>Người vắng</th><th>Người dạy thay</th><th>Ghi chú</th></tr></thead><tbody>';
+      $('#dtLich').innerHTML = (toi.length ? dau + dong(toi) + '</tbody></table>' : `<div class="rong">${dtGv ? 'Thầy cô này' : 'Tổ'} không có lịch dạy thay từ hôm nay. 🌿</div>`) +
+        (dtCu ? (cu.length ? '<div class="nhom">Các ngày đã qua · ' + cu.length + ' tiết</div>' + dau + dong(cu) + '</tbody></table>' : '<div class="rong">Không có lịch dạy thay đã qua.</div>') : '');
+      // thời khoá biểu
+      const sel = $('#dtTkbGv'), cuGv = sel.value || dtGv || t.gv[0].ma;
+      sel.innerHTML = t.gv.map(g => `<option value="${esc(g.ma)}">${esc(g.ten)} · ${t.lich.filter(x => x[0] === g.ma).length} tiết</option>`).join('');
+      sel.value = t.gv.some(g => g.ma === cuGv) ? cuGv : t.gv[0].ma;
+      veTkb();
+    }
+    $('#dtTkbTen').textContent = t.gv.length ? `· ${t.ten || 'TKB'}${t.tu ? ' · áp dụng từ ' + t.tu.split('-').reverse().join('/') : ''}` : '';
+    veTt();
+  }
+  function veTkb() {
+    const t = TKB(), m = $('#dtTkbGv').value, o = {};
+    t.lich.filter(x => x[0] === m).forEach(x => { o[`${x[1]}${x[2]}${x[3]}`] = tenTiet({ lop: x[5], mon: x[4] }); });
+    const hang = (b, tiet) => `<tr${b === 'C' && tiet === 1 ? ' class="giua"' : ''}><td class="b">${tiet === 1 ? BUOI[b] + ' ' : ''}${tiet}</td>${[2, 3, 4, 5, 6, 7].map(th => { const v = o[`${th}${b}${tiet}`]; return `<td${v ? ' class="co"' : ''}>${v ? esc(v) : ''}</td>`; }).join('')}</tr>`;
+    $('#dtTkb').innerHTML = `<table class="bang tkb"><thead><tr><th>Tiết</th>${[2, 3, 4, 5, 6, 7].map(th => `<th>Thứ ${th}</th>`).join('')}</tr></thead><tbody>` +
+      ['S', 'C'].map(b => [1, 2, 3, 4, 5].map(tt => hang(b, tt)).join('')).join('') + '</tbody></table>';
+  }
+
+  // ---- phần của tổ trưởng
+  async function veTt() {
+    if (maTt && laTt === null) {                                          // thử mã tổ trưởng đã nhớ (một lần mỗi lần mở trang)
+      laTt = false;
+      try { laTt = !!(await goi({ viec: 'to_tt' })).ok; } catch (e) { laTt = null; }
+      if (laTt === false) { maTt = ''; dat('to_ma_tt', ''); }
+    }
+    const k = $('#dtKhoa'), hop = $('#dtTt');
+    if (!laTt) {
+      hop.classList.add('an');
+      k.innerHTML = `<span id="dtVaoTt"><button class="nut nho" type="button" id="dtMoTt">🔐 Tổ trưởng: nhập dạy thay / cập nhật TKB</button></span>`;
+      $('#dtMoTt').onclick = () => {
+        $('#dtVaoTt').innerHTML = `<input id="dtMaTt" type="password" autocomplete="off" placeholder="Mã tổ trưởng" class="nut nho" style="width:180px"> <button class="nut nho chinh" type="button" id="dtVaoTtOk">Vào</button> <span class="loi" id="dtLoiTt"></span>`;
+        const vao = async () => {
+          const v = $('#dtMaTt').value.trim(); if (!v) return;
+          maTt = v; laTt = null; $('#dtLoiTt').textContent = '⏳';
+          try { laTt = !!(await goi({ viec: 'to_tt' })).ok; } catch (e) { laTt = null; $('#dtLoiTt').textContent = 'Không kết nối được máy chủ'; return; }
+          if (!laTt) { maTt = ''; laTt = null; $('#dtLoiTt').textContent = 'Sai mã tổ trưởng'; return; }
+          dat('to_ma_tt', maTt); veTt();
+        };
+        $('#dtVaoTtOk').onclick = vao; $('#dtMaTt').onkeydown = e => { if (e.key === 'Enter') vao(); }; $('#dtMaTt').focus();
+      };
+      return;
+    }
+    k.innerHTML = '<button class="nut nho" type="button" id="dtThoatTt">🔓 Thoát chế độ tổ trưởng</button>';
+    $('#dtThoatTt').onclick = () => { maTt = ''; laTt = null; F = null; dat('to_ma_tt', ''); veTt(); };
+    hop.classList.remove('an');
+    veForm();
+  }
+  function moiForm(o) {
+    const h = D.hom_nay;
+    F = Object.assign({ dot: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), vang: '', tu: h, den: h, buoi: '', ly_do: '', ds: [], sua: false }, o || {});
+  }
+  function layTiet(sua) {                                                // các tiết của người vắng trong khoảng ngày, theo TKB (sua: mở đợt cũ — tiết chưa lưu thì để bỏ chọn)
+    const t = TKB(), cu = {}; F.ds.forEach(x => { cu[khoa(x)] = x; });
+    const ds = [];
+    if (F.vang && F.tu && F.den && F.tu <= F.den) {
+      for (let d = F.tu, n = 0; d <= F.den && n < 62; d = congNgay(d, 1), n++) {
+        const thu = thuCua(d); if (thu < 2) continue;
+        t.lich.filter(x => x[0] === F.vang && x[1] === thu && (!F.buoi || x[2] === F.buoi))
+          .sort((a, b) => (a[2] === b[2] ? 0 : a[2] === 'S' ? -1 : 1) || a[3] - b[3])
+          .forEach(x => { const r = { ngay: d, buoi: x[2], tiet: x[3], lop: x[5], mon: x[4], vang: F.vang, thay: '', chon: true }; const c = cu[khoa(r)]; if (c) { r.thay = c.thay; r.chon = c.chon; } ds.push(r); });
+      }
+    }
+    if (sua) {
+      ds.forEach(r => { if (!cu[khoa(r)]) r.chon = false; });
+      const co = new Set(ds.map(khoa));                                  // tiết đã lưu nhưng TKB nay đã đổi: vẫn giữ
+      F.ds.filter(x => !co.has(khoa(x))).forEach(x => ds.push(x));
+      ds.sort((a, b) => a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : (a.buoi === b.buoi ? 0 : a.buoi === 'S' ? -1 : 1) || a.tiet - b.tiet);
+    }
+    F.ds = ds;
+  }
+  function goiY() {                                                      // điền tiết còn trống: ưu tiên người đã nhận buổi đó trong đợt này, rồi người ít buổi nhất
+    const nhap = F.ds.filter(x => x.chon), nhan = {};
+    const them = x => (nhan[x.thay] = nhan[x.thay] || new Set()).add(x.ngay + x.buoi);
+    nhap.filter(x => x.thay).forEach(them);
+    nhap.filter(x => !x.thay).forEach(x => {
+      const co = c => nhan[c.ma] && nhan[c.ma].has(x.ngay + x.buoi) ? 1 : 0, so = c => c.buoi + (nhan[c.ma] ? nhan[c.ma].size : 0);
+      const uv = ungVien(x, F.dot, nhap).sort((a, b) => co(b) - co(a) || so(a) - so(b) || b.coMat - a.coMat || b.lop - a.lop || b.ckhoi - a.ckhoi);
+      if (uv.length) { x.thay = uv[0].ma; them(x); }
+    });
+  }
+  function veForm() {
+    if (!F) moiForm();
+    const t = TKB(), h = D.hom_nay, hop = $('#dtTt');
+    const dots = {}; (D.dt || []).forEach(x => (dots[x.dot] = dots[x.dot] || []).push(x));
+    const dsDot = Object.values(dots).map(a => ({ dot: a[0].dot, vang: a[0].vang, ly: a[0].ly_do, tu: a[0].ngay, den: a[a.length - 1].ngay, n: a.length, chua: a.filter(x => !x.thay).length }))
+      .filter(d => d.den >= dauNam(h)).sort((a, b) => a.den < b.den ? 1 : -1);
+    const nhap = F.ds;
+    hop.innerHTML = `<h2>✍️ ${F.sua ? 'Sửa đợt dạy thay' : 'Phân công dạy thay'} <small style="color:var(--phu);font-weight:400;font-size:13px">chế độ tổ trưởng</small></h2>
+      ${t.gv.length ? `<div class="form">
+        <label>1. Người cần được dạy thay<select id="fVang"><option value="">— chọn —</option>${t.gv.map(g => `<option value="${esc(g.ma)}"${g.ma === F.vang ? ' selected' : ''}>${esc(g.ten)}</option>`).join('')}</select></label>
+        <label>Từ ngày<input type="date" id="fTu" value="${F.tu}"></label>
+        <label>Đến ngày<input type="date" id="fDen" value="${F.den}"></label>
+        <label>Buổi<select id="fBuoi"><option value="">Cả ngày</option><option value="S"${F.buoi === 'S' ? ' selected' : ''}>Sáng</option><option value="C"${F.buoi === 'C' ? ' selected' : ''}>Chiều</option></select></label>
+        <label style="flex:1;min-width:200px">Lý do / ghi chú<input id="fLy" value="${esc(F.ly_do)}" placeholder="vd: đi tập huấn, ốm…" maxlength="200"></label>
+      </div>
+      <div class="form"><div class="nhanh">
+        <button class="nut nho" type="button" data-nhanh="nay">Hôm nay</button><button class="nut nho" type="button" data-nhanh="mai">Ngày mai</button>
+        <button class="nut nho" type="button" data-nhanh="tuan">Cả tuần này</button><button class="nut nho" type="button" data-nhanh="sau">Cả tuần sau</button>
+        <button class="nut nho chinh" type="button" id="fLay">Lấy các tiết</button>
+      </div></div>
+      <div id="fDs">${!nhap.length ? `<div class="rong">${F.vang ? 'Người này không có tiết nào trong những ngày/buổi đã chọn (theo TKB).' : 'Chọn người cần dạy thay và thời gian, rồi bấm <b>Lấy các tiết</b>.'}</div>` :
+        `<div class="goiy">2. Mỗi tiết chỉ hiện những thầy cô <b>đang trống tiết đó</b> · người dạy thay ít buổi nhất xếp đầu · bỏ dấu ✓ ở tiết không cần dạy thay.</div>
+        <div class="cuon"><table class="bang"><thead><tr><th>✓</th><th>Ngày</th><th>Buổi</th><th class="so">Tiết</th><th>Lớp</th><th>3. Người dạy thay</th></tr></thead><tbody>${nhap.map((x, i) => {
+          const uv = ungVien(x, F.dot, nhap), co = uv.some(c => c.ma === x.thay);
+          const nhan = c => `${c.ten} · ${c.buoi} buổi${c.coMat ? ' · có tiết buổi này' : ''}${c.lop ? ' · dạy lớp này' : c.ckhoi ? ' · cùng khối' : ''}`;
+          return `<tr${x.chon ? '' : ' style="opacity:.45"'}><td><input type="checkbox" data-fchon="${i}"${x.chon ? ' checked' : ''}></td><td style="white-space:nowrap">${ngayDu(x.ngay)}</td><td>${BUOI[x.buoi]}</td><td class="so">${x.tiet}</td><td>${esc(tenTiet(x))}</td>
+            <td>${x.chon ? `<select data-fthay="${i}"><option value="">— chưa chọn (${uv.length} người trống) —</option>${x.thay && !co ? `<option value="${esc(x.thay)}" selected>⚠️ ${esc(tenGv(x.thay))} (đang bận tiết này)</option>` : ''}${uv.map(c => `<option value="${esc(c.ma)}"${c.ma === x.thay ? ' selected' : ''}>${esc(nhan(c))}</option>`).join('')}</select>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
+        <div class="loc" style="margin-top:10px"><button class="nut" type="button" id="fGoiY">✨ Gợi ý tự động (điền tiết còn trống)</button><button class="nut chinh" type="button" id="fLuu">💾 Lưu ${nhap.filter(x => x.chon).length} tiết</button>
+          ${F.sua ? '<button class="nut" type="button" id="fHuy">Huỷ sửa</button>' : ''}<span class="loi" id="fLoi"></span></div>`}</div>` : '<div class="rong">Chưa có thời khoá biểu: bấm 📤 Cập nhật TKB bên dưới trước.</div>'}
+      <div class="nhom" style="margin-top:18px">Các đợt dạy thay năm học này · ${dsDot.length}</div>
+      <div>${dsDot.length ? dsDot.map(d => `<div class="dot"><span class="t">${esc(tenGv(d.vang))}</span><span>${d.tu === d.den ? ngayDu(d.tu) : ngayDu(d.tu) + ' → ' + ngayDu(d.den)}</span><span class="the">${d.n} tiết</span>${d.chua ? `<span class="chua">${d.chua} chưa phân công</span>` : ''}<span style="color:var(--phu);font-size:13px">${esc(d.ly || '')}</span>
+        <span style="margin-left:auto"><button class="nut nho" type="button" data-fsua="${esc(d.dot)}">✏️ Sửa</button> <button class="nut nho xoa" type="button" data-fxoa="${esc(d.dot)}">🗑 Xoá</button></span></div>`).join('') : '<div class="rong">Chưa có đợt nào.</div>'}</div>
+      <div class="nhom" style="margin-top:18px">Thời khoá biểu</div>
+      <div class="loc"><span style="font-size:14px">${t.gv.length ? `Đang dùng: <b>${esc(t.ten || 'TKB')}</b>${t.tu ? ' (áp dụng từ ' + t.tu.split('-').reverse().join('/') + ')' : ''} · ${t.gv.length} thầy cô · ${t.lich.length} tiết/tuần` : 'Chưa có TKB.'}</span>
+        <label class="nut nho" style="cursor:pointer">📤 Cập nhật TKB (tệp Excel của trường)<input type="file" id="fTkb" accept=".xlsx,.xls" style="display:none"></label><span class="loi" id="fTkbLoi"></span></div>`;
+    const doc = () => { F.vang = $('#fVang').value; F.tu = $('#fTu').value; F.den = $('#fDen').value; F.buoi = $('#fBuoi').value; F.ly_do = $('#fLy').value; };
+    if (t.gv.length) {
+      ['#fVang', '#fTu', '#fDen', '#fBuoi', '#fLy'].forEach(s => $(s).onchange = doc);
+      hop.querySelectorAll('[data-nhanh]').forEach(b => b.onclick = () => {
+        doc(); const k = b.dataset.nhanh, d0 = dauTuan(h);
+        [F.tu, F.den] = k === 'nay' ? [h, h] : k === 'mai' ? [congNgay(h, 1), congNgay(h, 1)] : k === 'tuan' ? [d0, congNgay(d0, 5)] : [congNgay(d0, 7), congNgay(d0, 12)];
+        if (F.vang) layTiet(); veForm();
+      });
+      $('#fLay').onclick = () => { doc(); if (!F.vang) return alert('Chọn người cần được dạy thay.'); if (!F.tu || !F.den || F.tu > F.den) return alert('Ngày bắt đầu phải trước ngày kết thúc.'); layTiet(); veForm(); };
+      hop.querySelectorAll('[data-fchon]').forEach(c => c.onchange = () => { doc(); F.ds[+c.dataset.fchon].chon = c.checked; veForm(); });
+      hop.querySelectorAll('[data-fthay]').forEach(s => s.onchange = () => { doc(); F.ds[+s.dataset.fthay].thay = s.value; veForm(); });
+      if ($('#fGoiY')) $('#fGoiY').onclick = () => { doc(); goiY(); veForm(); };
+      if ($('#fHuy')) $('#fHuy').onclick = () => { F = null; veForm(); };
+      if ($('#fLuu')) $('#fLuu').onclick = () => { doc(); luuDot(); };
+    }
+    hop.querySelectorAll('[data-fsua]').forEach(b => b.onclick = () => {
+      const a = (D.dt || []).filter(x => x.dot === b.dataset.fsua); if (!a.length) return;
+      moiForm({ dot: a[0].dot, vang: a[0].vang, tu: a[0].ngay, den: a[a.length - 1].ngay, ly_do: a[0].ly_do || '', sua: true, ds: a.map(x => Object.assign({}, x, { chon: true })) });
+      layTiet(true); veForm(); hop.scrollIntoView({ behavior: 'smooth' });
+    });
+    hop.querySelectorAll('[data-fxoa]').forEach(b => b.onclick = async () => {
+      const a = (D.dt || []).filter(x => x.dot === b.dataset.fxoa);
+      if (!a.length || !confirm(`Xoá đợt dạy thay của ${tenGv(a[0].vang)} (${a.length} tiết)? Số buổi dạy thay sẽ tính lại.`)) return;
+      b.disabled = true; await guiDot(b.dataset.fxoa, [], '');
+    });
+    $('#fTkb').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) napTkb(f); };
+  }
+  const PHIEN = {};
+  async function guiDot(dot, ds, ly, lan = 0) {
+    if (dtBan) return; dtBan = true;
+    const ph = PHIEN[dot] = (PHIEN[dot] || 0) + 1;
+    const loi = $('#fLoi');
+    if (loi) loi.textContent = '⏳ Đang lưu…';
+    let r;
+    try { r = await goi({ viec: 'to_dt_luu', dot, ly_do: ly, ds }); } catch (e) { r = { ok: false, loi: 'Không kết nối được máy chủ' }; }
+    dtBan = false;
+    if (!r.ok) { if (r.loi === 'Sai mã tổ trưởng') { maTt = ''; laTt = null; dat('to_ma_tt', ''); } if ($('#fLoi')) $('#fLoi').textContent = '⚠️ ' + (r.loi || 'Lỗi lạ'); else alert(r.loi || 'Lỗi lạ'); veTt(); return false; }
+    D.dt = r.dt; F = null; veDt();
+    // máy chủ đôi khi ghi đè dữ liệu khi nhiều việc chạy cùng lúc → 8 giây sau đọc lại, mất thì gửi lại (tối đa 2 lần)
+    const dau = JSON.stringify(ds.map(khoa).concat(ds.map(x => x.thay)));
+    setTimeout(async () => {
+      if (PHIEN[dot] !== ph) return;                                     // đợt này đã được lưu lại bản mới hơn
+      try {
+        const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ viec: 'to_tong_quan', ma_to: await bam(ma.trim()) }) });
+        const j = await res.json(); if (!j.ok) return;
+        const co = (j.dt || []).filter(x => x.dot === dot);
+        if (JSON.stringify(co.map(khoa).concat(co.map(x => x.thay))) !== dau && lan < 2) guiDot(dot, ds, ly, lan + 1);
+        else { D.dt = j.dt; veDt(); }
+      } catch (e) {}
+    }, 8000);
+    return true;
+  }
+  function luuDot() {
+    const ds = F.ds.filter(x => x.chon).map(({ ngay, buoi, tiet, lop, mon, vang, thay }) => ({ ngay, buoi, tiet, lop, mon, vang, thay }));
+    if (!ds.length) return alert(F.sua ? 'Không còn tiết nào được chọn — muốn bỏ cả đợt thì bấm 🗑 Xoá ở danh sách đợt.' : 'Chưa có tiết nào để lưu.');
+    const chua = ds.filter(x => !x.thay).length;
+    if (chua && !confirm(`Còn ${chua} tiết chưa chọn người dạy thay. Vẫn lưu (chọn sau)?`)) return;
+    guiDot(F.dot, ds, F.ly_do);
+  }
+
+  // ---- đọc tệp Excel thời khoá biểu của trường (phần mềm xếp TKB: trang PCGD + TKB_GV_SC) → chỉ giữ tổ Toán (mã GV đuôi ".T")
+  function docTkb(wb) {
+    const bang = ten => XLSX.utils.sheet_to_json(wb.Sheets[ten], { header: 1, defval: '', raw: false, blankrows: true });
+    const tenTrang = Object.keys(wb.Sheets).find(n => /^TKB_GV_SC$/i.test(n)) || Object.keys(wb.Sheets).find(n => /TKB_GV/i.test(n));
+    if (!tenTrang) throw new Error('Không thấy trang TKB_GV_SC (thời khoá biểu giáo viên, sáng – chiều) trong tệp.');
+    const A = bang(tenTrang), h = A.findIndex(r => /^TH[ỨU]$/i.test(String(r[0]).trim()));
+    if (h < 0) throw new Error('Không thấy dòng tiêu đề "THỨ / TIẾT" trong trang ' + tenTrang);
+    const dau = A[h], phu = A[h + 1] || [];
+    const cot = [];                                                      // [mã GV, cột sáng, cột chiều]
+    for (let c = 2; c < dau.length; c++) if (String(dau[c]).trim()) {
+      const s = /chi[eề]u/i.test(phu[c]) ? -1 : c, ch = /chi[eề]u/i.test(phu[c + 1]) ? c + 1 : (/chi[eề]u/i.test(phu[c]) ? c : -1);
+      cot.push([String(dau[c]).trim(), s, ch]);
+    }
+    // họ tên đầy đủ: trang PCGD liệt kê giáo viên đúng thứ tự cột TKB
+    const pc = wb.Sheets.PCGD ? bang('PCGD') : [], hp = pc.findIndex(r => r.some(x => /gi[aá]o vi[eê]n/i.test(x)));
+    const cGv = hp >= 0 ? pc[hp].findIndex(x => /gi[aá]o vi[eê]n/i.test(x)) : -1, cPc = hp >= 0 ? pc[hp].findIndex(x => /ph[aâ]n c[oô]ng/i.test(x)) : -1;
+    const dsTen = cGv >= 0 ? pc.slice(hp + 1).filter(r => String(r[cGv]).trim()).map(r => ({ ten: String(r[cGv]).trim(), pc: String(r[cPc] || '') })) : [];
+    const cuoi = s => boDau(s.trim().split(/\s+/).pop());
+    const gv = [], lich = [];
+    cot.forEach(([m, s, ch], i) => {
+      if (!/\.T$/.test(m)) return;                                       // tổ Toán
+      const goc = m.replace(/\.T$/, '').replace(/^.*\./, '');
+      let ten = dsTen[i] && cuoi(dsTen[i].ten) === boDau(goc) ? dsTen[i].ten : '';
+      if (!ten) { const k = dsTen.filter(x => /^To[aá]n\b/.test(x.pc) && cuoi(x.ten) === boDau(goc)); ten = k.length === 1 ? k[0].ten : m; }
+      gv.push({ ma: m, ten });
+      let thu = 0;
+      for (let r = h + 2; r < A.length; r++) {
+        const tt = parseInt(A[r][1], 10); if (String(A[r][0]).trim()) thu = parseInt(A[r][0], 10) || thu;
+        if (!(thu >= 2 && thu <= 7 && tt >= 1 && tt <= 5)) continue;
+        [['S', s], ['C', ch]].forEach(([b, c]) => {
+          const v = c >= 0 ? String(A[r][c] || '').trim() : ''; if (!v) return;
+          const p = v.split(/\s+-\s+/); lich.push([m, thu, b, tt, p.length > 1 ? p[0].trim() : '', (p.length > 1 ? p.slice(1).join(' - ') : v).trim()]);
+        });
+      }
+    });
+    if (!gv.length) throw new Error('Không thấy giáo viên tổ Toán (mã đuôi ".T") trong trang ' + tenTrang);
+    const chu = A.slice(0, h).flat().join(' \n ').normalize('NFC');
+    const so = (chu.match(/TH[ỜO]I\s+KH(?:OÁ|ÓA|OA)\s+BI[ỂE]U\s*s[ốo]\s*\d+/i) || [''])[0];
+    const nh = (chu.match(/N[ăa]m h[ọo]c\s*\d{4}\s*-\s*\d{4}/i) || [''])[0], hk = (chu.match(/H[ọo]c k[ỳy]\s*\d/i) || [''])[0];
+    const tu = chu.match(/t[ừu] ng[àa]y\s*(\d{1,2})\s*th[áa]ng\s*(\d{1,2})\s*n[ăa]m\s*(\d{4})/i);
+    return { ten: [so, nh, hk].filter(Boolean).join(' · ').replace(/\s+/g, ' '), tu: tu ? `${tu[3]}-${tu[2].padStart(2, '0')}-${tu[1].padStart(2, '0')}` : '', gv, lich };
+  }
+  async function napTkb(f) {
+    const loi = $('#fTkbLoi'); loi.textContent = '⏳ Đang đọc tệp…';
+    let tkb;
+    try {
+      await napJs('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+      tkb = docTkb(XLSX.read(await f.arrayBuffer(), { type: 'array' }));
+    } catch (e) { loi.textContent = '⚠️ ' + e.message; return; }
+    const thieu = tkb.gv.filter(g => g.ten === g.ma).map(g => g.ma);
+    if (!confirm(`Tệp: ${tkb.ten || f.name}${tkb.tu ? '\nÁp dụng từ: ' + tkb.tu.split('-').reverse().join('/') : ''}\nTổ Toán: ${tkb.gv.length} thầy cô, ${tkb.lich.length} tiết/tuần:\n${tkb.gv.map(g => `• ${g.ten} (${tkb.lich.filter(x => x[0] === g.ma).length} tiết)`).join('\n')}` +
+      (thieu.length ? `\n\n⚠️ Chưa tìm được họ tên của: ${thieu.join(', ')}` : '') + '\n\nDùng thời khoá biểu này thay cho bản đang có? (Các đợt dạy thay đã lưu giữ nguyên.)')) { loi.textContent = ''; return; }
+    loi.textContent = '⏳ Đang lưu…';
+    let r; try { r = await goi({ viec: 'to_tkb_luu', tkb }); } catch (e) { r = { ok: false, loi: 'Không kết nối được máy chủ' }; }
+    if (!r.ok) { loi.textContent = '⚠️ ' + (r.loi || 'Lỗi lạ'); return; }
+    D.tkb = r.tkb; D.dt = r.dt; F = null; veDt();
+  }
+  // ---- tải bảng thống kê + lịch dạy thay ra Excel
+  async function taiXls() {
+    const b = $('#dtXls'); b.disabled = true;
+    try {
+      await napJs('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+      const t = TKB(), h = D.hom_nay, nam = dtNam(), da = nam.filter(x => x.ngay <= h), sap = nam.filter(x => x.ngay > h);
+      const demDa = demBuoi(da), demSap = demBuoi(sap), tiet = {}, vang = {};
+      da.forEach(x => { if (x.thay) tiet[x.thay] = (tiet[x.thay] || 0) + 1; });
+      nam.forEach(x => (vang[x.vang] = vang[x.vang] || new Set()).add(x.ngay + x.buoi));
+      const tk = [[`THỐNG KÊ DẠY THAY – TỔ TOÁN – năm học ${$('#dtNam').textContent} (tính đến ${h.split('-').reverse().join('/')})`], [],
+        ['STT', 'Giáo viên', 'Đã dạy thay (buổi)', 'Đã dạy thay (tiết)', 'Sắp dạy thay (buổi)', 'Được dạy thay (buổi vắng)'],
+        ...t.gv.map((g, i) => [i + 1, g.ten, demDa[g.ma] || 0, tiet[g.ma] || 0, demSap[g.ma] || 0, vang[g.ma] ? vang[g.ma].size : 0])];
+      const lich = [['LỊCH DẠY THAY – TỔ TOÁN'], [], ['Ngày', 'Thứ', 'Buổi', 'Tiết', 'Lớp', 'Môn', 'Người vắng', 'Người dạy thay', 'Ghi chú'],
+        ...nam.map(x => [x.ngay.split('-').reverse().join('/'), THU[ngayD(x.ngay).getDay()], BUOI[x.buoi], x.tiet, x.lop, x.mon, tenGv(x.vang), x.thay ? tenGv(x.thay) : 'Chưa phân công', x.ly_do || ''])];
+      const wb = XLSX.utils.book_new(), s1 = XLSX.utils.aoa_to_sheet(tk), s2 = XLSX.utils.aoa_to_sheet(lich);
+      s1['!cols'] = [{ wch: 5 }, { wch: 26 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 24 }];
+      s2['!cols'] = [{ wch: 11 }, { wch: 5 }, { wch: 7 }, { wch: 5 }, { wch: 8 }, { wch: 8 }, { wch: 24 }, { wch: 24 }, { wch: 30 }];
+      XLSX.utils.book_append_sheet(wb, s1, 'Thong ke'); XLSX.utils.book_append_sheet(wb, s2, 'Lich day thay');
+      XLSX.writeFile(wb, `DayThay_ToToan_${h}.xlsx`);
+    } catch (e) { alert('Không tạo được tệp Excel: ' + e.message); }
+    b.disabled = false;
+  }
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-dtgv]');
+    if (g) { e.preventDefault(); dtGv = g.dataset.dtgv; dat('to_dt_gv', dtGv); if (dtGv) $('#dtTkbGv').value = dtGv; veDt(); if (g.tagName === 'A') $('#dtLich').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+  $('#dtCuChk').onchange = e => { dtCu = e.target.checked; veDt(); };
+  $('#dtTkbGv').onchange = veTkb;
+  $('#dtXls').onclick = taiXls;
+  $('#dtIn').onclick = () => print();
+
   function ve() {
     const a = dsViec('toan_truong'), b = dsViec('to_toan');
     $('#vTruong').innerHTML = a.html; $('#vTo').innerHTML = b.html;
     $('#nNay').textContent = a.nay + b.nay; $('#nTuan').textContent = a.tuan + b.tuan; $('#nKhong').textContent = a.khong + b.khong; $('#nCv').textContent = D.cv.length;
-    veKh(); veCv(); veGa();
+    veKh(); veCv(); veGa(); veDt();
     $('#capNhat').textContent = `Cập nhật ${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}${D.tuan ? ' · tuần ' + D.tuan : ''}`;
   }
 
   function chuyen(t) {
-    if (t !== 'giaoan' && t !== 'gv') t = 'viec';
+    if (t !== 'giaoan' && t !== 'gv' && t !== 'dt') t = 'viec';
     document.querySelectorAll('#tab button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
     $('#pViec').classList.toggle('an', t !== 'viec');
     $('#pGv').classList.toggle('an', t !== 'gv');
     $('#pGa').classList.toggle('an', t !== 'giaoan');
+    $('#pDt').classList.toggle('an', t !== 'dt');
     if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
   }
 
