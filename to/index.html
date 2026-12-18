@@ -125,7 +125,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
 .bang th{font-size:12.5px;color:var(--phu);font-weight:600;white-space:nowrap;background:var(--nen)}
 .bang td.so,.bang th.so{text-align:center}
 .bang tr.ngay td{background:var(--toi);font-weight:700;font-size:13.5px}
-.bang tr.cua td{background:var(--xanhbg)}
+.bang tr.dongChon td{background:var(--xanhbg)}
 .bang tr.tong td{font-weight:700;border-top:2px solid var(--vien)}
 .bang select{max-width:100%;min-width:220px;padding:5px 6px;border:1px solid var(--vien);border-radius:8px;background:var(--the);color:var(--chu);font:inherit;font-size:13.5px}
 .bang .ten{background:none;padding:0}
@@ -144,7 +144,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
 /* thống kê dạy thay: lưới thẻ, lấp đầy bề ngang */
 .luoiTk{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .oTk{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:8px 12px;border:1px solid var(--vien);border-radius:12px;background:var(--the);color:var(--chu);text-decoration:none}
-.oTk:hover{border-color:var(--chinh)} .oTk.cua{background:var(--xanhbg);border-color:var(--xanh)}
+.oTk:hover{border-color:var(--chinh)} .oTk.oChon{background:var(--xanhbg);border-color:var(--xanh);box-shadow:0 0 0 1px var(--xanh)}
 .oTk .ten{background:none;padding:0;border-radius:0;font-weight:600;color:var(--chinh);font-size:14.5px} .oTk .so{font-size:22px;font-weight:800;line-height:1;text-align:right}
 .oTk .so small{font-size:12px;font-weight:500;color:var(--phu)}
 .oTk .thanh{grid-column:1/-1;height:5px;border-radius:3px;background:var(--nen);overflow:hidden} .oTk .thanh i{display:block;height:100%;background:var(--chinh);border-radius:3px}
@@ -284,7 +284,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   </section>
   <section class="hop" style="margin-bottom:14px">
     <h2>📅 Lịch dạy thay</h2>
-    <div class="gv" id="dtChonGv"></div>
+    <div class="loc" id="dtChonGv" style="font-size:14px"></div>
     <div class="loc"><label style="font-size:14px"><input type="checkbox" id="dtCuChk"> Hiện cả các ngày đã qua</label></div>
     <div class="cuon" id="dtLich"></div>
   </section>
@@ -663,15 +663,16 @@ async function veWord(blob, hop) {
       $('#dtTkbGv').classList.remove('an');
       // bảng thống kê
       const lon = Math.max(1, ...t.gv.map(g => sl.tong(g.ma)));
-      $('#dtTk').innerHTML = '<div class="luoiTk">' + t.gv.map(g => `<a href="#dt" class="oTk${g.ma === dtGv ? ' cua' : ''}" data-dtgv="${esc(g.ma)}"><span class="ten">${esc(g.ten)}</span><span class="so">${sl.tong(g.ma)} <small>tiết</small></span><span class="thanh"><i style="width:${Math.round(sl.tong(g.ma) / lon * 100)}%"></i></span></a>`).join('') +
+      $('#dtTk').innerHTML = '<div class="luoiTk">' + t.gv.map(g => `<a href="#dt" class="oTk${g.ma === dtGv ? ' oChon' : ''}" data-dtgv="${esc(g.ma)}"><span class="ten">${esc(g.ten)}</span><span class="so">${sl.tong(g.ma)} <small>tiết</small></span><span class="thanh"><i style="width:${Math.round(sl.tong(g.ma) / lon * 100)}%"></i></span></a>`).join('') +
         `<div class="oTk tong"><span class="ten">Cả tổ</span><span class="so">${tongTiet} <small>tiết</small></span></div></div>`;
       // lịch dạy thay
       if (dtGv && !t.gv.some(g => g.ma === dtGv)) dtGv = '';
-      $('#dtChonGv').innerHTML = `<button data-dtgv="" class="${dtGv ? '' : 'on'}">Tất cả</button>` + t.gv.map(g => `<button data-dtgv="${esc(g.ma)}" class="${g.ma === dtGv ? 'on' : ''}">${esc(g.ten)}</button>`).join('');
+      $('#dtChonGv').innerHTML = dtGv ? `<span>Đang xem lịch của <b>${esc(tenGv(dtGv))}</b></span><button class="nut nho" type="button" data-dtgv="">✕ Xem cả tổ</button>`
+        : '<span style="color:var(--phu)">Đang xem cả tổ · bấm tên ở bảng trên để xem lịch của một thầy cô</span>';
       const loc = (D.dt || []).filter(x => !dtGv || x.vang === dtGv || x.thay === dtGv);
       const toi = loc.filter(x => x.ngay >= h), cu = loc.filter(x => x.ngay < h).sort((a, b) => a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : 0);   // ngày gần nhất trước, trong ngày giữ thứ tự tiết
       const dong = ds => { let n = ''; return ds.map(x => { const dau = x.ngay !== n ? `<tr class="ngay"><td colspan="6">${ngayDu(x.ngay)}${x.ngay === h ? ' · hôm nay' : ''}</td></tr>` : ''; n = x.ngay;
-        return dau + `<tr${dtGv && x.thay === dtGv ? ' class="cua"' : ''}><td>${BUOI[x.buoi]}</td><td class="so">${x.tiet}</td><td>${esc(tenTiet(x))}</td><td>${esc(tenGv(x.vang))}</td><td>${x.thay ? '<b>' + esc(tenGv(x.thay)) + '</b>' : '<span class="chua">Chưa phân công</span>'}</td><td style="color:var(--phu);font-size:13px">${esc(x.ly_do || '')}</td></tr>`; }).join(''); };
+        return dau + `<tr${dtGv && x.thay === dtGv ? ' class="dongChon"' : ''}><td>${BUOI[x.buoi]}</td><td class="so">${x.tiet}</td><td>${esc(tenTiet(x))}</td><td>${esc(tenGv(x.vang))}</td><td>${x.thay ? '<b>' + esc(tenGv(x.thay)) + '</b>' : '<span class="chua">Chưa phân công</span>'}</td><td style="color:var(--phu);font-size:13px">${esc(x.ly_do || '')}</td></tr>`; }).join(''); };
       const dau = '<table class="bang"><thead><tr><th>Buổi</th><th class="so">Tiết</th><th>Lớp</th><th>Người vắng</th><th>Người dạy thay</th><th>Ghi chú</th></tr></thead><tbody>';
       $('#dtLich').innerHTML = (toi.length ? dau + dong(toi) + '</tbody></table>' : `<div class="rong">${dtGv ? 'Thầy cô này' : 'Tổ'} không có lịch dạy thay từ hôm nay. 🌿</div>`) +
         (dtCu ? (cu.length ? '<div class="nhom">Các ngày đã qua · ' + cu.length + ' tiết</div>' + dau + dong(cu) + '</tbody></table>' : '<div class="rong">Không có lịch dạy thay đã qua.</div>') : '');
@@ -946,8 +947,8 @@ async function veWord(blob, hop) {
     b.disabled = false;
   }
   document.addEventListener('click', e => {
-    const g = e.target.closest('[data-dtgv]');
-    if (g) { e.preventDefault(); dtGv = g.dataset.dtgv; dat('to_dt_gv', dtGv); if (dtGv) $('#dtTkbGv').value = dtGv; veDt(); if (g.tagName === 'A') $('#dtLich').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    const g = e.target.closest('[data-dtgv]');                         // bấm lại ô đang chọn = bỏ chọn, xem cả tổ
+    if (g) { e.preventDefault(); dtGv = g.tagName === 'A' && g.dataset.dtgv === dtGv ? '' : g.dataset.dtgv; dat('to_dt_gv', dtGv); if (dtGv) $('#dtTkbGv').value = dtGv; veDt(); if (g.tagName === 'A') $('#dtLich').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   });
   $('#dtCuChk').onchange = e => { dtCu = e.target.checked; veDt(); };
   $('#dtTkbGv').onchange = veTkb;
