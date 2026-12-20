@@ -173,7 +173,7 @@ header .hn,#doi{white-space:nowrap;flex:none}
   document.getElementById("kepnut").onclick=function(){fi.click()};
   fi.onchange=function(){tep.style.display=fi.files[0]?"block":"none";tep.textContent=fi.files[0]?"📎 "+fi.files[0].name+" (bấm Gửi; ghi lớp + bài vào ô chữ)":""};
   o.addEventListener("input",function(){o.style.height="auto";o.style.height=Math.min(o.scrollHeight,120)+"px"});
-  o.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();document.getElementById("f").requestSubmit()}});
+  o.addEventListener("keydown",function(e){if(e.isComposing||e.keyCode===229)return;if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();document.getElementById("f").requestSubmit()}});
   function doc(file){return new Promise(function(ok,loi){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1])};r.onerror=loi;r.readAsDataURL(file)})}
   var cho=0;
   document.getElementById("f").onsubmit=async function(e){
