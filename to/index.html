@@ -88,18 +88,18 @@ main{max-width:1180px;margin:0 auto;padding:16px}
 .cay .cv .t:before{content:"📄 "}
 .cay .cv .m{font-size:12px}
 /* thẻ STEM: mỗi thư mục ngoài cùng một màu (--h), mỗi loại tệp một nhãn màu */
-#gaStem{--sn:95%;--sv:84%;--sc:32%;--si:50%}
-#gaStem .cay>details{margin:0 0 8px;border:1px solid hsl(var(--h) 45% var(--sv));border-left:5px solid hsl(var(--h) 65% var(--si));border-radius:12px;overflow:hidden}
-#gaStem .cay>details>summary{background:hsl(var(--h) 75% var(--sn));border-radius:0;padding:9px 10px}
-#gaStem .cay summary{color:hsl(var(--h) 60% var(--sc))}
-#gaStem .cay summary:before{content:"";flex:none;width:20px;height:16px;background:hsl(var(--h) 65% var(--si));clip-path:polygon(0 10%,8% 0,38% 0,48% 16%,94% 16%,100% 26%,100% 92%,94% 100%,6% 100%,0 92%)}
-#gaStem .cay .con summary:before{width:17px;height:13px;opacity:.75}
-#gaStem .cay summary small{flex:none;min-width:24px;text-align:center;padding:0 7px;border-radius:999px;color:#fff;font-weight:600;background:hsl(var(--h) 55% 40%)}
-#gaStem .cay .con summary small{color:inherit;background:hsl(var(--h) 65% var(--sn))}
-#gaStem .cay summary:hover{background:hsl(var(--h) 70% var(--sv))}
-#gaStem .cay summary.dang{background:hsl(var(--h) 75% var(--sv));box-shadow:inset 3px 0 0 hsl(var(--h) 65% var(--si))}
-#gaStem .cay .con{border-left-color:hsl(var(--h) 45% var(--sv))}
-#gaStem .cay>details>.con{padding:4px 6px 6px 8px}
+#gaStem,#gaKho{--sn:95%;--sv:84%;--sc:32%;--si:50%}
+:is(#gaStem,#gaKho) .cay>details{margin:0 0 8px;border:1px solid hsl(var(--h) 45% var(--sv));border-left:5px solid hsl(var(--h) 65% var(--si));border-radius:12px;overflow:hidden}
+:is(#gaStem,#gaKho) .cay>details>summary{background:hsl(var(--h) 75% var(--sn));border-radius:0;padding:9px 10px}
+:is(#gaStem,#gaKho) .cay summary{color:hsl(var(--h) 60% var(--sc))}
+:is(#gaStem,#gaKho) .cay summary:before{content:"";flex:none;width:20px;height:16px;background:hsl(var(--h) 65% var(--si));clip-path:polygon(0 10%,8% 0,38% 0,48% 16%,94% 16%,100% 26%,100% 92%,94% 100%,6% 100%,0 92%)}
+:is(#gaStem,#gaKho) .cay .con summary:before{width:17px;height:13px;opacity:.75}
+:is(#gaStem,#gaKho) .cay summary small{flex:none;min-width:24px;text-align:center;padding:0 7px;border-radius:999px;color:#fff;font-weight:600;background:hsl(var(--h) 55% 40%)}
+:is(#gaStem,#gaKho) .cay .con summary small{color:inherit;background:hsl(var(--h) 65% var(--sn))}
+:is(#gaStem,#gaKho) .cay summary:hover{background:hsl(var(--h) 70% var(--sv))}
+:is(#gaStem,#gaKho) .cay summary.dang{background:hsl(var(--h) 75% var(--sv));box-shadow:inset 3px 0 0 hsl(var(--h) 65% var(--si))}
+:is(#gaStem,#gaKho) .cay .con{border-left-color:hsl(var(--h) 45% var(--sv))}
+:is(#gaStem,#gaKho) .cay>details>.con{padding:4px 6px 6px 8px}
 #gaStem .cay .cv .t{display:flex;gap:8px;align-items:flex-start}
 #gaStem .cay .cv .t:before{content:none}
 #gaStem .loai{--l:215;flex:none;width:50px;text-align:center;margin-top:2px;padding:1px 5px;border-radius:6px;font-size:10.5px;line-height:16px;font-weight:700;color:#fff;background:hsl(var(--l) 62% 42%)}
@@ -108,7 +108,7 @@ main{max-width:1180px;margin:0 auto;padding:16px}
 #gaStem #stThem{background:#047857;border-color:#047857;color:#fff}
 #gaStem #stGui{background:#2563eb;border-color:#2563eb;color:#fff}
 #gaStem #stGuiThu{background:#7c3aed;border-color:#7c3aed;color:#fff}
-@media (prefers-color-scheme:dark){#gaStem{--sn:20%;--sv:30%;--sc:80%;--si:58%}}
+@media (prefers-color-scheme:dark){#gaStem,#gaKho{--sn:20%;--sv:30%;--sc:80%;--si:58%}}
 .cv .m{color:var(--phu);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
 .cv .tom{white-space:pre-line;font-size:14px;margin-top:6px;color:var(--chu)}
 .cv .h{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
@@ -210,6 +210,50 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   body.inPhieu .phieuNut{display:none!important} body.inPhieu .phieu{max-width:none;border-radius:0;padding:0;margin:0;break-after:page} body.inPhieu .phieu:last-child{break-after:auto}}
 @media (max-width:600px){header{padding:8px}header>div,header>img{display:none}nav{margin-left:0;width:100%;gap:4px}nav button{flex:1;white-space:nowrap;font-size:12.5px;padding:7px 4px}}
 @media (max-width:760px){.cot{grid-template-columns:1fr}.dem{grid-template-columns:repeat(2,1fr)}header small{display:none}nav button{padding:6px 9px}}
+/* MAU-NOI */
+@media screen{
+/* mỗi tab, mỗi khung một màu --m */
+[data-tab=viec],[data-che=kho],[data-khoi="11"],[data-loc=toan_truong],[data-loc=""]{--m:#2563eb}
+[data-tab=gv],[data-che=bot],[data-khoi=khac]{--m:#c2410c}
+[data-tab=giaoan],[data-khoi="12"],[data-loc=kh]{--m:#7c3aed}
+[data-tab=dt],[data-che=stem],[data-khoi="10"],[data-loc=to_toan],[data-gd=da]{--m:#047857}
+[data-gd=chua]{--m:#b45309}
+:is(#tab,.loc) button:is([data-tab],[data-che],[data-khoi],[data-loc]){background:color-mix(in srgb,var(--m) 11%,var(--the));border-color:color-mix(in srgb,var(--m) 38%,var(--the));font-weight:600}
+:is(#tab,.loc) button:is([data-tab],[data-che],[data-khoi],[data-loc]):hover{background:color-mix(in srgb,var(--m) 22%,var(--the))}
+:is(#tab,.loc) button:is([data-tab],[data-che],[data-khoi],[data-loc]).on{background:var(--m);border-color:var(--m);color:#fff}
+.loc button.on small{color:inherit;opacity:.85}
+.gaTab button{border-radius:10px 10px 0 0;color:color-mix(in srgb,var(--m) 65%,var(--chu))}
+.gaTab button.on{color:var(--chu);background:color-mix(in srgb,var(--m) 14%,var(--the));border-bottom-color:var(--m)}
+header{border-bottom:3px solid #2563eb}
+.hop{--m:#2563eb;border-top:4px solid var(--m)}
+.hop>h2{color:color-mix(in srgb,var(--m) 72%,var(--chu))}
+#pViec .cot .hop:nth-child(2){--m:#047857} #pViec>.hop{--m:#7c3aed} #pGv .hop{--m:#c2410c} #gaKho{--m:#2563eb} #gaStem{--m:#047857}
+#pDt>.hop:nth-of-type(2){--m:#c2410c} #pDt>.hop:nth-of-type(3){--m:#047857} #pDt>.hop:nth-of-type(4){--m:#7c3aed} .hop.tt{--m:#b45309} .hop.sap{border:2px solid var(--m);border-top-width:4px}
+.dem div{--m:var(--chinh);background:color-mix(in srgb,var(--m) 13%,var(--the));border-color:color-mix(in srgb,var(--m) 35%,var(--the));border-left:5px solid var(--m)}
+.dem .d1{--m:var(--do)} .dem .d2{--m:var(--vang)} .dem .d4{--m:var(--xanh)} .dem b{font-size:28px} .dem span{color:var(--chu)}
+.nhom.nay,.nhom.tuan,.nhom.khong{display:inline-block;padding:3px 10px;border-radius:8px}
+.nhom.nay{background:var(--dobg)} .nhom.tuan{background:var(--vangbg)} .nhom.khong{background:var(--nen)}
+.han.nay{background:#c2410c;color:#fff} .han.tuan{background:#b45309;color:#fff} .han.khong{background:#64748b;color:#fff}
+.xem{border-color:color-mix(in srgb,#2563eb 25%,var(--vien))} .xem h3{color:color-mix(in srgb,var(--chinh) 65%,var(--chu))}
+.xem .cong :is(a,button){background:var(--toi);border-color:color-mix(in srgb,var(--chinh) 40%,var(--the));font-weight:600}
+#dsCv .cv{--m:#2563eb;border:1px solid color-mix(in srgb,var(--m) 22%,var(--the));border-left:5px solid var(--m);margin-bottom:6px;background:color-mix(in srgb,var(--m) 5%,var(--the))}
+#dsCv .cv.l-kh{--m:#7c3aed} #dsCv .cv.l-to_toan{--m:#047857}
+#dsCv .cv:hover{background:color-mix(in srgb,var(--m) 13%,var(--the))} #dsCv .cv.on{background:color-mix(in srgb,var(--m) 20%,var(--the));border-color:var(--m)}
+#dsCv .the{background:color-mix(in srgb,var(--m) 18%,var(--the));color:color-mix(in srgb,var(--m) 65%,var(--chu));font-weight:600}
+#dsGa .nPdf,#dsGa .nWord{color:#fff;font-size:10.5px;font-weight:700;line-height:16px;padding:1px 8px;border-radius:6px;background:#b42318} #dsGa .nWord{background:#2b57b0}
+#dsGa .the{background:var(--xanhbg);color:var(--xanh);font-weight:600}
+#gvChon button[data-gv]:not([data-gv=""]){background:hsl(var(--h) 70% 50%/.13);border-color:hsl(var(--h) 55% 50%/.5)}
+#gvChon button.on[data-gv]{background:hsl(var(--h) 60% 35%);border-color:hsl(var(--h) 60% 35%);color:#fff}
+.bang th{background:#2563eb;color:#fff} .bang th:first-child{border-radius:8px 0 0 0} .bang th:last-child{border-radius:0 8px 0 0}
+#dtTkb .bang th{background:#7c3aed} #dtLich .bang th{background:#047857} #dtLich .bang tr.ngay td{background:var(--xanhbg)}
+.tkb td.co{--m:#64748b;background:color-mix(in srgb,var(--m) 20%,var(--the));color:color-mix(in srgb,var(--m) 60%,var(--chu));border:2px solid var(--the);border-radius:8px}
+.tkb td.k10{--m:#059669} .tkb td.k11{--m:#2563eb} .tkb td.k12{--m:#9333ea}
+.oTk:not(.tong):not(.oChon){background:color-mix(in srgb,var(--m) 8%,var(--the));border-color:color-mix(in srgb,var(--m) 32%,var(--the))}
+.oTk{--m:#2563eb} .oTk:nth-child(6n+2){--m:#059669} .oTk:nth-child(6n+3){--m:#d97706} .oTk:nth-child(6n+4){--m:#9333ea} .oTk:nth-child(6n+5){--m:#db2777} .oTk:nth-child(6n){--m:#0891b2}
+.oTk:not(.tong) .ten{color:color-mix(in srgb,var(--m) 65%,var(--chu))} .oTk .thanh i{background:var(--m)}
+.sapDau{background:#2563eb;color:#fff} .sapDau.nay{background:#c2410c;color:#fff}
+}
+/* HET-MAU-NOI */
 </style>
 </head>
 <body>
@@ -431,7 +475,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
       : (!loc || m.loai === loc));
     if (!ds.some(m => m.id === chon) && innerWidth > 900) chon = ds[0] ? ds[0].id : '';
     const the = l => l === 'kh' ? '📘 Kế hoạch tổ' : l === 'to_toan' ? '📐 Tổ Toán' : '🏛 Toàn trường';
-    $('#dsCv').innerHTML = ds.length ? ds.map(m => { const x = m.x || {}; return `<div class="cv${m.id === chon ? ' on' : ''}" data-chon="${esc(m.id)}">
+    $('#dsCv').innerHTML = ds.length ? ds.map(m => { const x = m.x || {}; return `<div class="cv l-${esc(m.loai)}${m.id === chon ? ' on' : ''}" data-chon="${esc(m.id)}">
       <div class="t">${esc(m.ten)}</div>
       <div class="m">${x.so ? `<span>Số ${esc(x.so)}</span>` : ''}${x.ngay_vb ? `<span>${esc(x.ngay_vb)}</span>` : (x.nhan ? `<span>Nhận ${esc(x.nhan.slice(0, 10))}</span>` : '')}<span class="the">${the(m.loai)}</span>${x.han && x.han >= D.hom_nay ? `<span class="han tuan">Hạn ${ngay(x.han)}</span>` : ''}</div>
     </div>`; }).join('') : '<div class="rong">Không có văn bản phù hợp.</div>';
@@ -560,9 +604,9 @@ async function veWord(blob, hop) {
     const dem = n => n.bai.length + Object.values(n.thu).reduce((a, c) => a + dem(c), 0);
     const coChon = n => n.bai.some(g => g.id === chonGa) || Object.values(n.thu).some(coChon);
     const ve = (n, khoa) => Object.keys(n.thu).sort(xepThu).map(k => { const c = n.thu[k], kk = khoa + '/' + k;
-        return `<details data-mo="${esc(kk)}"${t || MO.has(kk) || coChon(c) ? ' open' : ''}><summary>${esc(k)} <small>${dem(c)}</small></summary><div class="con">${ve(c, kk)}</div></details>`; }).join('') +
+        return `<details${n === goc ? ` style="--h:${/kỳ II$/.test(k) ? 28 : /^Chuyên đề/.test(k) ? 280 : /kỳ I$/.test(k) ? 215 : [150, 345, 185, 55][Object.keys(n.thu).sort(xepThu).indexOf(k) % 4]}"` : ''} data-mo="${esc(kk)}"${t || MO.has(kk) || coChon(c) ? ' open' : ''}><summary>${esc(k)} <small>${dem(c)}</small></summary><div class="con">${ve(c, kk)}</div></details>`; }).join('') +
       n.bai.sort((a, b) => soSanh(a.ten, b.ten)).map(g => `<div class="cv ga${g.id === chonGa ? ' on' : ''}" data-ga="${g.id}"><div class="t">${esc(g.ten)}</div>
-        <div class="m">${laCh(g) ? '<span class="the">✅ CV 5512</span>' : ''}${g.pdf ? '<span>PDF</span>' : ''}${g.word ? '<span>Word</span>' : ''}</div></div>`).join('');
+        <div class="m">${laCh(g) ? '<span class="the">✅ CV 5512</span>' : ''}${g.pdf ? '<span class="nPdf">PDF</span>' : ''}${g.word ? '<span class="nWord">WORD</span>' : ''}</div></div>`).join('');
     $('#dsGa').innerHTML = ds.length ? `<div class="cay">${ve(goc, gaGd + gaKhoi)}</div>` : `<div class="rong">${!ga.length ? 'Chưa có danh sách giáo án (máy của cô Lan cần bật để cập nhật).'
       : t ? 'Không có giáo án phù hợp.' : gaGd === 'da' ? 'Khối này chưa có giáo án nào đã chuẩn hoá. Mỗi lần trợ lý xuất giáo án theo CV 5512, bản đó tự vào đây.' : 'Khối này chưa có giáo án.'}</div>`;
     veXemGa(ds);
@@ -879,7 +923,7 @@ async function veWord(blob, hop) {
   function veTkb() {
     const t = TKB(), m = $('#dtTkbGv').value, o = {};
     t.lich.filter(x => x[0] === m).forEach(x => { o[`${x[1]}${x[2]}${x[3]}`] = tenTiet({ lop: x[5], mon: x[4] }); });
-    const hang = (b, tiet) => `<tr${b === 'C' && tiet === 1 ? ' class="giua"' : ''}><td class="b">${tiet === 1 ? BUOI[b] + ' ' : ''}${tiet}</td>${[2, 3, 4, 5, 6, 7].map(th => { const v = o[`${th}${b}${tiet}`]; return `<td${v ? ' class="co"' : ''}>${v ? esc(v) : ''}</td>`; }).join('')}</tr>`;
+    const hang = (b, tiet) => `<tr${b === 'C' && tiet === 1 ? ' class="giua"' : ''}><td class="b">${tiet === 1 ? BUOI[b] + ' ' : ''}${tiet}</td>${[2, 3, 4, 5, 6, 7].map(th => { const v = o[`${th}${b}${tiet}`]; return `<td${v ? ` class="co k${khoi(v)}"` : ''}>${v ? esc(v) : ''}</td>`; }).join('')}</tr>`;
     $('#dtTkb').innerHTML = `<table class="bang tkb"><thead><tr><th>Tiết</th>${[2, 3, 4, 5, 6, 7].map(th => `<th>Thứ ${th}</th>`).join('')}</tr></thead><tbody>` +
       ['S', 'C'].map(b => [1, 2, 3, 4, 5].map(tt => hang(b, tt)).join('')).join('') + '</tbody></table>';
   }
