@@ -87,6 +87,28 @@ main{max-width:1180px;margin:0 auto;padding:16px}
 .cay .cv .t{font-weight:500;font-size:14px}
 .cay .cv .t:before{content:"📄 "}
 .cay .cv .m{font-size:12px}
+/* thẻ STEM: mỗi thư mục ngoài cùng một màu (--h), mỗi loại tệp một nhãn màu */
+#gaStem{--sn:95%;--sv:84%;--sc:32%;--si:50%}
+#gaStem .cay>details{margin:0 0 8px;border:1px solid hsl(var(--h) 45% var(--sv));border-left:5px solid hsl(var(--h) 65% var(--si));border-radius:12px;overflow:hidden}
+#gaStem .cay>details>summary{background:hsl(var(--h) 75% var(--sn));border-radius:0;padding:9px 10px}
+#gaStem .cay summary{color:hsl(var(--h) 60% var(--sc))}
+#gaStem .cay summary:before{content:"";flex:none;width:20px;height:16px;background:hsl(var(--h) 65% var(--si));clip-path:polygon(0 10%,8% 0,38% 0,48% 16%,94% 16%,100% 26%,100% 92%,94% 100%,6% 100%,0 92%)}
+#gaStem .cay .con summary:before{width:17px;height:13px;opacity:.75}
+#gaStem .cay summary small{flex:none;min-width:24px;text-align:center;padding:0 7px;border-radius:999px;color:#fff;font-weight:600;background:hsl(var(--h) 55% 40%)}
+#gaStem .cay .con summary small{color:inherit;background:hsl(var(--h) 65% var(--sn))}
+#gaStem .cay summary:hover{background:hsl(var(--h) 70% var(--sv))}
+#gaStem .cay summary.dang{background:hsl(var(--h) 75% var(--sv));box-shadow:inset 3px 0 0 hsl(var(--h) 65% var(--si))}
+#gaStem .cay .con{border-left-color:hsl(var(--h) 45% var(--sv))}
+#gaStem .cay>details>.con{padding:4px 6px 6px 8px}
+#gaStem .cay .cv .t{display:flex;gap:8px;align-items:flex-start}
+#gaStem .cay .cv .t:before{content:none}
+#gaStem .loai{--l:215;flex:none;width:50px;text-align:center;margin-top:2px;padding:1px 5px;border-radius:6px;font-size:10.5px;line-height:16px;font-weight:700;color:#fff;background:hsl(var(--l) 62% 42%)}
+#gaStem .loai.pdf{--l:4} #gaStem .loai.xls{--l:150;background:hsl(150 70% 29%)} #gaStem .loai.ppt{--l:22;background:hsl(22 80% 40%)} #gaStem .loai.anh{--l:285} #gaStem .loai.web{--l:190;background:hsl(190 80% 30%)} #gaStem .loai.khac{background:#64748b}
+#gaStem .cay .cv .m{margin-left:58px}
+#gaStem #stThem{background:#047857;border-color:#047857;color:#fff}
+#gaStem #stGui{background:#2563eb;border-color:#2563eb;color:#fff}
+#gaStem #stGuiThu{background:#7c3aed;border-color:#7c3aed;color:#fff}
+@media (prefers-color-scheme:dark){#gaStem{--sn:20%;--sv:30%;--sc:80%;--si:58%}}
 .cv .m{color:var(--phu);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
 .cv .tom{white-space:pre-line;font-size:14px;margin-top:6px;color:var(--chu)}
 .cv .h{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
@@ -301,7 +323,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
   </section>
   <section class="hop an" id="gaStem">
     <h2>🔬 Giáo án STEM <small style="color:var(--phu);font-weight:400;font-size:13px" id="stDem"></small></h2>
-    <div class="loc"><button type="button" id="stThem">➕ Thêm thư mục</button><button type="button" id="stGui">📤 Đưa tệp lên</button><button type="button" id="stGuiThu">🗂 Đưa cả thư mục lên</button><button type="button" id="stLai" title="Tải lại cây thư mục">↻</button>
+    <div class="loc"><button type="button" id="stThem"><b>＋</b> Thêm thư mục</button><button type="button" id="stGui">📤 Đưa tệp lên</button><button type="button" id="stGuiThu">🗂 Đưa cả thư mục lên</button><button type="button" id="stLai" title="Tải lại cây thư mục">↻</button>
       <input id="stTim" type="search" placeholder="Tìm tên tệp, thư mục…"></div>
     <div class="goiy" id="stO"></div><div class="loi" id="stBao" role="status" aria-live="polite"></div>
     <div class="chia" id="chiaSt"><div class="ds" id="dsSt"></div><div class="xem" id="xemSt"></div></div>
@@ -603,6 +625,12 @@ async function veWord(blob, hop) {
       if (!ST.ds) $('#dsSt').innerHTML = `<div class="rong">⚠️ Chưa tải được cây thư mục: ${esc(e.message)} Bấm ↻ để thử lại.</div>`; else baoSt('⚠️ ' + e.message);
     }
   }
+  function loaiSt(p) {                                                        // nhãn màu theo loại tệp
+    const d = (/\.([a-z0-9]{1,5})$/i.exec(tenCuoi(p)) || [])[1], k = (d || '').toLowerCase();
+    const [lop, chu] = k === 'pdf' ? ['pdf', 'PDF'] : /^docx?$/.test(k) ? ['doc', 'WORD'] : /^(xls[xm]?|csv)$/.test(k) ? ['xls', k === 'csv' ? 'CSV' : 'EXCEL'] : /^pptx?$/.test(k) ? ['ppt', 'PPT']
+      : /^(png|jpe?g|gif|webp|svg|heic)$/.test(k) ? ['anh', 'ẢNH'] : /^html?$/.test(k) ? ['web', 'WEB'] : ['khac', (k || 'tệp').toUpperCase()];
+    return `<b class="loai ${lop}">${chu}</b>`;
+  }
   function veSt() {
     const t = boDau(ST.tim), goc = { thu: {}, tep: [], p: '' }, nut = { '': goc };
     const thu = p => { if (nut[p]) return nut[p]; const i = p.lastIndexOf('/'), cha = thu(i < 0 ? '' : p.slice(0, i)); return nut[p] = cha.thu[tenCuoi(p)] = { thu: {}, tep: [], p }; };
@@ -611,9 +639,11 @@ async function veWord(blob, hop) {
     const dem = n => n.tep.length + Object.values(n.thu).reduce((a, c) => a + dem(c), 0);
     const chua = (n, p) => p && (p + '/').startsWith(n.p + '/');
     const co = kb => kb > 1024 ? (kb / 1024).toFixed(1).replace('.', ',') + ' MB' : kb + ' KB';
+    const MAU = [215, 150, 28, 280, 345, 185, 55, 250, 100, 5];               // màu theo thứ tự thư mục ngoài cùng, tìm kiếm không làm đổi màu
+    const ngoai = [...new Set(ST.ds.filter(x => x.d || x.p.includes('/')).map(x => x.p.split('/')[0]))].sort(soSanh);
     const ve = n => Object.keys(n.thu).sort(soSanh).map(k => { const c = n.thu[k];
-        return `<details data-mo="${esc('stem/' + c.p)}"${t || MO.has('stem/' + c.p) || chua(c, ST.o) || chua(c, ST.chon) ? ' open' : ''}><summary data-stthu="${esc(c.p)}" class="${ST.o === c.p ? 'dang' : ''}">${esc(k)} <small>${dem(c)}</small></summary><div class="con">${ve(c) || '<div class="rong">Thư mục trống</div>'}</div></details>`; }).join('') +
-      n.tep.sort((a, b) => soSanh(tenCuoi(a.p), tenCuoi(b.p))).map(x => `<div class="cv${x.p === ST.chon ? ' on' : ''}" data-sttep="${esc(x.p)}"><div class="t">${esc(tenCuoi(x.p))}</div><div class="m"><span>${co(x.kb || 0)}</span>${x.sua ? `<span>${x.sua.split('-').reverse().join('/')}</span>` : ''}</div></div>`).join('');
+        return `<details${n === goc ? ` style="--h:${MAU[ngoai.indexOf(k) % MAU.length]}"` : ''} data-mo="${esc('stem/' + c.p)}"${t || MO.has('stem/' + c.p) || chua(c, ST.o) || chua(c, ST.chon) ? ' open' : ''}><summary data-stthu="${esc(c.p)}" class="${ST.o === c.p ? 'dang' : ''}">${esc(k)} <small>${dem(c)}</small></summary><div class="con">${ve(c) || '<div class="rong">Thư mục trống</div>'}</div></details>`; }).join('') +
+      n.tep.sort((a, b) => soSanh(tenCuoi(a.p), tenCuoi(b.p))).map(x => `<div class="cv${x.p === ST.chon ? ' on' : ''}" data-sttep="${esc(x.p)}"><div class="t">${loaiSt(x.p)}<span>${esc(tenCuoi(x.p))}</span></div><div class="m"><span>${co(x.kb || 0)}</span>${x.sua ? `<span>${x.sua.split('-').reverse().join('/')}</span>` : ''}</div></div>`).join('');
     $('#stDem').textContent = `· ${tep.length} tệp${ST.thieu ? ' (kho lớn, chưa hiện hết)' : ''}`;
     $('#dsSt').innerHTML = `<div class="cay">${ve(goc) || `<div class="rong">${t ? 'Không có tệp phù hợp.' : 'Kho STEM chưa có gì. Bấm ➕ Thêm thư mục để bắt đầu.'}</div>`}</div>`;
     veO();
