@@ -79,6 +79,9 @@ main{max-width:1180px;margin:0 auto;padding:16px}
 .cay summary:before{content:"📁";font-size:14px}
 .cay details[open]>summary:before{content:"📂"}
 .cay summary small{margin-left:auto;color:var(--phu);font-weight:400}
+.cay summary.dang{background:var(--toi);box-shadow:inset 3px 0 0 var(--chinh)}
+.cay summary,.cay .cv .t{overflow-wrap:anywhere}
+.xem pre{margin:0;padding:12px;background:var(--the);border:1px solid var(--vien);border-radius:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .cay .con{margin-left:14px;padding-left:8px;border-left:1px dashed var(--vien)}
 .cay .cv{padding:6px 8px;border-bottom:0}
 .cay .cv .t{font-weight:500;font-size:14px}
@@ -224,6 +227,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
       <li>Hai tab lớn: <b>📂 Chưa chuẩn hoá</b> (giáo án gốc của tổ) và <b>✅ Đã chuẩn hoá CV 5512</b>.</li>
       <li>Chọn <b>Khối 10 / 11 / 12</b>, rồi mở cây thư mục: <b>Học kỳ I → Học kỳ II → Chuyên đề</b> → Chương → Bài. Thư mục đã mở được nhớ cho lần sau.</li>
       <li>Ô tìm lọc trong khối đang chọn và tự mở thư mục có bài khớp. Bấm một bài để xem bên phải, có nút tải bản <b>PDF</b> hoặc <b>Word</b>.</li>
+      <li><b>🔬 STEM</b>: kho giáo án STEM chung của tổ. Bên trái là cây thư mục, bấm một tệp để đọc bên phải. Bấm <b>➕ Thêm thư mục</b> để tạo thư mục của mình, bấm vào thư mục đó rồi <b>📤 Đưa tệp lên</b> (hoặc <b>🗂 Đưa cả thư mục lên</b>). Mỗi tệp tối đa 45 MB; ai có mã tổ đều xem được. Trang không có nút xoá: đưa nhầm thì nhờ cô Lan xoá.</li>
       <li><b>🤖 Trợ lý soạn / chỉnh giáo án</b>: gửi giáo án để trợ lý chuẩn hoá theo CV 5512; bản xong tự vào tab Đã chuẩn hoá.</li>
     </ul>
     <h4>🔁 Dạy thay</h4>
@@ -241,7 +245,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     <ul>
       <li>Máy của cô Lan tắt vẫn xem và tải văn bản, giáo án bình thường (lấy thẳng từ OneDrive). Chỉ có danh sách mới thì chờ máy bật lại để cập nhật.</li>
       <li>Thấy số liệu cũ thì bấm <b>↻ Tải lại</b> ở cuối trang, hoặc tải lại trang (⌘ + R trên Mac, F5 trên Windows).</li>
-      <li>Trang chỉ để <b>xem</b>: thầy cô không sửa hay xoá được gì của tổ (riêng tab Dạy thay, tổ trưởng nhập bằng mã tổ trưởng).</li>
+      <li>Trang chỉ để <b>xem</b>: thầy cô không sửa hay xoá được gì của tổ (riêng thẻ 🔬 STEM thầy cô thêm được thư mục và giáo án; tab Dạy thay, tổ trưởng nhập bằng mã tổ trưởng).</li>
     </ul>
   </div>
 </dialog>
@@ -287,13 +291,21 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
 </main>
 
 <main id="pGa" class="an">
-  <div class="loc" id="gaChe"><button data-che="kho" class="on">📚 Kho giáo án của tổ</button><button data-che="bot">🤖 Trợ lý soạn / chỉnh giáo án</button></div>
+  <div class="loc" id="gaChe"><button data-che="kho" class="on">📚 Kho giáo án của tổ</button><button data-che="bot">🤖 Trợ lý soạn / chỉnh giáo án</button><button data-che="stem">🔬 STEM</button></div>
   <section class="hop" id="gaKho">
     <h2>📚 Kho giáo án <small style="color:var(--phu);font-weight:400;font-size:13px" id="gaDem"></small></h2>
     <div class="gaTab" id="gaGd"></div>
     <div class="loc" id="gaKhoi"></div>
     <div class="loc"><input id="gaTim" type="search" placeholder="Tìm tên bài, chương… (trong khối đang chọn)"></div>
     <div class="chia" id="chiaGa"><div class="ds" id="dsGa"></div><div class="xem" id="xemGa"></div></div>
+  </section>
+  <section class="hop an" id="gaStem">
+    <h2>🔬 Giáo án STEM <small style="color:var(--phu);font-weight:400;font-size:13px" id="stDem"></small></h2>
+    <div class="loc"><button type="button" id="stThem">➕ Thêm thư mục</button><button type="button" id="stGui">📤 Đưa tệp lên</button><button type="button" id="stGuiThu">🗂 Đưa cả thư mục lên</button><button type="button" id="stLai" title="Tải lại cây thư mục">↻</button>
+      <input id="stTim" type="search" placeholder="Tìm tên tệp, thư mục…"></div>
+    <div class="goiy" id="stO"></div><div class="loi" id="stBao" role="status" aria-live="polite"></div>
+    <div class="chia" id="chiaSt"><div class="ds" id="dsSt"></div><div class="xem" id="xemSt"></div></div>
+    <input type="file" id="stTep" multiple hidden><input type="file" id="stTepThu" webkitdirectory multiple hidden>
   </section>
   <iframe id="khungGa" class="an" title="Trợ lý giáo án"></iframe>
 </main>
@@ -412,7 +424,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
       return { ten: decodeURIComponent(r.headers.get('X-Ten') || 'van_ban'), blob: await r.blob() };
     };
     const quaMay = async () => {                       // máy tắt → máy chủ xin OneDrive đường tải tạm, tải thẳng từ OneDrive
-      const j = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ viec: 'to_tep', ma_to: await bam(ma.trim()), id: sha }) })).json();
+      const j = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ ma_to: await bam(ma.trim()) }, sha.startsWith('stem:') ? { viec: 'stem_tep', p: sha.slice(5) } : { viec: 'to_tep', id: sha })) })).json();
       if (!j.ok) throw new Error(j.loi || 'Không lấy được văn bản');
       const r = await fetch(j.url);
       if (!r.ok) throw new Error('OneDrive trả lỗi ' + r.status);
@@ -420,7 +432,7 @@ details.kh .chu{white-space:pre-line;font-size:14px;margin-top:8px;max-height:60
     };
     try {
       let f;
-      if (D.cua) { try { f = await quaMac(); } catch (e) { f = await quaMay(); } }
+      if (D.cua && !sha.startsWith('stem:')) { try { f = await quaMac(); } catch (e) { f = await quaMay(); } }
       else f = await quaMay();
       TEP[sha] = { url: URL.createObjectURL(f.blob), ten: f.ten, blob: f.blob };
     } catch (e) {
@@ -463,7 +475,8 @@ async function veWord(blob, hop) {
       cong.firstChild.onclick = () => { delete TEP[sha]; nd.innerHTML = '<div class="rong">⏳ Đang thử lại…</div>'; hienTep(sha, cong, nd, conChon, them); };
       return;
     }
-    cong.innerHTML = `<a href="${f.url}" download="${esc(f.ten)}">⬇️ Tải về</a><a href="${f.url}" target="_blank" rel="noopener">↗ Mở toàn màn hình</a>${them}`;
+    const trang = /\.(html?|svg|xml|xhtml)$/i.test(f.ten);                  // trang web do người khác đưa lên: chỉ chạy trong khung cách ly, không mở thẳng (tránh đọc mã tổ đã lưu)
+    cong.innerHTML = `<a href="${f.url}" download="${esc(f.ten)}">⬇️ Tải về</a>${trang ? '' : `<a href="${f.url}" target="_blank" rel="noopener">↗ Mở toàn màn hình</a>`}${them}`;
     if (/\.pdf$/i.test(f.ten)) nd.innerHTML = `<iframe src="${f.url}#view=FitH" title="${esc(f.ten)}"></iframe>`;
     else if (/\.(jpe?g|png|gif|webp)$/i.test(f.ten)) nd.innerHTML = `<img src="${f.url}" alt="${esc(f.ten)}">`;
     else if (/\.docx$/i.test(f.ten)) {
@@ -472,6 +485,22 @@ async function veWord(blob, hop) {
         const tam = document.createElement('div'); await veWord(f.blob, tam);
         if (conChon()) { nd.innerHTML = ''; nd.appendChild(tam); nd.classList.add('cotrang'); tam.className = 'wordhop'; window.dispatchEvent(new Event('resize')); }
       } catch (e) { nd.innerHTML = '<div class="rong">Không hiển thị được tệp Word này — bấm ⬇️ Tải về để mở.</div>'; }
+    } else if (/\.html?$/i.test(f.ten)) {
+      const k = document.createElement('iframe'); k.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals'); k.title = f.ten; k.srcdoc = await f.blob.text();
+      if (conChon()) { nd.innerHTML = ''; nd.appendChild(k); }
+    } else if (/\.(tex|sty|cls|bib|txt|md|csv|tsv|py|json|r|ggb\.txt)$/i.test(f.ten)) {
+      const chu = await f.blob.text(), k = document.createElement('pre'); k.textContent = chu.length > 400000 ? chu.slice(0, 400000) + '\n\n… (tệp dài, bấm ⬇️ Tải về để xem hết)' : chu;
+      if (conChon()) { nd.innerHTML = ''; nd.appendChild(k); }
+    } else if (/\.xlsx?$/i.test(f.ten)) {
+      nd.innerHTML = '<div class="rong">⏳ Đang mở bảng tính…</div>';
+      try {
+        await napJs('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+        const wb = XLSX.read(await f.blob.arrayBuffer(), { type: 'array' });
+        const than = wb.SheetNames.map(t => `<h3>${esc(t)}</h3>` + (wb.Sheets[t]['!ref'] ? XLSX.utils.sheet_to_html(wb.Sheets[t], { header: '', footer: '' }) : '<p>(trang trống)</p>')).join('');
+        const k = document.createElement('iframe'); k.setAttribute('sandbox', ''); k.title = f.ten;      // cách ly: nội dung ô không chạy được mã
+        k.srcdoc = `<meta charset="utf-8"><style>body{font:14px -apple-system,Segoe UI,Arial,sans-serif;margin:12px;color:#111;background:#fff}table{border-collapse:collapse;margin-bottom:18px}td{border:1px solid #cbd5e1;padding:3px 8px}h3{margin:6px 0}</style>${than}`;
+        if (conChon()) { nd.innerHTML = ''; nd.appendChild(k); }
+      } catch (e) { if (conChon()) nd.innerHTML = '<div class="rong">Không mở được bảng tính này — bấm ⬇️ Tải về để xem.</div>'; }
     } else nd.innerHTML = `<div class="rong">Tệp <b>${esc(f.ten)}</b> không xem trực tiếp được — bấm ⬇️ Tải về để mở.</div>`;
   }
 
@@ -547,7 +576,112 @@ async function veWord(blob, hop) {
     const k = $('#khungGa');
     if (che === 'bot' && !k.src) k.src = '../web/giaoan_web.html';
     k.classList.toggle('an', che !== 'bot');
+    $('#gaStem').classList.toggle('an', che !== 'stem');
+    if (che === 'stem' && !ST.ds) taiSt();
   }
+
+  // ---- 🔬 STEM: cây thư mục OneDrive/GiaoAn_STEM (trái) + xem tệp (phải); thầy cô thêm thư mục, đưa tệp lên
+  const ST = { ds: null, o: '', chon: '', tim: '', ban: false };             // o: thư mục đang chọn ('' = ngoài cùng); chon: tệp đang xem
+  const tenCuoi = p => p.split('/').pop();
+  const baoSt = (chu, tot) => { const b = $('#stBao'); b.textContent = chu || ''; b.style.color = tot ? 'var(--xanh)' : ''; };
+  async function goiSt(o) {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ ma_to: await bam(ma.trim()) }, o)) });
+    let j; try { j = await r.json(); } catch (e) { throw new Error('Máy chủ trả lời lạ (' + r.status + '), thử lại sau'); }
+    if (!j || !j.ok) throw new Error((j && j.loi) || 'Lỗi lạ');
+    return j;
+  }
+  async function taiSt() {
+    if (!ST.ds) $('#dsSt').innerHTML = '<div class="rong">⏳ Đang tải cây thư mục…</div>';
+    try {
+      const j = await goiSt({ viec: 'stem_ds' });
+      ST.ds = j.ds || []; ST.thieu = !!j.thieu;
+      if (ST.o && !ST.ds.some(x => x.d && x.p === ST.o)) ST.o = '';
+      if (ST.chon && !ST.ds.some(x => !x.d && x.p === ST.chon)) { ST.chon = ''; veXemSt(); }
+      veSt();
+      if (!ST.chon) veXemSt();
+    } catch (e) {
+      if (!ST.ds) $('#dsSt').innerHTML = `<div class="rong">⚠️ Chưa tải được cây thư mục: ${esc(e.message)} Bấm ↻ để thử lại.</div>`; else baoSt('⚠️ ' + e.message);
+    }
+  }
+  function veSt() {
+    const t = boDau(ST.tim), goc = { thu: {}, tep: [], p: '' }, nut = { '': goc };
+    const thu = p => { if (nut[p]) return nut[p]; const i = p.lastIndexOf('/'), cha = thu(i < 0 ? '' : p.slice(0, i)); return nut[p] = cha.thu[tenCuoi(p)] = { thu: {}, tep: [], p }; };
+    const tep = ST.ds.filter(x => !x.d);
+    ST.ds.forEach(x => { if (t && !boDau(x.p).includes(t)) return; if (x.d) thu(x.p); else thu(x.p.includes('/') ? x.p.slice(0, x.p.lastIndexOf('/')) : '').tep.push(x); });
+    const dem = n => n.tep.length + Object.values(n.thu).reduce((a, c) => a + dem(c), 0);
+    const chua = (n, p) => p && (p + '/').startsWith(n.p + '/');
+    const co = kb => kb > 1024 ? (kb / 1024).toFixed(1).replace('.', ',') + ' MB' : kb + ' KB';
+    const ve = n => Object.keys(n.thu).sort(soSanh).map(k => { const c = n.thu[k];
+        return `<details data-mo="${esc('stem/' + c.p)}"${t || MO.has('stem/' + c.p) || chua(c, ST.o) || chua(c, ST.chon) ? ' open' : ''}><summary data-stthu="${esc(c.p)}" class="${ST.o === c.p ? 'dang' : ''}">${esc(k)} <small>${dem(c)}</small></summary><div class="con">${ve(c) || '<div class="rong">Thư mục trống</div>'}</div></details>`; }).join('') +
+      n.tep.sort((a, b) => soSanh(tenCuoi(a.p), tenCuoi(b.p))).map(x => `<div class="cv${x.p === ST.chon ? ' on' : ''}" data-sttep="${esc(x.p)}"><div class="t">${esc(tenCuoi(x.p))}</div><div class="m"><span>${co(x.kb || 0)}</span>${x.sua ? `<span>${x.sua.split('-').reverse().join('/')}</span>` : ''}</div></div>`).join('');
+    $('#stDem').textContent = `· ${tep.length} tệp${ST.thieu ? ' (kho lớn, chưa hiện hết)' : ''}`;
+    $('#dsSt').innerHTML = `<div class="cay">${ve(goc) || `<div class="rong">${t ? 'Không có tệp phù hợp.' : 'Kho STEM chưa có gì. Bấm ➕ Thêm thư mục để bắt đầu.'}</div>`}</div>`;
+    veO();
+  }
+  function veO() {
+    document.querySelectorAll('#dsSt summary').forEach(x => x.classList.toggle('dang', x.dataset.stthu === ST.o));
+    $('#stO').innerHTML = `Thêm và đưa lên vào: <b>${esc(ST.o ? 'STEM › ' + ST.o.replace(/\//g, ' › ') : 'STEM (ngoài cùng)')}</b>${ST.o ? ' <button class="nut nho" type="button" id="stRa">Chọn ngoài cùng</button>' : ' — bấm một thư mục bên trái để chọn chỗ khác'}`;
+  }
+  async function veXemSt() {
+    const p = ST.chon, x = $('#xemSt');
+    $('#chiaSt').classList.toggle('dangXem', !!p);
+    if (!p) { x.innerHTML = '<div class="rong">Chọn một tệp bên trái để xem.</div>'; return; }
+    x.innerHTML = `<button class="nut nho quay" type="button" data-quayst>← Danh sách</button> <h3>${esc(tenCuoi(p))}</h3>
+      <div class="m" style="color:var(--phu);font-size:13px">${esc(['STEM', ...p.split('/').slice(0, -1)].join(' › '))}</div>
+      <div class="cong" id="congSt"></div><div id="ndSt"><div class="rong">⏳ Đang lấy tệp…</div></div>`;
+    await hienTep('stem:' + p, $('#congSt'), $('#ndSt'), () => ST.chon === p);
+  }
+  document.addEventListener('click', e => {
+    const s = e.target.closest('[data-stthu]'), c = e.target.closest('[data-sttep]');
+    if (s) { ST.o = s.dataset.stthu; veO(); return; }                          // trình duyệt tự mở/đóng thư mục
+    if (c) { ST.chon = c.dataset.sttep; document.querySelectorAll('#dsSt .cv').forEach(x => x.classList.toggle('on', x === c)); veXemSt(); if (innerWidth <= 900) scrollTo(0, $('#chiaSt').offsetTop - 60); return; }
+    if (e.target.closest('#stRa')) { ST.o = ''; veO(); return; }
+    if (e.target.closest('[data-quayst]')) { ST.chon = ''; veSt(); veXemSt(); }
+  });
+  async function lamSt(viec) {                                               // mỗi lúc chỉ một việc ghi
+    if (ST.ban) return;
+    ST.ban = true; ['#stThem', '#stGui', '#stGuiThu'].forEach(k => $(k).disabled = true);
+    try { await viec(); } catch (e) { baoSt('⚠️ ' + (e.message === 'Failed to fetch' ? 'Mất kết nối, thử lại sau.' : e.message)); }
+    ST.ban = false; ['#stThem', '#stGui', '#stGuiThu'].forEach(k => $(k).disabled = false);
+  }
+  $('#stThem').onclick = () => lamSt(async () => {
+    const o = ST.o, ten = (prompt(`Tên thư mục mới trong "${o ? o.replace(/\//g, ' › ') : 'STEM'}":`) || '').trim();
+    if (!ten) return;
+    baoSt('⏳ Đang tạo thư mục…', 1);
+    const j = await goiSt({ viec: 'stem_thu', p: o, ten });
+    ST.o = j.p; MO.add('stem/' + j.p); await taiSt();
+    baoSt(`✅ Đã tạo "${tenCuoi(j.p)}". Bấm 📤 để đưa giáo án vào đây.`, 1);
+  });
+  const PHAN = 640 * 1024;                                                   // n8n chỉ nhận dưới 1 MB mỗi lần; OneDrive cần bội số 320 KB
+  const sang64 = b => new Promise((ok, loi) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.onerror = () => loi(new Error('Không đọc được tệp')); f.readAsDataURL(b); });
+  async function guiTepSt(f, p, dau) {
+    if (!f.size) throw new Error('tệp trống');
+    if (f.size > 45 * 1024 * 1024) throw new Error('lớn hơn 45 MB');
+    const uid = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
+    for (let tu = 0; tu < f.size; tu += PHAN) {
+      baoSt(`⏳ ${dau}${f.name} – ${Math.round(tu / f.size * 100)}%`, 1);
+      await goiSt({ viec: 'stem_gui', p, ten: f.name, uid, tong: f.size, tu, b64: await sang64(f.slice(tu, tu + PHAN)) });
+    }
+  }
+  const guiSt = (o, tep) => lamSt(async () => {
+    const ds = [...tep].filter(f => !/^(\.|~\$)/.test(f.name) && !/(^|\/)(\.|_to_delete\/)/.test(f.webkitRelativePath || '')), hong = [];
+    if (!ds.length) return;
+    if (ds.length > 200) throw new Error('Mỗi lần đưa tối đa 200 tệp, thầy cô chọn thư mục nhỏ hơn.');
+    for (let i = 0; i < ds.length; i++) {
+      const f = ds[i], con = (f.webkitRelativePath || '').split('/').slice(0, -1).join('/');
+      try { await guiTepSt(f, [o, con].filter(Boolean).join('/'), ds.length > 1 ? `(${i + 1}/${ds.length}) ` : ''); } catch (e) { hong.push(`${f.name} (${e.message})`); }
+    }
+    if (o) MO.add('stem/' + o);
+    await taiSt();
+    baoSt((ds.length > hong.length ? `✅ Đã đưa lên ${ds.length - hong.length} tệp. ` : '') + (hong.length ? '⚠️ Chưa lên được: ' + hong.join('; ') : ''), !hong.length);
+  });
+  let noiGui = '';
+  for (const [nut, o] of [['#stGui', '#stTep'], ['#stGuiThu', '#stTepThu']]) {
+    $(nut).onclick = () => { noiGui = ST.o; $(o).click(); };
+    $(o).onchange = e => { const tep = [...e.target.files]; e.target.value = ''; guiSt(noiGui, tep); };
+  }
+  $('#stLai').onclick = () => { baoSt(''); taiSt(); };
+  $('#stTim').oninput = e => { ST.tim = e.target.value; if (ST.ds) veSt(); };
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-chon]');
     if (c) { chon = c.dataset.chon; document.querySelectorAll('#dsCv .cv').forEach(x => x.classList.toggle('on', x === c)); veXem(); if (innerWidth <= 900) scrollTo(0, $('#chia').offsetTop - 60); return; }
@@ -1099,7 +1233,7 @@ async function veWord(blob, hop) {
   $('#vao').onclick = () => { const m = $('#ma').value.trim(); if (!m) return; ma = m; dat('ga_ma', m); $('#ma').value = ''; tai(); };
   $('#ma').onkeydown = e => { if (e.key === 'Enter') $('#vao').click(); };
   $('#taiLai').onclick = tai;
-  $('#thoat').onclick = () => { dat('ga_ma', ''); ma = ''; D = null; $('#khungGa').removeAttribute('src'); moCua(); };
+  $('#thoat').onclick = () => { dat('ga_ma', ''); ma = ''; D = null; ST.ds = null; ST.chon = ''; $('#xemSt').innerHTML = ''; $('#dsSt').innerHTML = ''; cheGa('kho'); $('#khungGa').removeAttribute('src'); moCua(); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && D) tai(); });
   tai();
 })();
