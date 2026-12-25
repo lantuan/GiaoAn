@@ -234,6 +234,7 @@ header{border-bottom:3px solid #2563eb}
 .nhom.nay,.nhom.tuan,.nhom.khong{display:inline-block;padding:3px 10px;border-radius:8px}
 .nhom.nay{background:var(--dobg)} .nhom.tuan{background:var(--vangbg)} .nhom.khong{background:var(--nen)}
 .han.nay{background:#c2410c;color:#fff} .han.tuan{background:#b45309;color:#fff} .han.khong{background:#64748b;color:#fff}
+.moVb.goc{text-align:left;font-weight:600;padding:4px 10px;background:var(--toi);border-color:color-mix(in srgb,var(--chinh) 45%,var(--the));color:color-mix(in srgb,var(--chinh) 70%,var(--chu))}
 .xem{border-color:color-mix(in srgb,#2563eb 25%,var(--vien))} .xem h3{color:color-mix(in srgb,var(--chinh) 65%,var(--chu))}
 .xem .cong :is(a,button){background:var(--toi);border-color:color-mix(in srgb,var(--chinh) 40%,var(--the));font-weight:600}
 #dsCv .cv{--m:#2563eb;border:1px solid color-mix(in srgb,var(--m) 22%,var(--the));border-left:5px solid var(--m);margin-bottom:6px;background:color-mix(in srgb,var(--m) 5%,var(--the))}
@@ -437,7 +438,10 @@ header{border-bottom:3px solid #2563eb}
     const nhac = D.cv.filter(x => !dung.includes(x) && k.test(`${x.ten} ${x.tom || ''}`));
     return dung.concat(nhac).slice(0, 3);
   }
-  function vbCuaViec(viec) {
+  // n.tep = mã văn bản gốc của nhiệm vụ → nút mở thẳng (không phụ thuộc số văn bản có ghi trong câu hay không)
+  function vbCuaViec(n) {
+    const viec = n.viec, goc = n.tep && D.cv.find(x => x.sha === n.tep);
+    if (goc) return `<br><button class="moVb goc" type="button" data-movb="${esc(goc.sha)}" title="${esc(goc.ten)}">📄 Đọc văn bản${goc.so ? ' ' + esc(goc.so) : ''}: ${esc(goc.ten.slice(0, 60))}${goc.ten.length > 60 ? '…' : ''}</button>`;
     const so = [...new Set([...String(viec).matchAll(RE_SO_VB)].map(m => m[1]))].slice(0, 2);
     return so.map(n => {
       const ds = vbTheoSo(n);
@@ -456,7 +460,7 @@ header{border-bottom:3px solid #2563eb}
   function dsViec(dt) {
     const h = D.hom_nay, ds = D.nv.filter(n => n.dt === dt);
     const nay = ds.filter(n => n.han === h), tuan = ds.filter(n => n.han && n.han > h).sort((a, b) => a.han < b.han ? -1 : 1), khong = ds.filter(n => !n.han);
-    const dong = (n, lop) => `<div class="viec"><span class="han ${lop}">${n.han ? (n.han === h ? 'Hôm nay' : ngay(n.han)) : 'Không hạn'}</span><span>${esc(n.viec)}${vbCuaViec(n.viec)}</span></div>`;
+    const dong = (n, lop) => `<div class="viec"><span class="han ${lop}">${n.han ? (n.han === h ? 'Hôm nay' : ngay(n.han)) : 'Không hạn'}</span><span>${esc(n.viec)}${vbCuaViec(n)}</span></div>`;
     const nhom = (lop, ten, a) => a.length ? `<div class="nhom ${lop}">${ten} · ${a.length}</div>` + a.map(n => dong(n, lop)).join('') : '';
     const s = nhom('nay', '🔥 Hôm nay', nay) + nhom('tuan', '📅 Trong 7 ngày tới', tuan) + nhom('khong', '◦ Không có hạn', khong);
     return { html: s || '<div class="rong">Chưa có nhiệm vụ nào. 🌿</div>', nay: nay.length, tuan: tuan.length, khong: khong.length };
