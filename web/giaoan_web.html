@@ -92,6 +92,7 @@ header .hn,#doi{white-space:nowrap;flex:none}
   <ul>
     <li>Khoảng <b>2–4 phút</b> sau có tin ✅ kèm nút <b>⬇️ Tải …_CV5512.zip</b> – giải nén ra file Word (.docx) và .tex.</li>
     <li><b>Bấm tải ngay khi nhận</b>: tải lại trang hoặc gửi yêu cầu mới thì nút tải cũ sẽ hết hạn.</li>
+    <li>Lịch sử trò chuyện trên trang <b>tự xoá sau 2 ngày</b>.</li>
     <li>Chữ màu đỏ/xanh/tím là phần trợ lý viết thêm – thầy/cô rà soát trước khi dùng.</li>
     <li>Mỗi lần xuất có ghi kèm chi phí của lần đó (soạn mới có thể cao hơn vì AI cần tốn nhiều hơn để tạo giáo án hoàn toàn mới).</li>
   </ul>
@@ -134,14 +135,17 @@ header .hn,#doi{white-space:nowrap;flex:none}
   if(!sid){sid="web_"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);dat("ga_sid",sid)}
   var sau = parseInt(lay("ga_sau_"+sid)||"0",10)||0;
   var khung=document.getElementById("khung"), o=document.getElementById("o"), fi=document.getElementById("file"), tep=document.getElementById("tep");
+  var GIU=2*24*3600*1000;                                   // lịch sử trò chuyện tự xoá sau 2 ngày
+  var conHan=function(x){return Date.now()-(x.luc||0)<GIU};
   var luu=[]; try{luu=JSON.parse(lay("ga_lichsu")||"[]")}catch(e){luu=[]}
+  luu=luu.filter(conHan);dat("ga_lichsu",JSON.stringify(luu));
   function gio(t){var d=new Date(t||Date.now());return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
   function sach(h){ // chỉ giữ <b>, <i>, <code>
     var d=document.createElement("div");d.textContent=h;var s=d.innerHTML;
     return s.replace(/&lt;(\/?)(b|i|code)&gt;/g,"<$1$2>");
   }
   function ve(x,ghiLai){
-    var e=document.createElement("div");e.className="tin "+(x.toi?"toi":"bot");
+    var e=document.createElement("div");e.className="tin "+(x.toi?"toi":"bot");e.dataset.luc=x.luc||Date.now();
     var noi=x.caption||x.text||"";
     e.innerHTML=sach(noi);
     if(x.b64){
@@ -159,7 +163,13 @@ header .hn,#doi{white-space:nowrap;flex:none}
     if(ghiLai){var y={toi:x.toi,text:noi,luc:x.luc||Date.now()};if(x.b64)y.text=noi+"\n(File "+x.ten+" – tải ngay khi nhận; mở lại trang sẽ không còn nút tải.)";luu.push(y);luu=luu.slice(-60);dat("ga_lichsu",JSON.stringify(luu))}
   }
   luu.forEach(function(x){ve(x,false)});
-  if(!luu.length)ve({text:"Xin chào thầy/cô Tổ Toán – Trường THPT chuyên Hùng Vương! Nhắn tên bài + lớp (ví dụ: Bài 12 lớp 10) để lấy giáo án có sẵn của tổ, hoặc bấm 📎 gửi file giáo án (Word, .tex, .zip) để bot chỉnh theo CV 5512.\nXem cách dùng: nút ❓ Hướng dẫn ở góc trên."},true);
+  function chao(){ve({text:"Xin chào thầy/cô Tổ Toán – Trường THPT chuyên Hùng Vương! Nhắn tên bài + lớp (ví dụ: Bài 12 lớp 10) để lấy giáo án có sẵn của tổ, hoặc bấm 📎 gửi file giáo án (Word, .tex, .zip) để bot chỉnh theo CV 5512.\nXem cách dùng: nút ❓ Hướng dẫn ở góc trên."},true)}
+  if(!luu.length)chao();
+  setInterval(function(){                                  // trang mở nhiều ngày không tắt: vẫn xoá đúng hạn
+    [].forEach.call(khung.querySelectorAll(".tin"),function(e){if(!conHan({luc:+e.dataset.luc}))e.remove()});
+    var con=luu.filter(conHan);if(con.length!==luu.length){luu=con;dat("ga_lichsu",JSON.stringify(luu))}
+    if(!khung.querySelector(".tin"))chao();
+  },10*60*1000);
   function cua(hien){document.getElementById("cua").style.display=hien?"flex":"none"}
   var hd=document.getElementById("hd");
   function moHd(hien){hd.style.display=hien?"flex":"none"}
