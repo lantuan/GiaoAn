@@ -292,7 +292,7 @@ header{border-bottom:3px solid #2563eb}
     <h4>📝 Giáo án</h4>
     <ul>
       <li>Hai tab lớn: <b>📂 Chưa chuẩn hoá</b> (giáo án gốc của tổ) và <b>✅ Đã chuẩn hoá CV 5512</b>.</li>
-      <li>Chọn <b>Khối 10 / 11 / 12</b>, rồi mở cây thư mục: <b>Học kỳ I → Học kỳ II → Chuyên đề</b> → Chương → Bài. Thư mục đã mở được nhớ cho lần sau.</li>
+      <li>Chọn <b>Khối 10 / 11 / 12</b>, rồi mở cây thư mục: <b>Học kỳ I → Học kỳ II → Chuyên đề</b> → Chương → Bài. Thư mục đã mở được nhớ cho lần sau. Hai tab có cùng cây thư mục; ở tab Đã chuẩn hoá, thư mục ghi số <b>0</b> là chưa có bài nào chuẩn hoá.</li>
       <li>Ô tìm lọc trong khối đang chọn và tự mở thư mục có bài khớp. Bấm một bài để xem bên phải, có nút tải bản <b>PDF</b> hoặc <b>Word</b>.</li>
       <li><b>🔬 STEM</b>: kho giáo án STEM chung của tổ. Bên trái là cây thư mục, bấm một tệp để đọc bên phải. Bấm <b>➕ Thêm thư mục</b> để tạo thư mục của mình, bấm vào thư mục đó rồi <b>📤 Đưa tệp lên</b> (hoặc <b>🗂 Đưa cả thư mục lên</b>). Mỗi tệp tối đa 45 MB; ai có mã tổ đều xem được. Trang không có nút xoá: đưa nhầm thì nhờ cô Lan xoá.</li>
       <li><b>🤖 Trợ lý soạn / chỉnh giáo án</b>: gửi giáo án để trợ lý chuẩn hoá theo CV 5512; bản xong tự vào tab Đã chuẩn hoá.</li>
@@ -584,13 +584,20 @@ async function veWord(blob, hop) {
   const MO = new Set(JSON.parse(localStorage.getItem('to_ga_mo') || '[]'));
   const soSanh = (a, b) => a.localeCompare(b, 'vi', { numeric: true, sensitivity: 'base' });
   const tenThu = (x, cap) => cap === 0 ? (/HK1|HK_?I\b/i.test(x) ? 'Học kỳ I' : /HK2|HK_?II\b/i.test(x) ? 'Học kỳ II' : /^ChuyenDe/i.test(x) ? 'Chuyên đề học tập' : x) : x;
-  const THU_TU = { 'Học kỳ I': 1, 'Học kỳ II': 2, 'Chuyên đề học tập': 3 };
+  const CHUA_XEP = '⚠️ Chưa xếp được';                          // bài chuẩn hoá không tìm thấy bài gốc cùng tên
+  const THU_TU = { 'Học kỳ I': 1, 'Học kỳ II': 2, 'Chuyên đề học tập': 3, [CHUA_XEP]: 0.5 };
   const xepThu = (a, b) => (THU_TU[a] || 9) - (THU_TU[b] || 9) || soSanh(a, b);
   function duongCay(g) {                                       // các tầng thư mục hiển thị của một giáo án
     const t = g.nhom.split('/');
-    if (laCh(g)) return t.slice(2);                            // GiaoAn_DaChuanHoa/Khoi 10/… → (phẳng, hoặc thư mục con nếu có)
     if (laCd(g)) return [t[0], ...t.slice(2)];                 // bỏ tầng "KHBD CĐHT - TOAN 10-…" thừa
     return t;
+  }
+  // bài đã chuẩn hoá nằm chung một chỗ (GiaoAn_DaChuanHoa/Khoi 10) → xếp vào thư mục của bài gốc cùng khối, cùng tên
+  const tenSo = x => boDau(x).replace(/\.(docx?|pdf)$/, '').replace(/_cv5512$/, '').replace(/[^a-z0-9]+/g, '');
+  function duongChuan(chua) {
+    const theoTen = {};
+    for (const g of chua) { const k = g.lop + '|' + tenSo(g.ten), d = duongCay(g); (theoTen[k] = theoTen[k] || {})[d.join('/')] = d; }
+    return g => { const d = Object.values(theoTen[g.lop + '|' + tenSo(g.ten)] || {}); return d.length === 1 ? d[0] : [CHUA_XEP]; };   // không khớp hoặc khớp nhiều nơi: không đoán
   }
   function veGa() {
     const ga = (D.ga || []).map((g, i) => Object.assign({ id: 'g' + i }, g)), t = boDau(timGa);
@@ -600,18 +607,23 @@ async function veWord(blob, hop) {
     const trongGd = theoGd(gaGd);
     $('#gaKhoi').innerHTML = ['10', '11', '12'].map(k => `<button data-khoi="${k}" class="${gaKhoi === k ? 'on' : ''}">Khối ${k} <small>${trongGd.filter(g => g.lop === k).length}</small></button>`).join('') +
       (trongGd.some(g => !/^(10|11|12)$/.test(g.lop)) ? `<button data-khoi="khac" class="${gaKhoi === 'khac' ? 'on' : ''}">Khác <small>${trongGd.filter(g => !/^(10|11|12)$/.test(g.lop)).length}</small></button>` : '');
-    const ds = trongGd.filter(g => (gaKhoi === 'khac' ? !/^(10|11|12)$/.test(g.lop) : g.lop === gaKhoi) && (!t || boDau(g.ten + ' ' + g.nhom).includes(t)));
+    const trongKhoi = g => gaKhoi === 'khac' ? !/^(10|11|12)$/.test(g.lop) : g.lop === gaKhoi;
+    const chua = theoGd('chua'), duongDa = duongChuan(chua), duong = g => laCh(g) ? duongDa(g) : duongCay(g);
+    const ds = trongGd.filter(g => trongKhoi(g) && (!t || boDau(g.ten + ' ' + (laCh(g) ? duong(g).join('/') : g.nhom)).includes(t)));
+    const khung = gaGd === 'da' && !t ? chua.filter(trongKhoi) : [];   // tab Đã chuẩn hoá hiện đủ thư mục của bên Chưa chuẩn hoá, chỗ chưa có bài đếm 0
     if (!ds.some(g => g.id === chonGa) && innerWidth > 900) chonGa = '';
     // dựng cây
     const goc = { thu: {}, bai: [] };
-    for (const g of ds) { let n = goc; duongCay(g).forEach((x, cap) => { const k = tenThu(x, cap); n = n.thu[k] = n.thu[k] || { thu: {}, bai: [] }; }); n.bai.push(g); }
+    const nut = g => { let n = goc; duong(g).forEach((x, cap) => { const k = tenThu(x, cap); n = n.thu[k] = n.thu[k] || { thu: {}, bai: [] }; }); return n; };
+    khung.forEach(nut);
+    for (const g of ds) nut(g).bai.push(g);
     const dem = n => n.bai.length + Object.values(n.thu).reduce((a, c) => a + dem(c), 0);
     const coChon = n => n.bai.some(g => g.id === chonGa) || Object.values(n.thu).some(coChon);
     const ve = (n, khoa) => Object.keys(n.thu).sort(xepThu).map(k => { const c = n.thu[k], kk = khoa + '/' + k;
         return `<details${n === goc ? ` style="--h:${/kỳ II$/.test(k) ? 28 : /^Chuyên đề/.test(k) ? 280 : /kỳ I$/.test(k) ? 215 : [150, 345, 185, 55][Object.keys(n.thu).sort(xepThu).indexOf(k) % 4]}"` : ''} data-mo="${esc(kk)}"${t || MO.has(kk) || coChon(c) ? ' open' : ''}><summary>${esc(k)} <small>${dem(c)}</small></summary><div class="con">${ve(c, kk)}</div></details>`; }).join('') +
       n.bai.sort((a, b) => soSanh(a.ten, b.ten)).map(g => `<div class="cv ga${g.id === chonGa ? ' on' : ''}" data-ga="${g.id}"><div class="t">${esc(g.ten)}</div>
         <div class="m">${laCh(g) ? '<span class="the">✅ CV 5512</span>' : ''}${g.pdf ? '<span class="nPdf">PDF</span>' : ''}${g.word ? '<span class="nWord">WORD</span>' : ''}</div></div>`).join('');
-    $('#dsGa').innerHTML = ds.length ? `<div class="cay">${ve(goc, gaGd + gaKhoi)}</div>` : `<div class="rong">${!ga.length ? 'Chưa có danh sách giáo án (máy của cô Lan cần bật để cập nhật).'
+    $('#dsGa').innerHTML = ds.length || khung.length ? `<div class="cay">${ve(goc, gaGd + gaKhoi)}</div>` : `<div class="rong">${!ga.length ? 'Chưa có danh sách giáo án (máy của cô Lan cần bật để cập nhật).'
       : t ? 'Không có giáo án phù hợp.' : gaGd === 'da' ? 'Khối này chưa có giáo án nào đã chuẩn hoá. Mỗi lần trợ lý xuất giáo án theo CV 5512, bản đó tự vào đây.' : 'Khối này chưa có giáo án.'}</div>`;
     veXemGa(ds);
   }
