@@ -189,10 +189,15 @@ header .hn,#doi{white-space:nowrap;flex:none}
     ve({toi:true,text:(file?"📎 "+file.name+(text?"\n":""):"")+text},true);
     o.value="";o.style.height="auto";fi.value="";tep.style.display="none";
     try{
-      var r=await fetch(GOC+"/giaoan-web-gui",{method:"POST",headers:{"Content-Type":"application/json","X-Ma-To":ma},body:JSON.stringify(body)});
-      if(r.status===403||r.status===401){ve({text:"Mã tổ chưa đúng. Bấm “Đổi mã” để nhập lại."},true);return}
-      if(!r.ok){ve({text:"Máy chủ chưa nhận được (lỗi "+r.status+"). Thử lại sau ít phút."},true);return}
-    }catch(err){ve({text:"Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."},true);return}
+      // máy chủ chặn mỗi lần gửi > ~1 MB → file lớn chia phần (560.000 ký tự base64, chia hết cho 4), gửi lần lượt
+      var PH=560000, b64=body.b64||"", n=Math.max(1,Math.ceil(b64.length/PH)), mt=Date.now().toString(36);
+      for(var i=0;i<n;i++){
+        var g=n>1?Object.assign({},body,{b64:b64.slice(i*PH,(i+1)*PH),phan:i,so_phan:n,ma_tep:mt}):body;
+        var r=await fetch(GOC+"/giaoan-web-gui",{method:"POST",headers:{"Content-Type":"application/json","X-Ma-To":ma},body:JSON.stringify(g)});
+        if(r.status===403||r.status===401){ve({text:"Mã tổ chưa đúng. Bấm “Đổi mã” để nhập lại."},true);return}
+        if(!r.ok){ve({text:r.status===413?"File quá nặng nên máy chủ không nhận.\n👉 Nén bớt ảnh trong Word (Picture Format → Compress Pictures) rồi gửi lại.":"Máy chủ đang bận, chưa nhận được yêu cầu.\n👉 Chờ khoảng 5 phút rồi gửi lại. Nếu vẫn lỗi, báo cô Lan."},true);return}
+      }
+    }catch(err){ve({text:"Không kết nối được máy chủ.\n👉 Kiểm tra mạng rồi gửi lại. Nếu mạng vẫn tốt, báo cô Lan."},true);return}
     cho=Date.now();hoi();
   };
   var dang=false, saiMa=false;
