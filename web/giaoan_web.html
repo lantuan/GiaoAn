@@ -70,7 +70,7 @@ header .hn,#doi{white-space:nowrap;flex:none}
 
   <h3>2️⃣ Cần ghi chú thêm? Ghi luôn trong cùng tin nhắn</h3>
   <ul>
-    <li><b>Học sinh khuyết tật:</b> ghi tên + tình trạng → có thêm mục hỗ trợ học hoà nhập.<br><span class="vd" style="cursor:default">Bài 8 lớp 10, lớp có em Nam khuyết tật nhẹ ở chân</span></li>
+    <li><b>Học sinh khuyết tật:</b> chọn ở ô <b>♿ Lớp có HS khuyết tật</b> ngay trên khung chữ (máy tự nhớ), hoặc ghi tình trạng trong tin nhắn. <b>Không cần ghi tên</b>: giáo án chỉ ghi "HS khuyết tật".<br><span class="vd" style="cursor:default">Bài 8 lớp 10, lớp có học sinh khuyết tật nhẹ ở chân</span></li>
     <li><b>In chữ đen:</b> thêm "in chữ đen" → bỏ hết chữ màu.</li>
   </ul>
 
@@ -102,13 +102,25 @@ header .hn,#doi{white-space:nowrap;flex:none}
   </ul>
 
   <div class="luuy">
-    ⚠️ File tối đa 15 MB. Không ghi họ tên thật của học sinh, trừ mục học sinh khuyết tật.<br>
+    ⚠️ File tối đa 15 MB. Không ghi họ tên thật của học sinh.<br>
     🔑 Mã tổ chỉ nhập một lần (máy tự nhớ). Đổi máy / đổi mã: bấm <b>Đổi mã</b>.
   </div>
   <button class="nut xong" type="button" data-dong>Đã hiểu, bắt đầu</button>
 </div></div>
 <div id="khung"></div>
 <div id="tep"></div>
+<div id="kt" style="padding:6px 12px 0;font-size:14px"><label for="ktsel">♿ Lớp có HS khuyết tật: </label><select id="ktsel" style="font:inherit;max-width:100%;padding:4px 6px;border-radius:8px">
+  <option value="">Không</option>
+  <option>vận động nhẹ ở chân</option>
+  <option>vận động ở tay</option>
+  <option>vận động, dùng xe lăn hoặc nạng</option>
+  <option>nhìn kém</option>
+  <option>nghe kém</option>
+  <option>khó khăn về nói</option>
+  <option>trí tuệ nhẹ</option>
+  <option>rối loạn phổ tự kỷ</option>
+  <option>tăng động, giảm chú ý</option>
+</select></div>
 <form id="f">
   <button class="nut kep" type="button" id="kepnut" title="Gửi file">📎</button>
   <input type="file" id="file" accept=".docx,.tex,.zip" hidden>
@@ -183,12 +195,17 @@ header .hn,#doi{white-space:nowrap;flex:none}
   o.addEventListener("input",function(){o.style.height="auto";o.style.height=Math.min(o.scrollHeight,120)+"px"});
   o.addEventListener("keydown",function(e){if(e.isComposing||e.keyCode===229)return;if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();document.getElementById("f").requestSubmit()}});
   function doc(file){return new Promise(function(ok,loi){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1])};r.onerror=loi;r.readAsDataURL(file)})}
+  var kts=document.getElementById("ktsel"); kts.value=lay("ga_hskt")||""; if(kts.selectedIndex<0)kts.value="";
+  kts.onchange=function(){dat("ga_hskt",kts.value)};
+  // thêm ghi chú HS khuyết tật; bỏ qua khi chỉ gõ số để chọn bài, hoặc tin nhắn đã tự ghi
+  function themKt(t){return !kts.value||/^[\d\s,.]+$/.test(t)&&t||/khuyết tật|khuyet tat|hskt|hoà nhập|hòa nhập/i.test(t)?t:(t?t+", ":"")+"lớp có học sinh khuyết tật ("+kts.value+")"}
   var cho=0;
   document.getElementById("f").onsubmit=async function(e){
     e.preventDefault();
     if(!ma){cua(true);return}
     var text=o.value.trim(), file=fi.files[0];
     if(!text&&!file)return;
+    text=themKt(text);
     var body={sid:sid,text:text};
     if(file){
       if(file.size>15*1024*1024){ve({text:"File quá lớn (tối đa 15 MB)."},true);return}
