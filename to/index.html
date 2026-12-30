@@ -304,7 +304,7 @@ header{border-bottom:3px solid #2563eb}
       <li>Chọn <b>Khối 10 / 11 / 12</b>, rồi mở cây thư mục: <b>Học kỳ I → Học kỳ II → Chuyên đề</b> → Chương → Bài. Thư mục đã mở được nhớ cho lần sau. Hai tab có cùng cây thư mục; ở tab Đã chuẩn hoá, thư mục ghi số <b>0</b> là chưa có bài nào chuẩn hoá.</li>
       <li>Ô tìm lọc trong khối đang chọn và tự mở thư mục có bài khớp. Bấm một bài để xem bên phải, có nút tải bản <b>PDF</b> hoặc <b>Word</b>.</li>
       <li><b>🔬 STEM</b>: kho giáo án STEM chung của tổ. Bên trái là cây thư mục, bấm một tệp để đọc bên phải. Bấm <b>➕ Thêm thư mục</b> để tạo thư mục của mình, bấm vào thư mục đó rồi <b>📤 Đưa tệp lên</b> (hoặc <b>🗂 Đưa cả thư mục lên</b>). Mỗi tệp tối đa 45 MB; ai có mã tổ đều xem được. Trang không có nút xoá: đưa nhầm thì nhờ cô Lan xoá.</li>
-      <li><b>📝 Kho đề kiểm tra</b>: ma trận và <b>đề đã thi</b> của tổ, xếp theo <b>Năm học → Ma trận / Đề đã thi → GKI, CKI, GKII, CKII</b>. Đưa tệp lên: chọn <b>Năm học</b> và <b>Kỳ</b>, rồi kéo tệp thả vào ô <b>📊 Ma trận</b> hoặc <b>📝 Đề đã thi</b> (bấm vào ô để chọn tệp cũng được). Sang năm học mới bấm <b>📅 Thêm năm học</b>, trang tự tạo đủ các thư mục. Ai có mã tổ đều xem được nên <b>đề chưa thi thì không đưa lên đây</b>.</li>
+      <li><b>📝 Kho đề kiểm tra</b>: ma trận và <b>đề đã thi</b> của tổ, xếp theo <b>Năm học → Ma trận / Đề đã thi → GKI, CKI, GKII, CKII</b>. Đưa tệp lên: chọn <b>Năm học</b> và <b>Kỳ</b>, rồi kéo tệp thả vào ô <b>📊 Ma trận</b> hoặc <b>📝 Đề đã thi</b> (bấm vào ô để chọn tệp cũng được). Đề thi thì kéo <b>cả thư mục</b> gồm đề, đáp án chi tiết, Excel đáp án trắc nghiệm: trang giữ nguyên bộ. Thả nhiều tệp rời vào ô Đề, trang hỏi tên để gom thành một bộ. Sang năm học mới bấm <b>📅 Thêm năm học</b>, trang tự tạo đủ các thư mục. Ai có mã tổ đều xem được nên <b>đề chưa thi thì không đưa lên đây</b>.</li>
       <li><b>🤖 Trợ lý soạn / chỉnh giáo án</b>: gửi giáo án để trợ lý chuẩn hoá theo CV 5512; bản xong tự vào tab Đã chuẩn hoá.</li>
     </ul>
     <h4>🔁 Dạy thay</h4>
@@ -768,12 +768,13 @@ async function veWord(blob, hop) {
         await goiSt({ viec: K.ma + '_gui', p, ten: f.name, uid, tong: f.size, tu, b64: await sang64(f.slice(tu, tu + PHAN)) });
       }
     }
+    const duongTep = f => f.duong || f.webkitRelativePath || '';                // tệp nằm trong thư mục được chọn/kéo vào: 'Đề GKI/Đáp án/a.xlsx'
     const guiSt = (o, tep) => lamSt(async () => {
-      const ds = [...tep].filter(f => !/^(\.|~\$)/.test(f.name) && !/(^|\/)(\.|_to_delete\/)/.test(f.webkitRelativePath || '')), hong = [];
+      const ds = [...tep].filter(f => !/^(\.|~\$)/.test(f.name) && !/(^|\/)(\.|_to_delete\/)/.test(duongTep(f))), hong = [];
       if (!ds.length) return;
       if (ds.length > 200) throw new Error('Mỗi lần đưa tối đa 200 tệp, thầy cô chọn thư mục nhỏ hơn.');
       for (let i = 0; i < ds.length; i++) {
-        const f = ds[i], con = (f.webkitRelativePath || '').split('/').slice(0, -1).join('/');
+        const f = ds[i], con = duongTep(f).normalize('NFC').split('/').slice(0, -1).map(x => x.replace(/[\\:*?"<>|]/g, '_').replace(/[\s.]+$/, '') || '_').join('/');
         try { await guiTepSt(f, [o, con].filter(Boolean).join('/'), ds.length > 1 ? `(${i + 1}/${ds.length}) ` : ''); } catch (e) { hong.push(`${f.name} (${e.message})`); }
       }
       if (o) MO.add(K.ma + '/' + o);
@@ -789,7 +790,7 @@ async function veWord(blob, hop) {
     $('.stTim').oninput = e => { ST.tim = e.target.value; if (ST.ds) veSt(); };
     // ô kéo thả: chọn năm học + kỳ, thả tệp vào ô Ma trận hoặc Đề đã thi → vào thẳng thư mục đó
     const noiKeo = loai => [$('.keoNam').value, loai, $('.keoKy').value].join('/');
-    function ghiKeo() { hop.querySelectorAll('[data-keo]').forEach(x => x.querySelector('small').textContent = $('.keoNam').value ? `hoặc bấm để chọn tệp · vào ${noiKeo(x.dataset.keo).replace(/\//g, ' › ')}` : 'Bấm 📅 Thêm năm học trước'); }
+    function ghiKeo() { hop.querySelectorAll('[data-keo]').forEach(x => x.querySelector('small').textContent = $('.keoNam').value ? `${x.dataset.keo === 'Đề đã thi' ? 'cả thư mục đề (đề, đáp án chi tiết, Excel đáp án) hoặc từng tệp' : 'cả thư mục hoặc từng tệp'} · vào ${noiKeo(x.dataset.keo).replace(/\//g, ' › ')}` : 'Bấm 📅 Thêm năm học trước'); }
     function veKeo() {
       const o = $('.keoNam'), cu = o.value, n = new Date(), y = n.getFullYear() - (n.getMonth() < 7 ? 1 : 0);
       const ds = ST.ds.filter(x => x.d && /^Năm học \d{4}-\d{4}$/.test(x.p.normalize('NFC'))).map(x => x.p).sort(K.xep), nay = ds.find(x => x.normalize('NFC') === `Năm học ${y}-${y + 1}`);
@@ -797,10 +798,21 @@ async function veWord(blob, hop) {
       if (ds.length) o.value = ds.includes(cu) ? cu : nay || ds[0];
       ghiKeo();
     }
+    async function docMuc(m, cha) {                                        // tệp hoặc cả cây thư mục kéo vào → danh sách tệp, nhớ đường dẫn để giữ nguyên bộ
+      if (m.isFile) { const f = await new Promise((ok, loi) => m.file(ok, loi)); if (cha) f.duong = cha + f.name; return [f]; }
+      const doc = m.createReader(), con = [];
+      for (;;) { const lo = await new Promise((ok, loi) => doc.readEntries(ok, loi)); if (!lo.length) break; con.push(...lo); }   // mỗi lần chỉ trả tối đa 100 mục
+      const ra = []; for (const c of con) ra.push(...await docMuc(c, cha + m.name + '/')); return ra;
+    }
     function nhanKeo(loai, tep) {
       if (!tep.length) return;
       if (ST.ban) return alert('Đang đưa tệp khác lên, chờ xong rồi thả tiếp.');
       if (!$('.keoNam').value) return baoSt('⚠️ Chưa có năm học nào. Bấm 📅 Thêm năm học trước.');
+      if (loai === 'Đề đã thi' && tep.length > 1 && !tep.some(f => f.duong)) {   // đề + đáp án + Excel thả rời: gom thành một bộ
+        const ten = prompt('Gom các tệp này thành một bộ đề. Tên bộ đề (để trống nếu muốn để rời):', tep[0].name.replace(/\.[^.]+$/, ''));
+        if (ten === null) return;
+        const bo = ten.trim().replace(/[\\/:*?"<>|]/g, '_'); if (bo) tep.forEach(f => f.duong = bo + '/' + f.name);
+      }
       ST.o = noiKeo(loai); guiSt(ST.o, tep);
     }
     if (K.keo) {
@@ -814,8 +826,10 @@ async function veWord(blob, hop) {
         x.ondragleave = () => x.classList.remove('vao');
         x.ondrop = e => {
           e.preventDefault(); e.stopPropagation(); x.classList.remove('vao');
-          if ([...e.dataTransfer.items].some(i => { const m = i.webkitGetAsEntry && i.webkitGetAsEntry(); return m && m.isDirectory; })) return baoSt('⚠️ Ô này chỉ nhận tệp. Mở thư mục ra, chọn hết các tệp bên trong rồi kéo vào.');
-          nhanKeo(x.dataset.keo, [...e.dataTransfer.files]);
+          const muc = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean), roi = [...e.dataTransfer.files];   // phải lấy ngay, hết sự kiện là mất
+          if (!muc.some(m => m.isDirectory)) return nhanKeo(x.dataset.keo, roi);
+          baoSt('⏳ Đang đọc thư mục…', 1);
+          Promise.all(muc.map(m => docMuc(m, ''))).then(k => { baoSt(''); const tep = k.flat(); tep.length ? nhanKeo(x.dataset.keo, tep) : baoSt('⚠️ Thư mục trống.'); }, () => baoSt('⚠️ Không đọc được thư mục, thử bấm 🗂 Đưa cả thư mục lên.'));
         };
       });
       $('.keoTep').onchange = e => { const tep = [...e.target.files]; e.target.value = ''; nhanKeo(loaiChon, tep); };
